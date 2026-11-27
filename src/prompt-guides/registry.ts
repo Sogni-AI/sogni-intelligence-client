@@ -1,3 +1,4 @@
+import { normalizeSeedreamModelAlias } from '../media/seedream.js';
 import { resolveImagePromptAuthoringProfile } from '../contracts/imagePrompt.js';
 import { minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
@@ -100,6 +101,10 @@ export function getModelPromptGuide(modelOrAlias: string, mode?: string): ModelP
   const profile = resolveImagePromptAuthoringProfile(model, requestedMode)
     ?? resolveImagePromptAuthoringProfile(resolveImageModelAlias(model) || model, requestedMode);
   const key = profile ? IMAGE_PROMPT_GUIDE_KEYS[profile.promptingType] : null;
+  const seedreamId = normalizeSeedreamModelAlias(model);
+  if (key && (seedreamId === 'seedream-5-5' || seedreamId === 'seedream-5-0-pro')) {
+    return IMAGE_PROMPT_GUIDES[seedreamId][key[1]] ?? null;
+  }
   return key ? MODEL_PROMPT_GUIDES[key[0]][key[1]] ?? null : null;
 }
 

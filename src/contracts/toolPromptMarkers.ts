@@ -40,20 +40,14 @@ export const SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION =
 
 // Seedream 5.0 Pro Uncensored (seedream-5-0-pro-uncensored): ByteDance Seedream
 // 5.0 Pro on the uncensored account, gated by the Seedance 2.5 Uncensored
-// likeness and consent agreement. There is no filtered Seedream model, so it is
+// likeness and consent agreement. This variant is
 // chosen exactly when an uncensored Seedance model would be: only when asked.
 export const SEEDREAM_5_PRO_UNCENSORED_MODEL_DESCRIPTION =
   '"seedream-5-0-pro-uncensored": Seedream 5.0 Pro Uncensored — the uncensored variant of ByteDance\'s Seedream 5.0 Pro image model (third-party vendor model, requires Premium Spark). It generates from text and edits or composes from 1-10 reference images. Choose it only when the user asks for Seedream 5.0 Pro Uncensored (including "Seedream 5 Pro Uncensored", "Seedream Uncensored", or "Seedream Spicy") or for uncensored Seedream output; never swap it in for another image model otherwise. Sizes: 921,600-4,194,304 total pixels with an aspect ratio up to 16:1, such as 1024x1024, 1280x720, 720x1280, 1536x1536 (the default), 2048x2048, 2560x1440, 1440x2560, or 3024x1296. It takes no seed, steps, guidance, LoRAs, or negative prompt. Each account must accept the one-time likeness and consent agreement it shares with Seedance 2.5 Uncensored in the Sogni app before its first render; until then the job fails with error 4103, so tell the user to accept it in the Sogni app instead of retrying.';
 
-// Seedream 5.5 Uncensored (seedream-5-5-uncensored): ByteDance Seedream 5.5 on
-// the same uncensored account and agreement. Every name that chose 5.0 Pro
-// before still does; 5.5 is chosen only when the user names 5.5. The text
-// follows the 5.0 Pro description on both image tools, so it states only what
-// differs: sogni-api's hosted requests at a 32,768-token context with a 512-token
-// output keep every tool description, and a longer 5.5 text (about 260
-// characters or more on each tool) no longer fits (test/unit/hosted-request-overhead).
+// Both image tools append this selector guide. Keep the hosted 32k budget in view.
 export const SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION =
-  '"seedream-5-5-uncensored": Seedream 5.5 Uncensored, as "seedream-5-0-pro-uncensored" but up to 4,624,220 pixels. Use it only when the user names Seedream 5.5; Seedream Uncensored without 5.5 stays on 5.0 Pro.';
+  'Seedream (5.5 Standard/Filtered) = seedream-5-5. Seedream 5.0 Pro = seedream-5-0-pro. Seedream 5.5 = seedream-5-5-uncensored. 4K on both 5.5s. Consent only on Uncensored.';
 
 export const SEEDANCE_TOOL_AUDIO_REFERENCE_GUIDANCE = `For Seedance audio-reference prompts, preserve exact spoken dialogue when the user supplied it, and assign @Image1/@Audio1 roles. If the user asks for speech without words, write short lines that fit the speaker and moment, in double quotes. Treat lip-sync, voice cloning, and real-human reference behavior as provider-sensitive rather than guaranteed.`;
 

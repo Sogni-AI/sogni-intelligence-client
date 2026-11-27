@@ -22,7 +22,6 @@
  */
 import { isSeedanceMiniUncensoredVideoModelId } from '../utils/seedanceModelIds.js';
 import {
-  isSeedreamImageModel,
   SEEDREAM_5_5_UNCENSORED_MODEL_ID,
   SEEDREAM_5_PRO_UNCENSORED_MODEL_ID,
 } from './seedream.js';
@@ -99,7 +98,8 @@ function consentRequiredModelIdFor(
 ): ConsentRequiredModelId {
   if (consentRequired?.modelId) {
     if (consentRequired.modelId === 'seedance-2-5-flash-uncensored') return 'seedance-2-5-flash-uncensored';
-    if (isSeedreamImageModel(consentRequired.modelId)) return consentRequired.modelId;
+    if (consentRequired.modelId === SEEDREAM_5_PRO_UNCENSORED_MODEL_ID ||
+        consentRequired.modelId === SEEDREAM_5_5_UNCENSORED_MODEL_ID) return consentRequired.modelId;
     return isSeedanceMiniUncensoredVideoModelId(consentRequired.modelId)
       ? 'seedance-2-0-mini-uncensored' : 'seedance-2-5-uncensored';
   }

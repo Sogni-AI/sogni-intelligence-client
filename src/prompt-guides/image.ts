@@ -74,6 +74,14 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
     generate: imageGuide('seedream', 'generate', 'Seedream 5.0 Pro Uncensored', 'seedream', ['seedream-5-pro-uncensored']),
     edit: imageGuide('seedream', 'edit', 'Seedream 5.0 Pro Uncensored', 'seedream-edit', ['seedream-5-pro-uncensored']),
   },
+  'seedream-5-5': {
+    generate: imageGuide('seedream-5-5', 'generate', 'Seedream 5.5 Standard', 'seedream-5-5', ['seedream-5-5']),
+    edit: imageGuide('seedream-5-5', 'edit', 'Seedream 5.5 Standard', 'seedream-5-5-edit', ['seedream-5-5']),
+  },
+  'seedream-5-0-pro': {
+    generate: imageGuide('seedream-5-0-pro', 'generate', 'Seedream 5.0 Pro', 'seedream', ['seedream-5-0-pro']),
+    edit: imageGuide('seedream-5-0-pro', 'edit', 'Seedream 5.0 Pro', 'seedream-edit', ['seedream-5-0-pro']),
+  },
   'seedream-5.5': {
     generate: imageGuide('seedream-5.5', 'generate', 'Seedream 5.5 Uncensored', 'seedream-5-5', ['seedream-5-5-uncensored']),
     edit: imageGuide('seedream-5.5', 'edit', 'Seedream 5.5 Uncensored', 'seedream-5-5-edit', ['seedream-5-5-uncensored']),

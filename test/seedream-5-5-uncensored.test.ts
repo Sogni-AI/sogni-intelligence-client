@@ -65,17 +65,16 @@ test('5.5 is its own selector on generate_image and edit_image, listed after 5.0
 test('the 5.5 wording picks it only when 5.5 is named and leaves the existing names on 5.0 Pro', () => {
   assert.equal(
     SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION,
-    '"seedream-5-5-uncensored": Seedream 5.5 Uncensored, as "seedream-5-0-pro-uncensored" but up to 4,624,220 pixels. Use it only when the user names Seedream 5.5; Seedream Uncensored without 5.5 stays on 5.0 Pro.',
+    'Seedream (5.5 Standard/Filtered) = seedream-5-5. Seedream 5.0 Pro = seedream-5-0-pro. Seedream 5.5 = seedream-5-5-uncensored. 4K on both 5.5s. Consent only on Uncensored.',
   );
-  // It follows the 5.0 Pro text on both tools, so "as seedream-5-0-pro-uncensored"
-  // carries the shared rules (references, no seed or steps, the agreement and 4103).
+  // Both tools retain the full 5.0 Pro contract before the compact family selector.
   for (const definition of [generateImageDefinition, editImageDefinition]) {
     const { description } = definition.function.parameters.properties.model as { description: string };
     assert.ok(description.indexOf(SEEDREAM_5_PRO_UNCENSORED_MODEL_DESCRIPTION) < description.indexOf(SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION));
   }
   // Short enough for sogni-api's hosted 32,768-token requests (test/unit/hosted-request-overhead).
   assert.ok(SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION.length <= 230);
-  assert.doesNotMatch(SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION, /\b4K\b|8\.29|\d(?:\.\d+)?x\b|%|markup/i);
+  assert.doesNotMatch(SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION, /\d(?:\.\d+)?x\b|%|markup/i);
   for (const skill of [IMAGE_GENERATION_SKILL, IMAGE_EDITING_SKILL]) {
     assert.ok(skill.constraints?.some(line => line.includes(MODEL_ID) && line.includes('4103')), skill.id);
     assert.ok(skill.constraints?.some(line => line.startsWith('Seedream 5.0 Pro Uncensored uses model seedream-5-0-pro-uncensored')), skill.id);
@@ -112,7 +111,7 @@ test('every existing Seedream name still resolves to 5.0 Pro; only 5.5 names res
   for (const name of [MODEL_ID, 'Seedream 5.5 Uncensored', 'Seedream 5.5', 'seedream_5.5_spicy', 'Seedream 5.5 Spicy']) {
     assert.equal(normalizeSeedreamModelAlias(name), MODEL_ID, name);
   }
-  for (const name of ['seedream', 'seedream-5-0-pro', 'seedream-5', 'seedream-5-5-pro', 'seedream-5-5-flash']) {
+  for (const name of ['seedream-5-0-pro', 'seedream-5', 'seedream-5-5-pro', 'seedream-5-5-flash']) {
     assert.equal(normalizeSeedreamModelAlias(name), name, name);
   }
   assert.equal(isSeedreamImageModel(MODEL_ID), true);
@@ -135,10 +134,10 @@ test('5.5 takes up to ten context images', () => {
   );
 });
 
-test('5.5 sizes: the native table, 921,600-4,624,220 pixels, 16:1', () => {
-  assert.equal(SEEDREAM_5_5_MAX_PIXELS, 4_624_220);
-  assert.equal(SEEDREAM_5_5_IMAGE_SIZES.length, 24);
-  assert.equal(getSeedreamMaxPixels(MODEL_ID), 4_624_220);
+test('5.5 sizes: the native table, 921,600-8,294,400 pixels, 16:1', () => {
+  assert.equal(SEEDREAM_5_5_MAX_PIXELS, 8_294_400);
+  assert.equal(SEEDREAM_5_5_IMAGE_SIZES.length, 32);
+  assert.equal(getSeedreamMaxPixels(MODEL_ID), 8_294_400);
   assert.equal(getSeedreamMaxPixels(PRO_ID), 4_194_304);
   assert.equal(getSeedreamMaxPixels(), 4_194_304);
   for (const size of SEEDREAM_5_5_IMAGE_SIZES) {
@@ -148,7 +147,7 @@ test('5.5 sizes: the native table, 921,600-4,624,220 pixels, 16:1', () => {
   // Newly allowed on 5.5 only: above 5.0 Pro's 4,194,304.
   assert.equal(getSeedreamImageSizeRefusal(2816, 1584, MODEL_ID), null);
   assert.match(getSeedreamImageSizeRefusal(2816, 1584)!, /Seedream 5\.0 Pro Uncensored cannot render 2816x1584/);
-  assert.match(getSeedreamImageSizeRefusal(2160, 2160, MODEL_ID)!, /Seedream 5\.5 Uncensored cannot render 2160x2160 \(4,665,600 pixels\)\. Use 921,600-4,624,220 total pixels with/);
+  assert.match(getSeedreamImageSizeRefusal(3841, 2160, MODEL_ID)!, /Seedream 5\.5 Uncensored cannot render 3841x2160 \(8,296,560 pixels\)\. Use 921,600-8,294,400 total pixels with/);
   assert.match(getSeedreamImageSizeRefusal(1024, 768, MODEL_ID)!, /786,432 pixels/);
   assert.match(getSeedreamImageSizeRefusal(4096, 240, MODEL_ID)!, /wider than 16:1/);
   assert.match(getSeedreamImageSizeRefusal(1536.5, 1536, MODEL_ID)!, /Seedream 5\.5 Uncensored needs a whole-pixel/);
@@ -225,4 +224,26 @@ test('5.5 has its own generation and edit prompt contracts and guides', () => {
   assert.equal(proGuide?.family, 'seedream');
   assert.equal(proGuide?.title, 'Seedream 5.0 Pro Uncensored text-to-image');
   assert.deepEqual(proGuide?.models, ['seedream-5-pro-uncensored']);
+});
+
+test('Standard aliases, prompt guides, references, tools and version-specific limits', () => {
+  for (const [id, names] of [
+    ['seedream-5-5', ['Seedream', 'Seedream 5.5 Standard', 'Seedream 5.5 Filtered']],
+    ['seedream-5-0-pro', ['Seedream 5.0 Pro', 'Seedream 5 Pro', 'Seedream 5.0 Pro Standard']],
+  ] as const) {
+    for (const name of [id, ...names]) {
+      assert.equal(normalizeSeedreamModelAlias(name), id);
+      assert.deepEqual(getModelPromptGuide(name, 'edit')?.models, [id]);
+    }
+    for (const tool of [generateImageDefinition, editImageDefinition]) {
+      assert.ok((tool.function.parameters.properties.model as { enum: string[] }).enum.includes(id));
+    }
+    assert.equal(getMaxContextImages(id), 10);
+    assert.equal(getSeedreamImageSizeRefusal(3840, 2160, id) === null, id === 'seedream-5-5');
+    assert.equal(getSeedreamMaxPixels(id), getSeedreamMaxPixels(id + '-uncensored'));
+  }
+  for (const id of ['seedream-5-5', MODEL_ID]) {
+    assert.equal(getSeedreamImageSizeRefusal(3840, 2160, id), null);
+    assert.match(getSeedreamImageSizeRefusal(13801, 601, id)!, /8,294,401 pixels/);
+  }
 });

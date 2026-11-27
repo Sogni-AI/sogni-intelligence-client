@@ -1,20 +1,4 @@
-/**
- * Seedream 5.0 Pro Uncensored (`seedream-5-0-pro-uncensored`) and Seedream 5.5
- * Uncensored (`seedream-5-5-uncensored`).
- *
- * BytePlus Seedream 5.0 Pro and Seedream 5.5 on Sogni's uncensored BytePlus
- * account, external-API image models for text-to-image and image edits with
- * 1-10 reference images. Both are premium (Spark only, like GPT Image) and need
- * the same one-time likeness and consent agreement as Seedance 2.5 Uncensored
- * (agreement key `seedance-2-5-uncensored`): until the account accepts it the
- * socket refuses every job with error 4103 (see modelConsentRequired.ts).
- *
- * There is no filtered Seedream model on Sogni, and the uncensored models are
- * chosen only when the user asks for them, exactly as Seedance 2.5 Uncensored
- * is. Every existing Seedream name keeps meaning 5.0 Pro; 5.5 is chosen only
- * when the user names 5.5. Each model id is the tool selector too: it is
- * byte-identical everywhere.
- */
+/** BytePlus Seedream image models for generation and reference edits. */
 
 export const SEEDREAM_5_PRO_UNCENSORED_MODEL_ID = 'seedream-5-0-pro-uncensored';
 export const SEEDREAM_5_PRO_UNCENSORED_DISPLAY_NAME = 'Seedream 5.0 Pro Uncensored';
@@ -22,7 +6,12 @@ export const SEEDREAM_5_PRO_UNCENSORED_DISPLAY_NAME = 'Seedream 5.0 Pro Uncensor
 export const SEEDREAM_5_5_UNCENSORED_MODEL_ID = 'seedream-5-5-uncensored';
 export const SEEDREAM_5_5_UNCENSORED_DISPLAY_NAME = 'Seedream 5.5 Uncensored';
 
+export const SEEDREAM_5_5_MODEL_ID = 'seedream-5-5';
+export const SEEDREAM_5_PRO_MODEL_ID = 'seedream-5-0-pro';
+
 export type SeedreamImageModelId =
+  | typeof SEEDREAM_5_5_MODEL_ID
+  | typeof SEEDREAM_5_PRO_MODEL_ID
   | typeof SEEDREAM_5_PRO_UNCENSORED_MODEL_ID
   | typeof SEEDREAM_5_5_UNCENSORED_MODEL_ID;
 
@@ -35,9 +24,9 @@ export const SEEDREAM_MAX_PIXELS = 4_194_304;
 /** Widest aspect ratio either way (1:16 through 16:1), for both models. */
 export const SEEDREAM_MAX_ASPECT_RATIO = 16;
 
-/** Seedream 5.5 accepts the same minimum and up to 2048 x 2048 x 1.1025 pixels. */
+/** Seedream 5.5 accepts the same minimum and up to 3840 x 2160 pixels. */
 export const SEEDREAM_5_5_MIN_PIXELS = SEEDREAM_MIN_PIXELS;
-export const SEEDREAM_5_5_MAX_PIXELS = 4_624_220;
+export const SEEDREAM_5_5_MAX_PIXELS = 8_294_400;
 
 /** Both models default to 1536x1536. */
 export const SEEDREAM_DEFAULT_WIDTH = 1536;
@@ -64,7 +53,7 @@ export const SEEDREAM_IMAGE_SIZES = Object.freeze([
   '3024x1296',
 ] as const);
 
-/** BytePlus's native Seedream 5.5 sizes (1K, 1.5K and 2K), lower price tier first. */
+/** BytePlus's native Seedream 5.5 sizes (1K through 4K), lower price tier first. */
 export const SEEDREAM_5_5_IMAGE_SIZES = Object.freeze([
   '1024x1024',
   '1152x864',
@@ -90,27 +79,30 @@ export const SEEDREAM_5_5_IMAGE_SIZES = Object.freeze([
   '2496x1664',
   '1664x2496',
   '3136x1344',
+  '2880x2880',
+  '3840x2160',
+  '2160x3840',
+  '3264x2448',
+  '2448x3264',
+  '3504x2336',
+  '2336x3504',
+  '4368x1872',
 ] as const);
 
-// Exact names a caller may pass instead of the id (CLI flags, config files).
-// Separators are normalized first, so "Seedream 5.0 Pro Uncensored" and
-// "seedream_5_pro_spicy" match. Never a substring or prefix match. Every name
-// that meant 5.0 Pro before 5.5 existed (including "Seedream Uncensored") still
-// means 5.0 Pro.
-const SEEDREAM_MODEL_ALIASES: ReadonlySet<string> = new Set([
-  SEEDREAM_5_PRO_UNCENSORED_MODEL_ID,
-  'seedream-5-pro-uncensored',
-  'seedream-5-0-pro-spicy',
-  'seedream-5-pro-spicy',
-  'seedream-uncensored',
-]);
-
-// Seedream 5.5's exact names ("Seedream 5.5", "Seedream 5.5 Uncensored",
-// "Seedream 5.5 Spicy"), the names the socket's model tier lists for it.
-const SEEDREAM_5_5_MODEL_ALIASES: ReadonlySet<string> = new Set([
-  SEEDREAM_5_5_UNCENSORED_MODEL_ID,
-  'seedream-5-5-spicy',
-  'seedream-5-5',
+// Match whole selector names after normalizing case and separators. Canonical
+// IDs take precedence because "Seedream 5.5" is a legacy Uncensored name.
+const SEEDREAM_ALIASES = new Map<string, SeedreamImageModelId>([
+  ['seedream', SEEDREAM_5_5_MODEL_ID],
+  ['seedream-5-5-standard', SEEDREAM_5_5_MODEL_ID],
+  ['seedream-5-5-filtered', SEEDREAM_5_5_MODEL_ID],
+  ['seedream-5-pro', SEEDREAM_5_PRO_MODEL_ID],
+  ['seedream-5-0-pro-standard', SEEDREAM_5_PRO_MODEL_ID],
+  ['seedream-5-5', SEEDREAM_5_5_UNCENSORED_MODEL_ID],
+  ['seedream-5-5-spicy', SEEDREAM_5_5_UNCENSORED_MODEL_ID],
+  ['seedream-5-pro-uncensored', SEEDREAM_5_PRO_UNCENSORED_MODEL_ID],
+  ['seedream-5-0-pro-spicy', SEEDREAM_5_PRO_UNCENSORED_MODEL_ID],
+  ['seedream-5-pro-spicy', SEEDREAM_5_PRO_UNCENSORED_MODEL_ID],
+  ['seedream-uncensored', SEEDREAM_5_PRO_UNCENSORED_MODEL_ID],
 ]);
 
 interface SeedreamSizeLimits {
@@ -122,43 +114,45 @@ interface SeedreamSizeLimits {
   readonly rangeNote: string;
 }
 
+const proLimits = {
+  minPixels: SEEDREAM_MIN_PIXELS,
+  maxPixels: SEEDREAM_MAX_PIXELS,
+  sizes: SEEDREAM_IMAGE_SIZES,
+  rangeNote: ' (1280x720 through 2048x2048)',
+};
+const fiveFiveLimits = {
+  minPixels: SEEDREAM_5_5_MIN_PIXELS,
+  maxPixels: SEEDREAM_5_5_MAX_PIXELS,
+  sizes: SEEDREAM_5_5_IMAGE_SIZES,
+  rangeNote: '',
+};
 const SEEDREAM_SIZE_LIMITS: Readonly<Record<SeedreamImageModelId, SeedreamSizeLimits>> = {
-  [SEEDREAM_5_PRO_UNCENSORED_MODEL_ID]: {
-    displayName: SEEDREAM_5_PRO_UNCENSORED_DISPLAY_NAME,
-    minPixels: SEEDREAM_MIN_PIXELS,
-    maxPixels: SEEDREAM_MAX_PIXELS,
-    sizes: SEEDREAM_IMAGE_SIZES,
-    rangeNote: ' (1280x720 through 2048x2048)',
-  },
-  [SEEDREAM_5_5_UNCENSORED_MODEL_ID]: {
-    displayName: SEEDREAM_5_5_UNCENSORED_DISPLAY_NAME,
-    minPixels: SEEDREAM_5_5_MIN_PIXELS,
-    maxPixels: SEEDREAM_5_5_MAX_PIXELS,
-    sizes: SEEDREAM_5_5_IMAGE_SIZES,
-    rangeNote: '',
-  },
+  [SEEDREAM_5_PRO_UNCENSORED_MODEL_ID]: { ...proLimits, displayName: SEEDREAM_5_PRO_UNCENSORED_DISPLAY_NAME },
+  [SEEDREAM_5_5_UNCENSORED_MODEL_ID]: { ...fiveFiveLimits, displayName: SEEDREAM_5_5_UNCENSORED_DISPLAY_NAME },
+  [SEEDREAM_5_PRO_MODEL_ID]: { ...proLimits, displayName: 'Seedream 5.0 Pro' },
+  [SEEDREAM_5_5_MODEL_ID]: { ...fiveFiveLimits, displayName: 'Seedream 5.5 Standard' },
 };
 
 function normalizeSeedreamAliasKey(value: string): string {
   return value.trim().toLowerCase().replace(/[\s._]+/g, '-').replace(/-+/g, '-');
 }
 
-/** Whether `value` is a Seedream model id (5.0 Pro Uncensored or 5.5 Uncensored). Ids only, never aliases. */
+/** Whether `value` is a Seedream model id. Ids only, never aliases. */
 export function isSeedreamImageModel(value: unknown): value is SeedreamImageModelId {
-  return value === SEEDREAM_5_PRO_UNCENSORED_MODEL_ID || value === SEEDREAM_5_5_UNCENSORED_MODEL_ID;
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(SEEDREAM_SIZE_LIMITS, value);
 }
 
-/**
- * The Seedream model id for one of its exact names (`seedream-5-0-pro-uncensored`
- * for the 5.0 Pro names, `seedream-5-5-uncensored` for the 5.5 names), otherwise
- * the value unchanged.
- */
+/** Resolve an exact selector or alias, leaving other model names unchanged. */
 export function normalizeSeedreamModelAlias(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
+  const id = value.trim().toLowerCase();
+  if (isSeedreamImageModel(id)) return id;
   const key = normalizeSeedreamAliasKey(value);
-  if (SEEDREAM_MODEL_ALIASES.has(key)) return SEEDREAM_5_PRO_UNCENSORED_MODEL_ID;
-  if (SEEDREAM_5_5_MODEL_ALIASES.has(key)) return SEEDREAM_5_5_UNCENSORED_MODEL_ID;
-  return value;
+  return SEEDREAM_ALIASES.get(key) ?? (isSeedreamImageModel(key) ? key : value);
+}
+
+export function getSeedreamDisplayName(id: SeedreamImageModelId): string {
+  return SEEDREAM_SIZE_LIMITS[id].displayName;
 }
 
 /** The largest total pixel count a Seedream model id renders; 5.0 Pro's limit for any other value. */

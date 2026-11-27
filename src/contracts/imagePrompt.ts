@@ -1,3 +1,4 @@
+import { getSeedreamDisplayName, isSeedreamImageModel, normalizeSeedreamModelAlias, SEEDREAM_MAX_REFERENCE_IMAGES } from "../media/seedream.js";
 import type { SogniChatContentPart, SogniChatMessage } from "../runtime/chatTypes.js";
 import type { ToolDefinition } from "../tools/definitions/types.js";
 import { getRandomTheme } from "./randomThemes.js";
@@ -555,15 +556,6 @@ const GPT_IMAGE_MODEL_NAMES = new Set([
   "chatgpt-image-2",
 ]);
 
-const SEEDREAM_MODEL_NAMES = new Set([
-  "seedream-5-0-pro-uncensored",
-  "seedream-5-pro-uncensored",
-]);
-
-const SEEDREAM_5_5_MODEL_NAMES = new Set([
-  "seedream-5-5-uncensored",
-]);
-
 function normalizeImagePromptModelName(value: string): string {
   return value
     .trim()
@@ -664,22 +656,18 @@ export function resolveImagePromptAuthoringProfile(
       ...(operation === "edit" ? { maxReferenceImages: 16 } : {}),
     });
   }
-  if (SEEDREAM_MODEL_NAMES.has(model)) {
+  const selection = normalizeSeedreamModelAlias(targetModel);
+  // Preserve the existing prompt profile lookup for decorated Uncensored IDs.
+  const seedream = isSeedreamImageModel(selection) ? selection : normalizeSeedreamModelAlias(model.endsWith("-uncensored") ? model : undefined);
+  if (isSeedreamImageModel(seedream)) {
+    const fiveFive = seedream === 'seedream-5-5' || seedream === 'seedream-5-5-uncensored';
+    const family = fiveFive ? "seedream-5-5" : "seedream";
     return imageProfile({
-      id: `seedream-5-0-pro-uncensored-${operation}`,
-      modelTitle: "Seedream 5.0 Pro Uncensored",
-      promptingType: operation === "edit" ? "seedream-edit" : "seedream",
+      id: `${seedream}-${operation}`,
+      modelTitle: getSeedreamDisplayName(seedream),
+      promptingType: operation === "edit" ? `${family}-edit` : family,
       operation,
-      ...(operation === "edit" ? { maxReferenceImages: 10 } : {}),
-    });
-  }
-  if (SEEDREAM_5_5_MODEL_NAMES.has(model)) {
-    return imageProfile({
-      id: `seedream-5-5-uncensored-${operation}`,
-      modelTitle: "Seedream 5.5 Uncensored",
-      promptingType: operation === "edit" ? "seedream-5-5-edit" : "seedream-5-5",
-      operation,
-      ...(operation === "edit" ? { maxReferenceImages: 10 } : {}),
+      ...(operation === "edit" ? { maxReferenceImages: SEEDREAM_MAX_REFERENCE_IMAGES } : {}),
     });
   }
   if (FLUX3_KLEIN_MODEL_NAMES.has(model)) {

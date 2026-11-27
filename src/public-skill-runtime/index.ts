@@ -1,3 +1,4 @@
+import { normalizeSeedreamModelAlias } from '../media/seedream.js';
 export type SkillVideoWorkflow =
   | 't2v'
   | 'i2v'
@@ -26,7 +27,7 @@ import { isGptImageModel, normalizeGptImageModelAlias } from '../media/gptImage.
 import { WAN22_MAX_VIDEO_PIXELS } from '../media/videoSettings.js';
 import { modelConsentRequiredPayloadFromError } from '../media/modelConsentRequired.js';
 import { modelNotYetAvailablePayloadFromError } from '../media/modelNotYetAvailable.js';
-import { MINIMAX_H3_KEYFRAMES_GUIDANCE } from '../contracts/toolPromptMarkers.js';
+import { MINIMAX_H3_KEYFRAMES_GUIDANCE, SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION } from '../contracts/toolPromptMarkers.js';
 import {
   createGptImageModelRefScanRegex,
   removeMatchesNotAfterLetterOrNumber,
@@ -1201,6 +1202,7 @@ export const IMAGE_GENERATION_SKILL: SkillManifest = {
     'For persona-driven requests, defer to image_editing — personas must be conditioned on reference photos, never generated from scratch.',
     SEEDREAM_SKILL_CONSTRAINT,
     SEEDREAM_5_5_SKILL_CONSTRAINT,
+    SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION,
   ],
 };
 
@@ -1217,6 +1219,7 @@ export const IMAGE_EDITING_SKILL: SkillManifest = {
     'Use upscale_image for promptless, deterministic enlargement that must preserve the exact image. Do not substitute restore_photo, refine_result, or edit_image when the user only wants more pixels.',
     SEEDREAM_SKILL_CONSTRAINT,
     SEEDREAM_5_5_SKILL_CONSTRAINT,
+    SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION,
   ],
 };
 
@@ -2635,7 +2638,7 @@ export function resolveImageModelAlias(modelId: string | null | undefined): stri
   const key = String(modelId).trim().toLowerCase();
   if (IMAGE_MODEL_DEFAULTS[key]) return key;
   const aliasKey = key.replace(/[_.\s]+/g, '-').replace(/-+/g, '-');
-  return IMAGE_MODEL_ALIASES[key] || IMAGE_MODEL_ALIASES[aliasKey] || modelId;
+  return IMAGE_MODEL_ALIASES[key] || IMAGE_MODEL_ALIASES[aliasKey] || normalizeSeedreamModelAlias(modelId);
 }
 
 export function getBuiltinVideoModelConfig(

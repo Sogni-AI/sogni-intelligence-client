@@ -25,7 +25,9 @@ export type ImagePromptGuideFamily =
   | 'z-image'
   | 'gpt-image'
   | 'seedream'
-  | 'seedream-5.5';
+  | 'seedream-5.5'
+  | 'seedream-5-5'
+  | 'seedream-5-0-pro';
 
 export type ModelPromptGuideFamily = VideoPromptGuideFamily | ImagePromptGuideFamily;
 

@@ -40,6 +40,8 @@ const IMAGE_MODES: Record<string, string[]> = {
   'gpt-image': ['generate', 'edit'],
   seedream: ['generate', 'edit'],
   'seedream-5.5': ['generate', 'edit'],
+  'seedream-5-5': ['generate', 'edit'],
+  'seedream-5-0-pro': ['generate', 'edit'],
 };
 
 function allGuides(): ModelPromptGuide[] {

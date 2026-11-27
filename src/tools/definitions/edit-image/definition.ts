@@ -88,6 +88,8 @@ COMPOSITE GPT IMAGE 2 STORYBOARD SHEETS: When numberOfVariations=1 and the user 
             'gpt-image-2.6-flare',
             'seedream-5-0-pro-uncensored',
             'seedream-5-5-uncensored',
+            'seedream-5-5',
+            'seedream-5-0-pro',
             'qwen-lightning',
             'qwen',
             'krea-identity-edit',

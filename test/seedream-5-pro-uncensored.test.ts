@@ -86,7 +86,7 @@ test('exact names resolve to the id and nothing else does', () => {
   ]) {
     assert.equal(normalizeSeedreamModelAlias(name), MODEL_ID, name);
   }
-  for (const name of ['seedream', 'seedream-5-0-pro', 'seedream-5-0-flash-uncensored', 'seedance-2-5-uncensored']) {
+  for (const name of ['seedream-5-0-pro', 'seedream-5-0-flash-uncensored', 'seedance-2-5-uncensored']) {
     assert.equal(normalizeSeedreamModelAlias(name), name, name);
   }
   assert.equal(isSeedreamImageModel(MODEL_ID), true);
