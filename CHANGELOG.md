@@ -1,3 +1,15 @@
+# [4.38.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.37.2...v4.38.0) (2026-11-28)
+
+
+### Bug Fixes
+
+* **deps:** pin @sogni-ai/sogni-client 5.91.0 for filtered Seedream ([851a2a8](https://github.com/Sogni-AI/sogni-intelligence-client/commit/851a2a88f996b8f8c34d50a9410402f72e86bb05))
+
+
+### Features
+
+* **media:** support filtered Seedream models and 5.5 4K ([2038332](https://github.com/Sogni-AI/sogni-intelligence-client/commit/2038332d8da252c106fb11caf1785df338b05e02))
+
 ## [4.37.2](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.37.1...v4.37.2) (2026-11-28)
 
 
