@@ -1,3 +1,10 @@
+## [4.38.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.38.0...v4.38.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** pin @sogni-ai/sogni-client 5.91.1 for submission recovery ([a603ff7](https://github.com/Sogni-AI/sogni-intelligence-client/commit/a603ff7e45df5c0c376e53fb88415c991ecb92bf))
+
 # [4.38.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.37.2...v4.38.0) (2026-11-28)
 
 
