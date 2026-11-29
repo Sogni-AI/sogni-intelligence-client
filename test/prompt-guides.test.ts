@@ -33,6 +33,7 @@ const IMAGE_MODES: Record<string, string[]> = {
   fast: ['generate'],
   sd3: ['generate'],
   krea2: ['generate', 'edit'],
+  'ming-image-design': ['generate'],
   'moss-image': ['generate'],
   'flux3-klein': ['generate', 'edit'],
   qwen: ['generate', 'edit'],

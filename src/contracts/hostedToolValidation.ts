@@ -1,3 +1,4 @@
+import { isMingImageModel } from '../media/mingImage.js';
 import { isMinimaxH3PrismModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
   MINIMAX_H3_MAX_KEYFRAMES,
@@ -608,8 +609,19 @@ export function validateAndNormalizeHostedToolArguments(
     input = { ...args };
     delete input.watermark;
   }
+  if (toolName === 'generate_image' && 'transparentBackground' in input && !isMingImageModel(input.model)) {
+    input = { ...input };
+    delete input.transparentBackground;
+  }
   const cleaned = validateValueAgainstSchema('', input, normalizedSchema, context).value;
   const cleanedRecord = isRecord(cleaned) ? cleaned : args;
+
+  if (toolName === 'generate_image' && isMingImageModel(cleanedRecord.model)) {
+    if (cleanedRecord.transparentBackground === false) delete cleanedRecord.transparentBackground;
+    if (cleanedRecord.transparentBackground === true && ['jpg', 'jpeg', 'gif'].includes(String(cleanedRecord.outputFormat))) {
+      context.errors.push('Transparent background needs PNG or WebP output');
+    }
+  }
 
   // Positional arrays: loraStrengths[i] belongs to loras[i], so a length
   // mismatch silently shifts every strength onto the wrong LoRA. Keyed off the

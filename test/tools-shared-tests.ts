@@ -799,6 +799,19 @@ Directly reuse <Audio 1> unchanged.`;
     false,
   );
 
+  for (const [model, flag, expected] of [
+    ['ming-image-design', true, true], ['ming-image-design', false, undefined], ['moss-image', true, undefined],
+  ] as const) {
+    const result = validateAndNormalizeHostedToolArguments([generateImageDefinition], 'generate_image', {
+      model, prompt: 'A sticker', transparentBackground: flag,
+    });
+    expect('Ming transparency is opt-in', result.cleaned.transparentBackground, expected);
+    expect('Image arguments are valid', result.ok, true);
+  }
+  const transparentJpeg = validateAndNormalizeHostedToolArguments([generateImageDefinition], 'generate_image', {
+    model: 'ming-image-design', prompt: 'A sticker', transparentBackground: true, outputFormat: 'jpg',
+  });
+  expect('Transparent JPEG is refused', transparentJpeg.ok, false);
   const mossScaled = validateAndNormalizeHostedToolArguments([generateImageDefinition], 'generate_image', {
     prompt: 'A wide portrait', model: 'moss-image', mossRopeScaleX: 0.5, mossRopeScaleY: 2,
   });

@@ -17,6 +17,7 @@ export type ImagePromptingType =
   | "sd3"
   | "editing"
   | "krea2"
+  | "ming-image-design"
   | "moss-image"
   | "flux3-klein"
   | "qwen"
@@ -292,6 +293,7 @@ export const PROMPTING_GUIDES: Record<ImagePromptingType, string> = {
   sd3: SD3_GUIDE,
   editing: EDITING_GUIDE,
   krea2: KREA2_GUIDE,
+  "ming-image-design": `Describe the layout and quote the exact text to print. Keep copy short. Use transparentBackground for stickers, logos and cutouts. Leave alpha instructions out of the prompt. Accented Latin and Chinese characters can be misspelled. Glass can look opaque, and curly hair can keep a faint fringe.`,
   "moss-image": MOSS_IMAGE_GUIDE,
   "flux3-klein": FLUX3_KLEIN_GUIDE,
   qwen: QWEN_GUIDE,
@@ -631,6 +633,16 @@ export function resolveImagePromptAuthoringProfile(
   const normalizedRequestedOperation = normalizeImagePromptOperation(requestedOperation);
   if (requestedOperation && !normalizedRequestedOperation) return null;
   const operation = normalizedRequestedOperation ?? (intrinsicEdit ? "edit" : "generate");
+
+  if (["ming-image-design", "ming-image-0-2-design", "ming-image-02-design-int8-convrot"].includes(model)) {
+    if (operation !== "generate") return null;
+    return imageProfile({
+      id: "ming-image-design-generate",
+      modelTitle: "Ming Image 0.2 Design",
+      promptingType: "ming-image-design",
+      operation: "generate",
+    });
+  }
 
   if (["moss-image", "moss-image-sft", "moss-image-sft-int8-convrot", "moss-image-8step", "moss-image-sft-dmd8-int8-convrot"].includes(model)) {
     if (operation !== "generate") return null;

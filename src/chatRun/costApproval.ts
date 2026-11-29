@@ -11,6 +11,7 @@
  * popup that surfaces it.
  */
 
+import { applyMingBackgroundOverride, isMingImageModel } from '../media/mingImage.js';
 import { getToolCostMetadata } from '../contracts/index.js';
 
 /**
@@ -66,6 +67,7 @@ export function isCostApprovalGatedTool(
  * already paused; the user can still confirm or cancel.
  */
 export const COST_APPROVAL_OVERRIDE_ALLOWLIST: ReadonlySet<string> = new Set<string>([
+  'transparentBackground',
   'qualityTier',
   'quality_tier',
   'safeContentFilter',
@@ -83,7 +85,7 @@ export function sanitizeCostApprovalOverride(key: string, value: unknown): unkno
   if (key === 'qualityTier' || key === 'quality_tier') {
     return value === 'fast' || value === 'hq' || value === 'pro' ? value : undefined;
   }
-  if (key === 'safeContentFilter' || key === 'safe_content_filter') {
+  if (key === 'safeContentFilter' || key === 'safe_content_filter' || key === 'transparentBackground') {
     return typeof value === 'boolean' ? value : undefined;
   }
   if (key === 'prompt') {
@@ -125,7 +127,7 @@ export function applyCostApprovalOverridesToToolArguments(
   const rejected: string[] = [];
   const sanitized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(overrides)) {
-    if (!COST_APPROVAL_OVERRIDE_ALLOWLIST.has(key)) {
+    if (!COST_APPROVAL_OVERRIDE_ALLOWLIST.has(key) || (key === 'transparentBackground' && !isMingImageModel(parsed.model))) {
       rejected.push(key);
       continue;
     }
@@ -139,5 +141,9 @@ export function applyCostApprovalOverridesToToolArguments(
   if (Object.keys(sanitized).length === 0) {
     return { result: argumentsJson, rejected };
   }
-  return { result: JSON.stringify({ ...parsed, ...sanitized }), rejected };
+  const merged = { ...parsed, ...sanitized };
+  if (typeof sanitized.transparentBackground === 'boolean') {
+    applyMingBackgroundOverride(merged, sanitized.transparentBackground);
+  }
+  return { result: JSON.stringify(merged), rejected };
 }

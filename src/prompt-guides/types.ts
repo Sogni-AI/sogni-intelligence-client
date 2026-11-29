@@ -19,6 +19,7 @@ export type ImagePromptGuideFamily =
   | 'fast'
   | 'sd3'
   | 'krea2'
+  | 'ming-image-design'
   | 'moss-image'
   | 'flux3-klein'
   | 'qwen'

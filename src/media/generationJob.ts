@@ -1,3 +1,4 @@
+import { applyMingBackgroundOverride, isMingImageModel } from './mingImage.js';
 import { parseAspectRatio } from './imageDimensions.js';
 import { isGptImage25Model, isGptImageModel, normalizeGptImageModelAlias } from './gptImage.js';
 
@@ -43,6 +44,7 @@ export interface GenerationJobOption {
 }
 
 export interface GenerationJobEditableSettings {
+  transparentBackground?: boolean;
   toolName: string;
   mediaKind: GenerationMediaKind;
   qualityTier?: GenerationQualityTier;
@@ -64,6 +66,7 @@ export interface GenerationJobEditableSettings {
 }
 
 export interface GenerationJobOverrides {
+  transparentBackground?: boolean;
   qualityTier?: GenerationQualityTier;
   modelKey?: string;
   dimensionMode?: GenerationDimensionMode;
@@ -197,7 +200,12 @@ export function applyGenerationJobOverridesToArgs(
   if (overrides.modelKey) {
     const modelArgKey = options.modelArgKey ?? 'model';
     nextArgs[modelArgKey] = overrides.modelKey;
+    if (!isMingImageModel(overrides.modelKey)) delete nextArgs.transparentBackground;
     dropGptImageOptionsUnsupportedBy(nextArgs, overrides.modelKey);
+  }
+
+  if (isMingImageModel(nextArgs.model) && overrides.transparentBackground !== undefined) {
+    applyMingBackgroundOverride(nextArgs, overrides.transparentBackground);
   }
 
   if (overrides.dimensionMode === 'dimensions') {
