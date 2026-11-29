@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { isCostApprovalGatedTool } from '../src/chatRun/costApproval.js';
+import { applyCostApprovalOverridesToToolArguments, isCostApprovalGatedTool } from '../src/chatRun/costApproval.js';
 import { TOOL_COST_METADATA, getToolCostMetadata } from '../src/contracts/data/toolCostMetadata.js';
 import { generationToolDefinitions } from '../src/tools/definitions/index.js';
 import {
@@ -77,4 +77,19 @@ test('existing cost classes retain their confirmation behavior', () => {
       knownCreativeToolNames: new Set([entry.tool]),
     }), expected, entry.tool);
   }
+});
+
+test('Ming approvals keep the quoted model and preserve alpha for this job', () => {
+  for (const format of ['jpg', 'webp']) {
+    const args = { model: 'ming-image-design', outputFormat: format, prompt: 'A label' };
+    const changed = applyCostApprovalOverridesToToolArguments(JSON.stringify(args), { transparentBackground: true });
+    assert.deepEqual(JSON.parse(changed.result), { ...args, transparentBackground: true, outputFormat: format === 'jpg' ? 'png' : format });
+    assert.deepEqual(changed.rejected, []);
+    const off = applyCostApprovalOverridesToToolArguments(changed.result, { transparentBackground: false });
+    assert.equal(JSON.parse(off.result).transparentBackground, undefined);
+  }
+  const existing = '{"model":"z-turbo"}';
+  assert.deepEqual(applyCostApprovalOverridesToToolArguments(existing, { transparentBackground: true }), {
+    result: existing, rejected: ['transparentBackground'],
+  });
 });

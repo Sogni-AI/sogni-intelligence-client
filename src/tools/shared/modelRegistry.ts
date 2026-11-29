@@ -44,6 +44,7 @@ export const GENERATE_IMAGE_MODELS = [
   { key: 'z-turbo', displayName: 'Z-Image Turbo' },
   { key: 'z-image', displayName: 'Z-Image' },
   { key: 'krea-2-turbo', displayName: 'Krea 2 Turbo' },
+  { key: 'ming-image-design', displayName: 'Ming Image 0.2 Design' },
   { key: 'moss-image', displayName: 'MOSS-Image SFT' },
   { key: 'moss-image-8step', displayName: 'MOSS-Image 8-Step' },
   { key: 'moss-steppe-2x', displayName: 'MOSS-Image SFT with Steppe 2x' },

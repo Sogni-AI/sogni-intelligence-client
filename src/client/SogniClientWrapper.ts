@@ -1660,6 +1660,9 @@ export class SogniClientWrapper extends EventEmitter {
    * Get recommended settings for a model
    */
   private getRecommendedSettings(modelId: string): ModelInfo['recommendedSettings'] {
+    if (modelId === 'ming_image_02_design_int8_convrot') {
+      return { steps: 12, guidance: 1 };
+    }
     if (modelId === 'moss_image_sft_dmd8_int8_convrot') {
       return { steps: 8, guidance: 1.0 };
     }

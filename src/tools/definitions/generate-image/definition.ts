@@ -152,6 +152,10 @@ VIDEO KEYFRAMES: When generating images intended as first+last frames for video 
           maximum: 100,
           description: 'Optional GPT Image JPEG/WebP output compression, from 0 to 100. Omit for PNG.',
         },
+        transparentBackground: {
+          type: 'boolean',
+          description: 'Ming Image 0.2 Design only. Set true for a transparent background. Use PNG or WebP.',
+        },
         outputFormat: {
           type: 'string',
           enum: ['png', 'jpg', 'jpeg', 'webp', 'gif'],
