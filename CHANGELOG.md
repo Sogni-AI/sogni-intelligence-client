@@ -1,3 +1,10 @@
+# [4.39.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.38.3...v4.39.0) (2026-12-01)
+
+
+### Features
+
+* **media:** choose the GPT Image model for a call from typed signals only ([7bdf152](https://github.com/Sogni-AI/sogni-intelligence-client/commit/7bdf1520a9b02eec95c26ec2eb8808d7660f0b78))
+
 ## [4.38.3](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.38.2...v4.38.3) (2026-12-01)
 
 
