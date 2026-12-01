@@ -46,6 +46,7 @@ export const GENERATE_IMAGE_MODELS = [
   { key: 'krea-2-turbo', displayName: 'Krea 2 Turbo' },
   { key: 'moss-image', displayName: 'MOSS-Image SFT' },
   { key: 'moss-image-8step', displayName: 'MOSS-Image 8-Step' },
+  { key: 'moss-steppe-2x', displayName: 'MOSS-Image SFT with Steppe 2x' },
   { key: 'flux-3-klein', displayName: 'FLUX 3 Image Klein' },
   { key: 'dark-beast-krea2', displayName: 'Dark Beast Krea 2' },
   { key: 'dark-beast-z-turbo', displayName: 'Dark Beast Z-Image Turbo' },

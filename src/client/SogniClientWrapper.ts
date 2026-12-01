@@ -1663,7 +1663,7 @@ export class SogniClientWrapper extends EventEmitter {
     if (modelId === 'moss_image_sft_dmd8_int8_convrot') {
       return { steps: 8, guidance: 1.0 };
     }
-    if (modelId === 'moss_image_sft_int8_convrot') {
+    if (modelId === 'moss_image_sft_int8_convrot' || modelId === 'moss_image_sft_int8_convrot_steppe_2x') {
       return { steps: 50, guidance: 3.0 };
     }
     if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId)) {

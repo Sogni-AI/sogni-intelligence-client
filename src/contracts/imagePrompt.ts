@@ -632,7 +632,7 @@ export function resolveImagePromptAuthoringProfile(
   if (requestedOperation && !normalizedRequestedOperation) return null;
   const operation = normalizedRequestedOperation ?? (intrinsicEdit ? "edit" : "generate");
 
-  if (["moss-image", "moss-image-sft", "moss-image-sft-int8-convrot", "moss-image-8step", "moss-image-sft-dmd8-int8-convrot"].includes(model)) {
+  if (["moss-image", "moss-image-sft", "moss-image-sft-int8-convrot", "moss-image-8step", "moss-image-sft-dmd8-int8-convrot", "moss-steppe-2x", "moss-image-sft-int8-convrot-steppe-2x"].includes(model)) {
     if (operation !== "generate") return null;
     return imageProfile({
       id: "moss-image-sft-generate",

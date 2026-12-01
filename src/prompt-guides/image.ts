@@ -56,7 +56,7 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
     generate: imageGuide('krea2', 'generate', 'Krea 2', 'krea2', ['krea-2', 'krea2-turbo', 'dark-beast-krea2']),
     edit: imageGuide('krea2', 'edit', 'Krea 2 Identity Edit', 'krea2-edit', ['krea2-identity-edit', 'dark-beast-krea2-identity-edit']),
   },
-  'moss-image': { generate: imageGuide('moss-image', 'generate', 'MOSS-Image', 'moss-image', ['moss-image', 'moss-image-8step']) },
+  'moss-image': { generate: imageGuide('moss-image', 'generate', 'MOSS-Image', 'moss-image', ['moss-image', 'moss-image-8step', 'moss-steppe-2x']) },
   'flux3-klein': {
     generate: imageGuide('flux3-klein', 'generate', 'FLUX 3 Image Klein', 'flux3-klein', ['flux-3-klein']),
     edit: imageGuide('flux3-klein', 'edit', 'FLUX 3 Image Klein', 'flux3-klein-edit', ['flux-3-klein']),
