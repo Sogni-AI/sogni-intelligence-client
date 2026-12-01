@@ -318,6 +318,76 @@ export function defaultGptImageModelForText(
     : GPT_IMAGE_DEFAULT_MODEL_KEY;
 }
 
+/** Typed signals that choose a GPT Image model for an image call. */
+export interface GptImageRoutingSignals {
+  /** The planner's grounded image-model pick (an ImageEditModelPreference value). */
+  imageModelPreference?: string | null;
+  /** The user asked for GPT Image 2 (a typed planner preference or saved choice). */
+  gptImage2Requested?: boolean;
+  /**
+   * The user named GPT Image without a version or variant ("GPT", "ChatGPT").
+   * Hosts that ground such a name to a model pick still set this, so the render
+   * decides the variant.
+   */
+  gptImageRequested?: boolean;
+  /**
+   * The planner judged this a layout or text-precision render (a storyboard or
+   * character sheet, an infographic, dense labels) that GPT Image renders. False
+   * when the user turned GPT Image down. Routing only: it never labels or rates
+   * content.
+   */
+  layoutPrecisionRender?: boolean;
+}
+
+/** The GPT Image 2.5 variant a render defaults to: Sunburst for layout or text precision, Flare otherwise. */
+export function defaultGptImageModelForRender(
+  layoutPrecisionRender?: boolean,
+): typeof GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY | typeof GPT_IMAGE_DEFAULT_MODEL_KEY {
+  return layoutPrecisionRender === true ? GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY : GPT_IMAGE_DEFAULT_MODEL_KEY;
+}
+
+/**
+ * The GPT Image model an image call should use, or null to keep the call's own
+ * model. It reads typed signals only, never the user's wording:
+ * - a GPT Image 2.6 call is kept;
+ * - a GPT model the planner grounded is used, unless the user named GPT without a version;
+ * - a GPT Image 2 call the user did not ask for renders on GPT Image 2.5;
+ * - GPT named without a version renders on the render default (a GPT 2.5 call keeps its variant);
+ * - a non-GPT model the planner grounded keeps the call's model;
+ * - a layout or text-precision render otherwise defaults to GPT Image 2.5 Sunburst.
+ * Hosts pass null for imageModelPreference when no model was named.
+ */
+export function resolveGptImageModelForCall(
+  toolName: string,
+  currentModel: unknown,
+  signals: GptImageRoutingSignals = {},
+): string | null {
+  if (!GPT_IMAGE_TOOL_NAMES.has(toolName)) return null;
+  if (isGptImage26Model(currentModel)) return null;
+  const preferred = normalizeGptImageModelAlias(signals.imageModelPreference ?? undefined);
+  if (isGptImageModel(preferred) && signals.gptImageRequested !== true) {
+    return currentModel === preferred ? null : preferred;
+  }
+  const normalizedModel = normalizeGptImageModelAlias(currentModel);
+  if (isGptImageModel(normalizedModel)) {
+    const target = normalizedModel === GPT_IMAGE_MODEL_KEY && !signals.gptImage2Requested
+      ? defaultGptImageModelForRender(signals.layoutPrecisionRender)
+      : normalizedModel;
+    return currentModel === target ? null : target;
+  }
+  if (signals.gptImageRequested === true) {
+    const target = defaultGptImageModelForRender(signals.layoutPrecisionRender);
+    return currentModel === target ? null : target;
+  }
+  if (signals.imageModelPreference) return null;
+  return signals.layoutPrecisionRender === true ? GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY : null;
+}
+
+/**
+ * @deprecated Reads the user's wording to choose a model. Sogni hosts use
+ * resolveGptImageModelForCall with typed planner signals; this stays unchanged
+ * for existing integrations.
+ */
 export function getGptImage2ModelOverride(
   toolName: string,
   currentModel: unknown,
