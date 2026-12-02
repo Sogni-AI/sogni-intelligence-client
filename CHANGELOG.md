@@ -1,3 +1,21 @@
+# [4.40.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.39.0...v4.40.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **client:** keep opt-in launch models out of getMostPopularModel ([1cec585](https://github.com/Sogni-AI/sogni-intelligence-client/commit/1cec58543ef62c4e0cc99e5a0f2fce194a6f5597))
+* **contracts:** refuse Ming settings the SDK refuses at creation ([d76a3d8](https://github.com/Sogni-AI/sogni-intelligence-client/commit/d76a3d8351402a993cfff940cd5a13bceba771f6))
+* **deps:** pin @sogni-ai/sogni-client 5.93.0 for Steppe, Kandinsky and Ming ([d97bae3](https://github.com/Sogni-AI/sogni-intelligence-client/commit/d97bae3495d77f6e8389ba130ecf3389abf1ef0d))
+* **media:** align Ming canvases, text-only validation and transparent approvals ([33e9447](https://github.com/Sogni-AI/sogni-intelligence-client/commit/33e94470f0a69f7f6e9be357a6d7d6394bb622ad))
+* **media:** drop Ming transparency when a quality override clears the model ([e5e0fd5](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e5e0fd5d5ce715063d5bea3d37a4b3c915c1fe3e))
+* **tools:** keep 4.39.0 positions when adding Ming and Steppe ([16d7545](https://github.com/Sogni-AI/sogni-intelligence-client/commit/16d754528959f28b8c0512a2378330ef81372342))
+
+
+### Features
+
+* **images:** support Ming design requests and approvals ([143f15b](https://github.com/Sogni-AI/sogni-intelligence-client/commit/143f15b98582da41fc4da098d8355a5790a4d061))
+* **tools:** offer MOSS-Image SFT with Steppe 2x on generate_image ([2b99db5](https://github.com/Sogni-AI/sogni-intelligence-client/commit/2b99db5f8fb69dc3dc1e51953e1aaf363dd0f87d))
+
 # [4.39.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.38.3...v4.39.0) (2026-12-01)
 
 
