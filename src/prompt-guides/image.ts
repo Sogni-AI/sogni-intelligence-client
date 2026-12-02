@@ -56,7 +56,6 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
     generate: imageGuide('krea2', 'generate', 'Krea 2', 'krea2', ['krea-2', 'krea2-turbo', 'dark-beast-krea2']),
     edit: imageGuide('krea2', 'edit', 'Krea 2 Identity Edit', 'krea2-edit', ['krea2-identity-edit', 'dark-beast-krea2-identity-edit']),
   },
-  'ming-image-design': { generate: imageGuide('ming-image-design', 'generate', 'Ming Image 0.2 Design', 'ming-image-design', ['ming-image-design', 'ming_image_02_design_int8_convrot']) },
   'moss-image': { generate: imageGuide('moss-image', 'generate', 'MOSS-Image', 'moss-image', ['moss-image', 'moss-image-8step', 'moss-steppe-2x']) },
   'flux3-klein': {
     generate: imageGuide('flux3-klein', 'generate', 'FLUX 3 Image Klein', 'flux3-klein', ['flux-3-klein']),
@@ -87,6 +86,7 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
     generate: imageGuide('seedream-5.5', 'generate', 'Seedream 5.5 Uncensored', 'seedream-5-5', ['seedream-5-5-uncensored']),
     edit: imageGuide('seedream-5.5', 'edit', 'Seedream 5.5 Uncensored', 'seedream-5-5-edit', ['seedream-5-5-uncensored']),
   },
+  'ming-image-design': { generate: imageGuide('ming-image-design', 'generate', 'Ming Image 0.2 Design', 'ming-image-design', ['ming-image-design', 'ming_image_02_design_int8_convrot']) },
 };
 
 /**

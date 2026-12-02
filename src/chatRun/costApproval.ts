@@ -67,13 +67,13 @@ export function isCostApprovalGatedTool(
  * already paused; the user can still confirm or cancel.
  */
 export const COST_APPROVAL_OVERRIDE_ALLOWLIST: ReadonlySet<string> = new Set<string>([
-  'transparentBackground',
   'qualityTier',
   'quality_tier',
   'safeContentFilter',
   'safe_content_filter',
   'prompt',
   'prompts',
+  'transparentBackground',
 ]);
 
 /**

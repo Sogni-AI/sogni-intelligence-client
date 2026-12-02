@@ -152,10 +152,6 @@ VIDEO KEYFRAMES: When generating images intended as first+last frames for video 
           maximum: 100,
           description: 'Optional GPT Image JPEG/WebP output compression, from 0 to 100. Omit for PNG.',
         },
-        transparentBackground: {
-          type: 'boolean',
-          description: 'Ming Image 0.2 Design only. Set true for a transparent background. Use PNG or WebP.',
-        },
         outputFormat: {
           type: 'string',
           enum: ['png', 'jpg', 'jpeg', 'webp', 'gif'],
@@ -166,6 +162,10 @@ VIDEO KEYFRAMES: When generating images intended as first+last frames for video 
           type: 'string',
           description:
             `${ASPECT_RATIO_DESCRIPTION}\n\nSet this whenever the user specifies an image or downstream video orientation/aspect ratio such as 9:16, 16:9, portrait, vertical, landscape, widescreen, TikTok/Reels/Shorts, or exact pixels. This includes selection-gated image batches that will feed a later video or dance after the user picks one. For GPT Image 2 exact size requests, preserve exact pixel intent when possible and prefer popular GPT sizes such as 1536x1024, 1024x1536, 2048x1152, 3840x2160, and 2160x3840. Sogni does not expose transparent output for GPT Image 2.0. For transparent assets, select GPT Image 2.5 Sunburst or Flare with gptImageBackground=transparent and PNG or WebP output.`,
+        },
+        transparentBackground: {
+          type: 'boolean',
+          description: 'Ming Image 0.2 Design only. Set true for a transparent background. Use PNG or WebP.',
         },
       },
       required: ['prompt'],

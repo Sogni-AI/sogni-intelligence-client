@@ -11,9 +11,9 @@ import { IMAGE_MODEL_ALIASES, IMAGE_MODEL_DEFAULTS } from '../src/public-skill-r
 const KEY = 'moss-steppe-2x';
 const MODEL_ID = 'moss_image_sft_int8_convrot_steppe_2x';
 
-test('generate_image offers the Steppe selector right after the MOSS presets', () => {
+test('generate_image offers the Steppe selector after every 4.39.0 selector', () => {
   const keys = GENERATE_IMAGE_MODELS.map((model) => model.key);
-  assert.deepEqual(keys.slice(keys.indexOf('moss-image'), keys.indexOf('moss-image') + 3), ['moss-image', 'moss-image-8step', KEY]);
+  assert.equal(keys[keys.length - 1], KEY);
   const model = (generateImage.function.parameters as { properties: { model: { enum: string[]; description: string } } }).properties.model;
   assert.ok(model.enum.includes(KEY));
   assert.match(model.description, /Steppe 2x requested, use "moss-steppe-2x" and set both output dimensions to 1024 or both to 2048/);

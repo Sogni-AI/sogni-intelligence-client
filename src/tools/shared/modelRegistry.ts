@@ -44,10 +44,8 @@ export const GENERATE_IMAGE_MODELS = [
   { key: 'z-turbo', displayName: 'Z-Image Turbo' },
   { key: 'z-image', displayName: 'Z-Image' },
   { key: 'krea-2-turbo', displayName: 'Krea 2 Turbo' },
-  { key: 'ming-image-design', displayName: 'Ming Image 0.2 Design' },
   { key: 'moss-image', displayName: 'MOSS-Image SFT' },
   { key: 'moss-image-8step', displayName: 'MOSS-Image 8-Step' },
-  { key: 'moss-steppe-2x', displayName: 'MOSS-Image SFT with Steppe 2x' },
   { key: 'flux-3-klein', displayName: 'FLUX 3 Image Klein' },
   { key: 'dark-beast-krea2', displayName: 'Dark Beast Krea 2' },
   { key: 'dark-beast-z-turbo', displayName: 'Dark Beast Z-Image Turbo' },
@@ -71,6 +69,8 @@ export const GENERATE_IMAGE_MODELS = [
   { key: 'zavychroma-xl', displayName: 'ZavyChromaXL v8' },
   { key: 'pony-faetality', displayName: 'Pony FaeTality v1.1' },
   { key: 'dreamshaper-xl', displayName: 'DreamShaper XL' },
+  { key: 'ming-image-design', displayName: 'Ming Image 0.2 Design' },
+  { key: 'moss-steppe-2x', displayName: 'MOSS-Image SFT with Steppe 2x' },
 ] as const satisfies readonly ModelOption[];
 
 /**

@@ -2510,17 +2510,6 @@ export const QUALITY_TIERS = Object.freeze({
 } satisfies Record<'fast' | 'hq' | 'pro', SkillQualityTier>);
 
 export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> = Object.freeze({
-  ming_image_02_design_int8_convrot: {
-    family: 'ming-image-design',
-    ...MING_IMAGE_SIZE_LIMITS,
-    minVramGB: 16,
-    defaultWidth: 1024,
-    defaultHeight: 1024,
-    steps: 12,
-    guidance: 1,
-    sampler: 'euler',
-    scheduler: 'simple'
-  },
   moss_image_sft_int8_convrot: {
     family: 'moss-image',
     defaultWidth: 1024,
@@ -2542,20 +2531,6 @@ export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> 
     dimensionMultiple: 16,
     steps: 8,
     guidance: 1.0,
-    sampler: 'euler',
-    scheduler: 'sgm_uniform'
-  },
-  // MOSS-Image SFT rendered at half size and upscaled 2x by Steppe: width and height are the
-  // delivered size, 1024x1024 or 2048x2048 only (Socket refuses any other size).
-  moss_image_sft_int8_convrot_steppe_2x: {
-    family: 'moss-image',
-    defaultWidth: 1024,
-    defaultHeight: 1024,
-    minDimension: 1024,
-    maxDimension: 2048,
-    dimensionMultiple: 1024,
-    steps: 50,
-    guidance: 3.0,
     sampler: 'euler',
     scheduler: 'sgm_uniform'
   },
@@ -2582,15 +2557,38 @@ export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> 
     guidance: 1.0,
     sampler: 'euler',
     scheduler: 'simple'
+  },
+  ming_image_02_design_int8_convrot: {
+    family: 'ming-image-design',
+    ...MING_IMAGE_SIZE_LIMITS,
+    minVramGB: 16,
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    steps: 12,
+    guidance: 1,
+    sampler: 'euler',
+    scheduler: 'simple'
+  },
+  // MOSS-Image SFT rendered at half size and upscaled 2x by Steppe: width and height are the
+  // delivered size, 1024x1024 or 2048x2048 only (Socket refuses any other size).
+  moss_image_sft_int8_convrot_steppe_2x: {
+    family: 'moss-image',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 1024,
+    maxDimension: 2048,
+    dimensionMultiple: 1024,
+    steps: 50,
+    guidance: 3.0,
+    sampler: 'euler',
+    scheduler: 'sgm_uniform'
   }
 });
 
 export const IMAGE_MODEL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
-  'ming-image-design': 'ming_image_02_design_int8_convrot',
   'moss-image': 'moss_image_sft_int8_convrot',
   'moss-image-sft': 'moss_image_sft_int8_convrot',
   'moss-image-8step': 'moss_image_sft_dmd8_int8_convrot',
-  'moss-steppe-2x': 'moss_image_sft_int8_convrot_steppe_2x',
   'krea-identity-edit': 'krea2_identity_edit_v1_2',
   'krea-2-identity-edit': 'krea2_identity_edit_v1_2',
   'krea2-identity-edit': 'krea2_identity_edit_v1_2',
@@ -2603,7 +2601,9 @@ export const IMAGE_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'dark-beast-krea2-identity-edit-v1-2': 'dark_beast_krea2_identity_edit_v1_2',
   'dark-beast-krea-2-identity-edit-v1-2': 'dark_beast_krea2_identity_edit_v1_2',
   'dark-beast-krea-2-identity-edit-lora': 'dark_beast_krea2_identity_edit_v1_2',
-  'dark-beast-krea-2-identity-edit-lora-v1-2': 'dark_beast_krea2_identity_edit_v1_2'
+  'dark-beast-krea-2-identity-edit-lora-v1-2': 'dark_beast_krea2_identity_edit_v1_2',
+  'ming-image-design': 'ming_image_02_design_int8_convrot',
+  'moss-steppe-2x': 'moss_image_sft_int8_convrot_steppe_2x'
 });
 
 export function isLtx2Model(modelId: string | null | undefined): boolean {
