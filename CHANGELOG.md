@@ -1,3 +1,16 @@
+# [4.41.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.40.1...v4.41.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** pin the SDK release that decomposes images into layers ([2eeafa1](https://github.com/Sogni-AI/sogni-intelligence-client/commit/2eeafa18e688d55d4570066881180857f3dd287a))
+
+
+### Features
+
+* **chat-run:** retain layered image identities on replay ([98db901](https://github.com/Sogni-AI/sogni-intelligence-client/commit/98db901b7891fb1fc67db2ea50f54b44148bd8f9))
+* **tools:** add opt-in image decomposition ([9f4fcef](https://github.com/Sogni-AI/sogni-intelligence-client/commit/9f4fcef6d1792af92ced012319980d7963a8b496))
+
 ## [4.40.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.40.0...v4.40.1) (2026-12-02)
 
 
