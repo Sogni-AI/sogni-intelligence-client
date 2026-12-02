@@ -154,7 +154,8 @@ export function modelConsentRequiredPayload(
   const coverage = modelId in REGULAR_IMAGE_CONSENT
     ? 'An existing acceptance covers this model.'
     : CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID[modelId as keyof typeof CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID];
-  const destination = new URL(`https://app.sogni.ai/account/model-consents/${modelId}`);
+  const agreementPage = modelId in REGULAR_IMAGE_CONSENT ? 'seedance-2-5' : modelId;
+  const destination = new URL(`https://app.sogni.ai/account/model-consents/${agreementPage}`);
   if (username) destination.searchParams.set('account', username);
   const consentUrl = destination.href;
   return {

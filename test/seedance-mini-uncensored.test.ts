@@ -172,7 +172,7 @@ test('regular Seedance image refusals link the selected model to the shared agre
       code: 4103, consentRequired: { key: 'seedance-2-5-uncensored', version: 2, modelId },
     });
     assert.equal(payload?.message, name + ' requires the likeness agreement for image references.');
-    assert.equal(payload?.consentUrl, 'https://app.sogni.ai/account/model-consents/' + modelId);
+    assert.equal(payload?.consentUrl, 'https://app.sogni.ai/account/model-consents/seedance-2-5');
   }
 });
 
