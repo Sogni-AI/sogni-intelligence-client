@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { applyCostApprovalOverridesToToolArguments, isCostApprovalGatedTool } from '../src/chatRun/costApproval.js';
 import { TOOL_COST_METADATA, getToolCostMetadata } from '../src/contracts/data/toolCostMetadata.js';
 import { generateImageDefinition, generationToolDefinitions } from '../src/tools/definitions/index.js';
+import { applyGenerationJobOverridesToArgs } from '../src/media/generationJob.js';
 import type { HostedToolDefinition } from '../src/contracts/hostedToolValidation.js';
 import {
   APP_TOOLS_MANIFEST,
@@ -123,4 +124,22 @@ test('approving an already-transparent Ming request also fixes its format', () =
     assert.deepEqual(output, { ...args, ...overrides, outputFormat: 'png' });
     checkHostedApproval(output);
   }
+});
+
+test('a quality override removes Ming transparency only when it clears or replaces the selected model', () => {
+  const args = { model: 'ming-image-design', transparentBackground: true, outputFormat: 'png', prompt: 'label' };
+  const quality = { qualityTier: 'hq' } as const;
+  const options = { qualityArgKey: 'quality' } as const;
+  const withoutModel = { outputFormat: 'png', prompt: 'label', quality: 'hq' };
+  assert.deepEqual(applyGenerationJobOverridesToArgs(args, quality, options), withoutModel);
+  assert.deepEqual(applyGenerationJobOverridesToArgs(args, { ...quality, modelKey: 'z-turbo', transparentBackground: true }, options),
+    { ...withoutModel, model: 'z-turbo' });
+  assert.deepEqual(applyGenerationJobOverridesToArgs(args, quality, { ...options, clearModelArgOnQualityOverride: false }),
+    { ...args, quality: 'hq' });
+  assert.deepEqual(applyGenerationJobOverridesToArgs(args, { ...quality, modelKey: 'ming_image_02_design_int8_convrot' }, options),
+    { ...args, model: 'ming_image_02_design_int8_convrot', quality: 'hq' });
+  assert.deepEqual(applyGenerationJobOverridesToArgs(args, quality), args);
+  // Requests without the Ming flag keep the 4.39.0 result.
+  assert.deepEqual(applyGenerationJobOverridesToArgs({ model: 'z-turbo', outputFormat: 'png', prompt: 'label' }, quality, options),
+    withoutModel);
 });

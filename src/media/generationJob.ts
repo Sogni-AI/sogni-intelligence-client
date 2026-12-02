@@ -200,12 +200,14 @@ export function applyGenerationJobOverridesToArgs(
   if (overrides.modelKey) {
     const modelArgKey = options.modelArgKey ?? 'model';
     nextArgs[modelArgKey] = overrides.modelKey;
-    if (!isMingImageModel(overrides.modelKey)) delete nextArgs.transparentBackground;
     dropGptImageOptionsUnsupportedBy(nextArgs, overrides.modelKey);
   }
 
-  if (isMingImageModel(nextArgs.model) && overrides.transparentBackground !== undefined) {
-    applyMingBackgroundOverride(nextArgs, overrides.transparentBackground);
+  if (isMingImageModel(overrides.modelKey || nextArgs.model)) {
+    if (overrides.transparentBackground !== undefined) applyMingBackgroundOverride(nextArgs, overrides.transparentBackground);
+  } else if (overrides.modelKey || nextArgs.model !== args.model) {
+    // A replaced or cleared model leaves the selection to a model without alpha output.
+    delete nextArgs.transparentBackground;
   }
 
   if (overrides.dimensionMode === 'dimensions') {
