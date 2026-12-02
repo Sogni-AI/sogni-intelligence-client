@@ -239,7 +239,7 @@ async function main() {
 
   try {
     const llmModel = await resolveChatModel(client);
-    const mediaModels = await client.getAvailableModels({ minWorkers: 1 });
+    const mediaModels = await client.getAvailableModels({ minWorkers: 1, excludeExplicitOnlyModels: true });
     const tools = SogniTools.all;
 
     const messages: ChatMessage[] = [{ role: 'user', content: prompt }];

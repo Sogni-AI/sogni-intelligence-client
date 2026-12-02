@@ -759,6 +759,12 @@ export interface GetModelsOptions {
   
   /** Sort by worker count */
   sortByWorkers?: boolean;
+
+  /**
+   * Leave out opt-in models that run only when a caller names them (Ming Image 0.2 Design,
+   * MOSS-Image SFT with Steppe 2x, Kandinsky ImageSR 2.0), e.g. when picking a default.
+   */
+  excludeExplicitOnlyModels?: boolean;
 }
 
 /**

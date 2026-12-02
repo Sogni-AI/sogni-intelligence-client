@@ -6,6 +6,7 @@
 import { EventEmitter } from 'events';
 import { SogniClient, Project, Job, ChatStream, isVideoSegmentationModel } from '@sogni-ai/sogni-client';
 import { isVideoUpscaleModelId } from '../media/videoUpscale.js';
+import { MING_IMAGE_MODEL_ID } from '../media/mingImage.js';
 import { getWan22VideoSizeRefusal, isMinimaxH3TwoStageModelId } from '../media/videoSettings.js';
 import { MINIMAX_H3_MAX_KEYFRAMES } from '../media/minimaxH3Keyframes.js';
 import type {
@@ -96,6 +97,12 @@ import { redactPayload } from '../replay/redact.js';
 const LTX2_FRAME_STEP = 8;
 const MINIMAX_H3_FPS = 24;
 const MINIMAX_H3_MAX_FRAMES = 362;
+// Opt-in models: used only when a caller names them, never as a default by worker count.
+const EXPLICIT_ONLY_MODEL_IDS: ReadonlySet<string> = new Set([
+  MING_IMAGE_MODEL_ID,
+  'moss_image_sft_int8_convrot_steppe_2x',
+  'kandinsky_imagesr2_int8_convrot',
+]);
 
 const activeCustomTlsClients = new Set<SogniClientWrapper>();
 let savedNodeTlsRejectUnauthorized: string | undefined;
@@ -509,6 +516,10 @@ export class SogniClientWrapper extends EventEmitter {
 
     let models = this.client!.projects.availableModels;
 
+    if (options.excludeExplicitOnlyModels) {
+      models = models.filter((model) => !EXPLICIT_ONLY_MODEL_IDS.has(model.id));
+    }
+
     // Filter by network if specified
     if (options.network) {
       // Note: Sogni SDK doesn't expose network per model, so we return all
@@ -548,10 +559,11 @@ export class SogniClientWrapper extends EventEmitter {
   }
 
   /**
-   * Get the most popular model (highest worker count)
+   * Get the most popular model (highest worker count), skipping opt-in models
+   * that run only when named. Use getModel(id) to select one of those.
    */
   async getMostPopularModel(): Promise<ModelInfo> {
-    const models = await this.getAvailableModels({ sortByWorkers: true });
+    const models = await this.getAvailableModels({ sortByWorkers: true, excludeExplicitOnlyModels: true });
     
     if (models.length === 0) {
       throw new SogniError('No models available', 'NO_MODELS_AVAILABLE');
