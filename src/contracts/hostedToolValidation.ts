@@ -1,4 +1,4 @@
-import { isMingImageModel, isMingImageSize } from '../media/mingImage.js';
+import { MING_IMAGE_RECIPE, isMingImageModel, isMingImageSize } from '../media/mingImage.js';
 import { isMinimaxH3PrismModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
   MINIMAX_H3_MAX_KEYFRAMES,
@@ -557,6 +557,21 @@ function hasInvalidMingSize({ width, height, aspectRatio }: Record<string, unkno
   return pixels !== null && !isMingImageSize(Number(pixels[1]), Number(pixels[2]));
 }
 
+// Mirrors sogni-client's validateMingImageOptions, with its messages, so a validated
+// call is one the SDK will create. Undefined means the SDK applies the fixed recipe.
+function mingImageRecipeError(args: Record<string, unknown>): string | undefined {
+  const hasEntries = (value: unknown) => Boolean((value as { length?: unknown } | null | undefined)?.length);
+  if (args.negativePrompt || hasEntries(args.loras) || hasEntries(args.loraStrengths)) {
+    return 'Ming Image 0.2 Design does not support negative prompts or LoRAs.';
+  }
+  const { steps, guidance, sampler, scheduler } = MING_IMAGE_RECIPE;
+  if (args.steps !== undefined && args.steps !== steps) return `Ming Image 0.2 Design uses exactly ${steps} steps.`;
+  if (args.guidance !== undefined && args.guidance !== guidance) return `Ming Image 0.2 Design uses fixed guidance of ${guidance}.`;
+  if (args.sampler !== undefined && args.sampler !== sampler) return `Ming Image 0.2 Design requires the ${sampler} sampler.`;
+  if (args.scheduler !== undefined && args.scheduler !== scheduler) return `Ming Image 0.2 Design requires the ${scheduler} scheduler.`;
+  return undefined;
+}
+
 export function validateAndNormalizeHostedToolArguments(
   tools: HostedToolDefinition[],
   toolName: string,
@@ -642,7 +657,11 @@ export function validateAndNormalizeHostedToolArguments(
     if (toolName === 'edit_image' || hasMingImageInput(input)) {
       context.errors.push('Ming Image 0.2 Design takes text only.');
     }
-    if (hasInvalidMingSize({ ...input, ...cleanedRecord })) {
+    // Read schema-coerced values, and the original ones a stripping schema dropped.
+    const mingOptions = { ...input, ...cleanedRecord };
+    const recipeError = mingImageRecipeError(mingOptions);
+    if (recipeError) context.errors.push(recipeError);
+    if (hasInvalidMingSize(mingOptions)) {
       context.errors.push('Ming Image 0.2 Design needs both sides aligned to 16, 512 to 1536 pixels each and at most 1,048,576 pixels.');
     }
     if (cleanedRecord.transparentBackground === false) delete cleanedRecord.transparentBackground;

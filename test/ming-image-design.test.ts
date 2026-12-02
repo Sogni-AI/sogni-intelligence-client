@@ -72,3 +72,33 @@ test('Ming rejects image inputs before schema cleanup can discard them', () => {
     { model: MING_IMAGE_KEY, prompt: 'A label', sourceImageIndex: 0 }).errors, [imageError]);
   assert.deepEqual(validate({ sourceImageIndex: 0 }, 'z-turbo').errors, []);
 });
+
+test('Ming hosted validation enforces the SDK creation recipe even for fields stripped by the schema', () => {
+  const noLoraOrNegative = 'Ming Image 0.2 Design does not support negative prompts or LoRAs.';
+  const cases: Array<[Record<string, unknown>, string]> = [
+    [{ guidance: 4 }, 'Ming Image 0.2 Design uses fixed guidance of 1.'],
+    [{ steps: 11 }, 'Ming Image 0.2 Design uses exactly 12 steps.'],
+    [{ negativePrompt: 'blue' }, noLoraOrNegative],
+    [{ negativePrompt: ' ' }, noLoraOrNegative],
+    [{ loras: ['adapter'] }, noLoraOrNegative],
+    [{ loraStrengths: [0] }, noLoraOrNegative],
+    [{ sampler: 'heun' }, 'Ming Image 0.2 Design requires the euler sampler.'],
+    [{ scheduler: 'normal' }, 'Ming Image 0.2 Design requires the simple scheduler.'],
+  ];
+  const recipe = { steps: 12, guidance: 1, sampler: 'euler', scheduler: 'simple', negativePrompt: '' };
+  for (const strip of [true, false]) {
+    for (const [fields, message] of cases) {
+      const schemaErrors = 'loraStrengths' in fields ? ['Argument "loraStrengths" requires "loras"'] : [];
+      for (const model of [MING_IMAGE_KEY, MING_IMAGE_MODEL_ID]) {
+        const result = validate(fields, model, strip);
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.errors, [message, ...schemaErrors]);
+      }
+      assert.deepEqual(validate(fields, 'z-turbo', strip).errors, schemaErrors);
+    }
+    const valid = validate(recipe, MING_IMAGE_KEY, strip);
+    assert.equal(valid.ok, true);
+    assert.deepEqual(valid.cleaned, { model: MING_IMAGE_KEY, prompt: 'A label',
+      ...(strip ? { guidance: 1, negativePrompt: '' } : recipe) });
+  }
+});

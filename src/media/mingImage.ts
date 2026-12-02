@@ -7,6 +7,14 @@ export function isMingImageModel(model: unknown): boolean {
   return model === MING_IMAGE_KEY || model === MING_IMAGE_MODEL_ID;
 }
 
+/** The fixed sampling recipe; sogni-client refuses any other value at project creation. */
+export const MING_IMAGE_RECIPE = {
+  steps: 12,
+  guidance: 1,
+  sampler: 'euler',
+  scheduler: 'simple',
+} as const;
+
 export const MING_IMAGE_SIZE_LIMITS = {
   minDimension: 512,
   maxDimension: 1536,
