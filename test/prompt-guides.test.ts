@@ -43,6 +43,7 @@ const IMAGE_MODES: Record<string, string[]> = {
   'seedream-5-5': ['generate', 'edit'],
   'seedream-5-0-pro': ['generate', 'edit'],
   'ming-image-design': ['generate'],
+  'ming-image-design-layer': ['decompose'],
 };
 
 function allGuides(): ModelPromptGuide[] {

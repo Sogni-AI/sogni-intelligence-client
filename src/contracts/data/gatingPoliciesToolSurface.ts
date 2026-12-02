@@ -65,6 +65,7 @@ export const IMAGE_CONTEXT_TOOL_NAMES: ReadonlyArray<string> = [
   'animate_photo',
   'dance_montage',
   'orbit_video',
+  'decompose_image',
 ];
 
 /**

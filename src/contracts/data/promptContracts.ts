@@ -1910,6 +1910,9 @@ export const PROMPT_CONTRACTS: ReadonlyArray<PromptContract> = [
   COMPOSE_SCRIPT_CONTRACT,
   COMPOSE_WORKFLOW_CONTRACT,
   COMPOSE_WORKFLOW_TEMPLATE_CONTRACT,
+  { contractId: 'decompose_image_v1', version: '1.0.0', toolName: 'decompose_image',
+    baseDescription: 'Split a selected original into editable transparent layers when the artist requests decomposition. Keep their ordered layer descriptions verbatim. For character rigging, plan parts for artist review before quoting. Use the composite by default and select an individual child by its artifact ID for a later edit.',
+    parameterDocs: { layers: 'Front to back with the background last.', bucket: '1024 by default, 512 for a draft.' } },
 ];
 
 /**

@@ -87,6 +87,20 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
     edit: imageGuide('seedream-5.5', 'edit', 'Seedream 5.5 Uncensored', 'seedream-5-5-edit', ['seedream-5-5-uncensored']),
   },
   'ming-image-design': { generate: imageGuide('ming-image-design', 'generate', 'Ming Image 0.2 Design', 'ming-image-design', ['ming-image-design', 'ming_image_02_design_int8_convrot']) },
+  'ming-image-design-layer': {
+    decompose: modelPromptGuide({
+      family: 'ming-image-design-layer', mode: 'decompose', title: 'Ming Image 0.2 Design-Layer',
+      models: ['ming-image-design-layer', 'ming_image_02_design_layer_int8_convrot'],
+      referenceGrammar: null,
+      rules: [
+        'Use decompose_image to split one finished design, poster or illustrated character into editable transparent PNGs.',
+        'Give a count or write one description per layer, front to back, with the background last. Preserve supplied descriptions verbatim.',
+        'For boxes, give integer [x0, y0, x1, y1] coordinates on a 0–999 grid for each foreground part. The last background may omit its box.',
+        'For rigging without a part list, use the shared planLayers endpoint. Let the artist review and edit the plan before quoting one job.',
+      ],
+      notes: ['1024 is the default bucket. Select 512 for a softer draft.'],
+    }),
+  },
 };
 
 /**

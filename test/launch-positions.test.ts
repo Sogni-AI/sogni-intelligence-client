@@ -56,7 +56,7 @@ test('approval overrides and prompt guides append the launch entries after the 4
   assert.deepEqual(Object.keys(MODEL_PROMPT_GUIDES), [
     'seedance-2.0', 'seedance-2.5', 'seedance-2.5-flash', 'ltx-2.5', 'ltx-2.3', 'wan-2.2', 'wan-3', 'minimax-h3',
     'chroma', 'flux1-schnell', 'sdxl', 'sd15', 'pony', 'fast', 'sd3', 'krea2', 'moss-image', 'flux3-klein', 'qwen',
-    'z-image', 'gpt-image', 'seedream', 'seedream-5-5', 'seedream-5-0-pro', 'seedream-5.5', 'ming-image-design',
+    'z-image', 'gpt-image', 'seedream', 'seedream-5-5', 'seedream-5-0-pro', 'seedream-5.5', 'ming-image-design', 'ming-image-design-layer',
   ]);
   assert.deepEqual(getModelPromptGuide('moss-image')?.models, ['moss-image', 'moss-image-8step', 'moss-steppe-2x']);
 });

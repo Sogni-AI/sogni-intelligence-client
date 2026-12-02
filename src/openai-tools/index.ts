@@ -19,12 +19,18 @@ const generationManifest = generationToolsManifest as OpenAIToolsManifest;
 const compositionManifest = compositionToolsManifest as OpenAIToolsManifest;
 const appManifest = appToolsManifest as OpenAIToolsManifest;
 
-export const GENERATION_TOOLS_MANIFEST: OpenAIToolsManifest = generationManifest;
+export const GENERATION_TOOLS_MANIFEST: OpenAIToolsManifest = {
+  ...generationManifest,
+  tools: generationManifest.tools.filter(tool => tool.function.name !== 'decompose_image'),
+  ...(generationManifest.schemaRefs && { schemaRefs: Object.fromEntries(
+    Object.entries(generationManifest.schemaRefs).filter(([name]) => name !== 'decompose_image'),
+  ) }),
+};
 export const COMPOSITION_TOOLS_MANIFEST: OpenAIToolsManifest = compositionManifest;
 export const APP_TOOLS_MANIFEST: OpenAIToolsManifest = appManifest;
 
 const hostedTools: ToolDefinition[] = [
-  ...generationManifest.tools,
+  ...GENERATION_TOOLS_MANIFEST.tools,
   ...compositionManifest.tools,
 ];
 
@@ -41,7 +47,8 @@ export const SOGNI_HOSTED_TOOLS_MANIFEST: OpenAIToolsManifest = {
 export const SOGNI_HOSTED_TOOL_NAMES: readonly string[] = hostedTools.map((tool) => tool.function.name);
 
 export function getHostedToolDefinition(name: string): ToolDefinition | undefined {
-  return hostedTools.find((tool) => tool.function.name === name);
+  return hostedTools.find((tool) => tool.function.name === name)
+    ?? generationManifest.tools.find((tool) => tool.function.name === name);
 }
 
 export function listHostedToolNames(): string[] {

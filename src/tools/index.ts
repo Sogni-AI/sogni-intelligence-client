@@ -110,6 +110,8 @@ export {
   imageTo3dDefinition,
   removeBackgroundDefinition,
   segmentImageDefinition,
+  decomposeImageDefinition,
+  decomposeImageModelDefinition,
   animatePhotoDefinition,
   applyStyleDefinition,
   changeAngleDefinition,

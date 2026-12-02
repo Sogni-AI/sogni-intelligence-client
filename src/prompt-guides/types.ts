@@ -20,6 +20,7 @@ export type ImagePromptGuideFamily =
   | 'sd3'
   | 'krea2'
   | 'ming-image-design'
+  | 'ming-image-design-layer'
   | 'moss-image'
   | 'flux3-klein'
   | 'qwen'
@@ -55,7 +56,8 @@ export type ModelPromptGuideMode =
   | 'i2v-keyframes'
   | 'a2v-keyframes'
   | 'generate'
-  | 'edit';
+  | 'edit'
+  | 'decompose';
 
 /** `agent`: a readable guide for whoever writes the prompt. `shaper`: the rule block a prompt-writing model reads. */
 export type ModelPromptGuideAudience = 'agent' | 'shaper';

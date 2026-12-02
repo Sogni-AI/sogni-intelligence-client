@@ -89,6 +89,9 @@ export function getModelPromptGuide(modelOrAlias: string, mode?: string): ModelP
   if (!model) return null;
   const requestedMode = typeof mode === 'string' && mode.trim() ? mode.trim().toLowerCase() : undefined;
 
+  const layerGuide = IMAGE_PROMPT_GUIDES['ming-image-design-layer'].decompose!;
+  if (layerGuide.models.includes(model)) return !requestedMode || requestedMode === 'decompose' ? layerGuide : null;
+
   const videoModelId = resolveVideoModelAlias(model) || model;
   const videoFamily = videoGuideFamily(videoModelId);
   if (videoFamily) {

@@ -51,6 +51,7 @@ export interface HostedToolDefinition {
 }
 
 export interface ValidateHostedToolArgumentsOptions {
+  allowLayerPlanning?: boolean;
   skipEnumProperties?: string[];
   coercePrimitives?: boolean;
   stripUnknownProperties?: boolean;
@@ -668,6 +669,25 @@ export function validateAndNormalizeHostedToolArguments(
     const format = cleanedRecord.outputFormat ?? input.output_format;
     if (cleanedRecord.transparentBackground === true && format !== undefined && format !== 'png' && format !== 'webp') {
       context.errors.push('Transparent background needs PNG or WebP output');
+    }
+  }
+
+  if (toolName === 'decompose_image') {
+    if (args.sourceImageIndex !== undefined && args.source_image_url !== undefined) context.errors.push('Choose one original source image.');
+    if (args.model !== undefined && args.model !== 'ming-image-design-layer') context.errors.push('Unknown decomposition model.');
+    const { mode, layers, layerCount } = cleanedRecord;
+    if ((mode === 'boxes' || (mode === 'rigging' && !options.allowLayerPlanning)) && !Array.isArray(layers)) context.errors.push('Supply an ordered layer list before rendering.');
+    if (Array.isArray(layers)) {
+      if (layerCount !== undefined && layerCount !== layers.length) context.errors.push('layerCount must match the ordered list.');
+      for (const [i, part] of layers.entries()) {
+        if (!isRecord(part)) continue;
+        if (typeof part.description !== 'string' || !part.description.trim()) context.errors.push(`Missing description for layer ${i + 1}.`);
+        const box = part.box;
+        if (box !== undefined && (mode !== 'boxes' || !Array.isArray(box) || box.length !== 4 ||
+            !box.every(v => Number.isInteger(v) && v >= 0 && v <= 999) || box[0] >= box[2] || box[1] >= box[3])) {
+          context.errors.push(`Invalid xyxy box for layer ${i + 1}.`);
+        } else if (mode === 'boxes' && !box && i < layers.length - 1) context.errors.push(`Missing foreground box for layer ${i + 1}.`);
+      }
     }
   }
 

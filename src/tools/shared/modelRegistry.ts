@@ -194,6 +194,7 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'clone', displayName: 'Qwen3-TTS Voice Clone' },
     { key: 'design', displayName: 'Qwen3-TTS Voice Design' },
   ],
+  decompose_image: [{ key: 'ming-image-design-layer', displayName: 'Ming Image 0.2 Design-Layer' }],
 };
 
 /** Tools that select models via a "quality" arg instead of "model"/"videoModel". */

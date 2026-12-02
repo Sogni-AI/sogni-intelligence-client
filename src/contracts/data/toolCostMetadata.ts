@@ -366,6 +366,7 @@ export const TOOL_COST_METADATA: ReadonlyArray<ToolCostMetadata> = [
     userVisibleCost: 'Free',
     description: 'Validate that a prompt only references known assets.',
   },
+  { tool: 'decompose_image', costClass: 'image.standard', riskLevel: 'paid', userVisibleCost: 'One quoted charge per layer set', description: 'Exact hosted quote for the selected bucket, layer count and network.' },
 ];
 
 const METADATA_BY_TOOL = new Map<string, ToolCostMetadata>(
