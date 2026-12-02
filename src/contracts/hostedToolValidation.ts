@@ -1,4 +1,4 @@
-import { isMingImageModel } from '../media/mingImage.js';
+import { isMingImageModel, isMingImageSize } from '../media/mingImage.js';
 import { isMinimaxH3PrismModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
   MINIMAX_H3_MAX_KEYFRAMES,
@@ -536,6 +536,27 @@ function validateValueAgainstSchema(
   return { value };
 }
 
+// A zero index selects the first result. Empty reference lists supply no images.
+function hasMingImageInput(args: Record<string, unknown>): boolean {
+  return [
+    args.sourceImageIndex, args.sourceImageIndices, args.sourceImageUrl, args.source_image_url,
+    args.startingImage, args.starting_image_strength,
+    args.referenceImageIndex, args.referenceImageIndices, args.referenceImage, args.referenceImages,
+    args.referenceImageUrl, args.referenceImageUrls, args.reference_image_url, args.reference_image_urls,
+    args.contextImages, args.contextImageIndices, args.contextImageUrls,
+    args.controlNet, args.mask_image_url, args.markup_image_url,
+  ].some(value => Array.isArray(value) ? value.length > 0 : value != null);
+}
+
+function hasInvalidMingSize({ width, height, aspectRatio }: Record<string, unknown>): boolean {
+  if ((width !== undefined || height !== undefined) && !isMingImageSize(width, height)) return true;
+  // A pixel request can also arrive in aspectRatio. Recognize zero, negative and
+  // fractional dimensions here so invalid sizes cannot fall back to a default.
+  if (typeof aspectRatio !== 'string') return false;
+  const pixels = aspectRatio.trim().match(/^([+-]?\d+(?:\.\d+)?)\s*[xX×]\s*([+-]?\d+(?:\.\d+)?)$/);
+  return pixels !== null && !isMingImageSize(Number(pixels[1]), Number(pixels[2]));
+}
+
 export function validateAndNormalizeHostedToolArguments(
   tools: HostedToolDefinition[],
   toolName: string,
@@ -616,9 +637,17 @@ export function validateAndNormalizeHostedToolArguments(
   const cleaned = validateValueAgainstSchema('', input, normalizedSchema, context).value;
   const cleanedRecord = isRecord(cleaned) ? cleaned : args;
 
-  if (toolName === 'generate_image' && isMingImageModel(cleanedRecord.model)) {
+  if ((toolName === 'generate_image' || toolName === 'edit_image') && isMingImageModel(input.model)) {
+    // Inspect the original image references even when the hosted schema strips unknown fields.
+    if (toolName === 'edit_image' || hasMingImageInput(input)) {
+      context.errors.push('Ming Image 0.2 Design takes text only.');
+    }
+    if (hasInvalidMingSize({ ...input, ...cleanedRecord })) {
+      context.errors.push('Ming Image 0.2 Design needs both sides aligned to 16, 512 to 1536 pixels each and at most 1,048,576 pixels.');
+    }
     if (cleanedRecord.transparentBackground === false) delete cleanedRecord.transparentBackground;
-    if (cleanedRecord.transparentBackground === true && ['jpg', 'jpeg', 'gif'].includes(String(cleanedRecord.outputFormat))) {
+    const format = cleanedRecord.outputFormat ?? input.output_format;
+    if (cleanedRecord.transparentBackground === true && format !== undefined && format !== 'png' && format !== 'webp') {
       context.errors.push('Transparent background needs PNG or WebP output');
     }
   }

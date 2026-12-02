@@ -1,4 +1,5 @@
 import { normalizeSeedreamModelAlias } from '../media/seedream.js';
+import { MING_IMAGE_SIZE_LIMITS } from '../media/mingImage.js';
 export type SkillVideoWorkflow =
   | 't2v'
   | 'i2v'
@@ -2511,14 +2512,10 @@ export const QUALITY_TIERS = Object.freeze({
 export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> = Object.freeze({
   ming_image_02_design_int8_convrot: {
     family: 'ming-image-design',
-    minDimension: 512,
-    maxDimension: 2048,
+    ...MING_IMAGE_SIZE_LIMITS,
     minVramGB: 16,
     defaultWidth: 1024,
     defaultHeight: 1024,
-    dimensionMultiple: 16,
-    // 2K stays disabled pending the 1.0.297 launch gate.
-    maxPixels: 1_048_576,
     steps: 12,
     guidance: 1,
     sampler: 'euler',

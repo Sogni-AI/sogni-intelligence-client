@@ -112,9 +112,6 @@ export function applyCostApprovalOverridesToToolArguments(
   argumentsJson: string,
   overrides: Record<string, unknown> | undefined,
 ): { result: string; rejected: string[] } {
-  if (!overrides || Object.keys(overrides).length === 0) {
-    return { result: argumentsJson, rejected: [] };
-  }
   let parsed: Record<string, unknown>;
   try {
     const candidate: unknown = JSON.parse(argumentsJson || '{}');
@@ -126,7 +123,7 @@ export function applyCostApprovalOverridesToToolArguments(
   }
   const rejected: string[] = [];
   const sanitized: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(overrides)) {
+  for (const [key, value] of Object.entries(overrides ?? {})) {
     if (!COST_APPROVAL_OVERRIDE_ALLOWLIST.has(key) || (key === 'transparentBackground' && !isMingImageModel(parsed.model))) {
       rejected.push(key);
       continue;
@@ -138,12 +135,13 @@ export function applyCostApprovalOverridesToToolArguments(
     }
     sanitized[key] = narrowed;
   }
-  if (Object.keys(sanitized).length === 0) {
-    return { result: argumentsJson, rejected };
-  }
   const merged = { ...parsed, ...sanitized };
-  if (typeof sanitized.transparentBackground === 'boolean') {
-    applyMingBackgroundOverride(merged, sanitized.transparentBackground);
+  if (isMingImageModel(merged.model) && merged.transparentBackground === true) {
+    applyMingBackgroundOverride(merged, true);
+  } else if (sanitized.transparentBackground === false) {
+    applyMingBackgroundOverride(merged, false);
+  } else if (Object.keys(sanitized).length === 0) {
+    return { result: argumentsJson, rejected };
   }
   return { result: JSON.stringify(merged), rejected };
 }

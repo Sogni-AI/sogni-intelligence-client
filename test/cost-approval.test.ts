@@ -3,7 +3,8 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { applyCostApprovalOverridesToToolArguments, isCostApprovalGatedTool } from '../src/chatRun/costApproval.js';
 import { TOOL_COST_METADATA, getToolCostMetadata } from '../src/contracts/data/toolCostMetadata.js';
-import { generationToolDefinitions } from '../src/tools/definitions/index.js';
+import { generateImageDefinition, generationToolDefinitions } from '../src/tools/definitions/index.js';
+import type { HostedToolDefinition } from '../src/contracts/hostedToolValidation.js';
 import {
   APP_TOOLS_MANIFEST,
   COMPOSITION_TOOLS_MANIFEST,
@@ -21,6 +22,7 @@ import {
   BACKBONE_GENERATION_TOOL_NAMES,
   BACKBONE_HOSTED_APP_TOOL_NAMES,
   CANONICAL_TOOL_CATALOG,
+  validateAndNormalizeHostedToolArguments,
 } from '../src/contracts/index.js';
 
 test('every defined tool has cost metadata', async () => {
@@ -79,12 +81,21 @@ test('existing cost classes retain their confirmation behavior', () => {
   }
 });
 
+function checkHostedApproval(approved: Record<string, unknown>) {
+  const validation = validateAndNormalizeHostedToolArguments([generateImageDefinition as HostedToolDefinition],
+    'generate_image', approved, { stripUnknownProperties: true });
+  assert.deepEqual(validation.errors, []);
+  assert.deepEqual(validation.cleaned, approved);
+}
+
 test('Ming approvals keep the quoted model and preserve alpha for this job', () => {
-  for (const format of ['jpg', 'webp']) {
+  for (const format of ['gif', 'jpeg', 'jpg', 'png', 'webp', undefined, 'tiff']) {
     const args = { model: 'ming-image-design', outputFormat: format, prompt: 'A label' };
     const changed = applyCostApprovalOverridesToToolArguments(JSON.stringify(args), { transparentBackground: true });
-    assert.deepEqual(JSON.parse(changed.result), { ...args, transparentBackground: true, outputFormat: format === 'jpg' ? 'png' : format });
+    const approved = JSON.parse(changed.result);
+    assert.deepEqual(approved, { ...args, transparentBackground: true, outputFormat: format === 'webp' ? 'webp' : 'png' });
     assert.deepEqual(changed.rejected, []);
+    checkHostedApproval(approved);
     const off = applyCostApprovalOverridesToToolArguments(changed.result, { transparentBackground: false });
     assert.equal(JSON.parse(off.result).transparentBackground, undefined);
   }
@@ -92,4 +103,24 @@ test('Ming approvals keep the quoted model and preserve alpha for this job', () 
   assert.deepEqual(applyCostApprovalOverridesToToolArguments(existing, { transparentBackground: true }), {
     result: existing, rejected: ['transparentBackground'],
   });
+});
+
+test('Ming approvals carry the requested legacy output format into hosted validation', () => {
+  for (const [legacy, outputFormat] of [['webp', 'webp'], ['gif', 'png']]) {
+    const args = { model: 'ming_image_02_design_int8_convrot', prompt: 'A label', output_format: legacy };
+    const changed = applyCostApprovalOverridesToToolArguments(JSON.stringify(args), { transparentBackground: true });
+    const expected = { model: args.model, prompt: args.prompt, transparentBackground: true, outputFormat };
+    assert.deepEqual(JSON.parse(changed.result), expected);
+    checkHostedApproval(expected);
+  }
+});
+
+test('approving an already-transparent Ming request also fixes its format', () => {
+  const args = { model: 'ming-image-design', prompt: 'A label', outputFormat: 'gif', transparentBackground: true };
+  for (const overrides of [undefined, {}, { prompt: 'A new label' }]) {
+    const approved = applyCostApprovalOverridesToToolArguments(JSON.stringify(args), overrides);
+    const output = JSON.parse(approved.result);
+    assert.deepEqual(output, { ...args, ...overrides, outputFormat: 'png' });
+    checkHostedApproval(output);
+  }
 });

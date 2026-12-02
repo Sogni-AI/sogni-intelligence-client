@@ -3,7 +3,13 @@ export * from './videoSettings.js';
 export * from './minimaxH3Keyframes.js';
 export * from './aspectRatio.js';
 export * from './gptImage.js';
-export * from './mingImage.js';
+export {
+  MING_IMAGE_KEY,
+  MING_IMAGE_MODEL_ID,
+  applyMingBackgroundOverride,
+  isMingImageModel,
+  mingImageSizeForAspect,
+} from './mingImage.js';
 export * from './seedream.js';
 export * from './characterSheet.js';
 export * from './vendorModelPremium.js';
