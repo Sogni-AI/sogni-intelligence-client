@@ -1,3 +1,10 @@
+## [4.40.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.40.0...v4.40.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** pin the SDK for MiniMax H3 Control ([e3ba081](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e3ba08184f0a57ee82b18da7cc0ae54db474a6b5))
+
 # [4.40.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.39.0...v4.40.0) (2026-12-02)
 
 
