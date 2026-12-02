@@ -284,6 +284,12 @@ export interface ChatRunEvent {
 }
 
 export interface ChatRunArtifactRef {
+  projectId?: string;
+  imgID?: string;
+  role?: 'composite' | 'layer';
+  index?: number;
+  zIndex?: number;
+
   /** Canonical artifact id (creative workflow artifact or chat-local id). */
   id: string;
   /** Source workflow run id when artifact originated from a workflow subrun. */
@@ -307,7 +313,7 @@ export interface ChatRunArtifactRef {
   toolName?: string;
 }
 
-export interface ChatRunMediaItem {
+export interface ChatRunMediaItem extends Pick<ChatRunArtifactRef, 'role' | 'projectId' | 'imgID' | 'index' | 'zIndex'> {
   url: string;
   mediaType: NonNullable<ChatRunArtifactRef['mediaType']>;
   /** Model key the executor dispatched (e.g. "z-turbo"). */
@@ -542,11 +548,18 @@ export function extractChatRunMediaFromEventPayload(
       toolName?: unknown;
     };
     if (isDurableExternalMediaUrl(entry.url) && isChatRunMediaType(entry.mediaType)) {
-      items.push(buildChatRunMediaItem(entry.url.trim(), entry.mediaType, {
+      const item = buildChatRunMediaItem(entry.url.trim(), entry.mediaType, {
         modelKey: entry.modelKey ?? payloadModelKey,
         modelDisplayName: entry.modelDisplayName ?? payloadModelDisplayName,
         toolName: entry.toolName ?? payloadToolName,
-      }));
+      });
+      const identity = entry.mediaType === 'image' ? chatRunLayerIdentity(artifact) : {};
+      if (identity.role) {
+        // Upgrade an earlier mediaUrls row before URL deduplication.
+        const prior = items.find(media => media.mediaType === 'image' && media.url === item.url);
+        Object.assign(prior ?? item, identity);
+      }
+      items.push(item);
     }
   }
   return uniqueChatRunMedia(items);
@@ -659,28 +672,20 @@ export function extractToolCallProgressUpdate(
  * structural so SDK records and persistence records can both use it.
  */
 export function extractChatRunMediaFromRecord(record: { artifacts?: unknown }): ChatRunMediaItem[] {
-  const artifacts = Array.isArray(record.artifacts) ? record.artifacts : [];
-  return uniqueChatRunMedia(
-    artifacts.flatMap((artifact) => {
-      if (!artifact || typeof artifact !== 'object') return [];
-      const entry = artifact as {
-        url?: unknown;
-        mediaType?: unknown;
-        modelKey?: unknown;
-        modelDisplayName?: unknown;
-        toolName?: unknown;
-      };
-      return isDurableExternalMediaUrl(entry.url) && isChatRunMediaType(entry.mediaType)
-        ? [
-            buildChatRunMediaItem(entry.url.trim(), entry.mediaType, {
-              modelKey: entry.modelKey,
-              modelDisplayName: entry.modelDisplayName,
-              toolName: entry.toolName,
-            }),
-          ]
-        : [];
-    }),
-  );
+  return extractChatRunMediaFromEventPayload({ artifacts: record.artifacts });
+}
+
+function chatRunLayerIdentity(artifact: {
+  projectId?: unknown; imgID?: unknown; role?: unknown; index?: unknown; zIndex?: unknown;
+}): Partial<ChatRunArtifactRef> {
+  const { projectId, imgID, role, index, zIndex } = artifact;
+  if (typeof projectId !== 'string' || !projectId || typeof imgID !== 'string' || !imgID) return {};
+  if (role === 'composite') return { projectId, imgID, role };
+  if (role === 'layer' && typeof index === 'number' && Number.isSafeInteger(index) && index > 0 &&
+      typeof zIndex === 'number' && Number.isSafeInteger(zIndex) && zIndex > 0) {
+    return { projectId, imgID, role, index, zIndex };
+  }
+  return {};
 }
 
 /**
@@ -692,7 +697,7 @@ export function extractChatRunMediaFromRecord(record: { artifacts?: unknown }): 
  */
 export function buildChatRunArtifactRefs(input: {
   toolCallId: string;
-  artifacts?: Array<{ id?: unknown; kind?: unknown; url?: unknown }>;
+  artifacts?: Array<{ id?: unknown; kind?: unknown; url?: unknown; projectId?: unknown; imgID?: unknown; role?: unknown; index?: unknown; zIndex?: unknown }>;
   mediaUrls?: Array<{ url?: unknown; mediaType?: unknown }>;
   workflowId?: string;
   stepId?: string;
@@ -707,6 +712,7 @@ export function buildChatRunArtifactRefs(input: {
         if (!mediaType && !url) return null;
         return {
           id: artifact.id,
+          ...(mediaType === 'image' ? chatRunLayerIdentity(artifact) : {}),
           ...(input.workflowId ? { workflowId: input.workflowId } : {}),
           ...(input.stepId ? { stepId: input.stepId } : {}),
           ...(url ? { url } : {}),
