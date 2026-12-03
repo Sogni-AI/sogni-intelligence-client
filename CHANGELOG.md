@@ -1,3 +1,11 @@
+## [4.41.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.41.0...v4.41.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** use the current SDK for Screenwriter verification ([21f46f4](https://github.com/Sogni-AI/sogni-intelligence-client/commit/21f46f4beb7424716333520a531002ebb7a76294))
+* **render:** verify fidelity for enrolled video renders ([e108613](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e108613a174ad272ac2dd7a4d8de386d48327bdd))
+
 # [4.41.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.40.1...v4.41.0) (2026-12-02)
 
 
