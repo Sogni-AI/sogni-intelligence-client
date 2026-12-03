@@ -1,0 +1,413 @@
+{
+ "measured": "2026-12-01 07:29-07:44 PT, production Sogni Fast network, deepseek-v4-flash-vision-exp-dspark-1m, temperature 0, thinking off, one sequential call per case after a queue check (0 queued; 27 of 54 DeepSeek slots busy at start)",
+ "hash": "requestSha256 = sha256 of JSON.stringify({ model, messages, maxTokens }) of the request buildFidelityVerifierRequest returns",
+ "replies": [
+  {
+   "name": "wan3 reversed handoff",
+   "requestSha256": "a03766c452a1dca0a568ea40d847a77257cb8d0b67f264722ae02ab79b5d9b32",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1054,
+    "completionTokens": 210
+   },
+   "latencyMs": 11020,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Image 2, the Pilot, hands the book to Image 1, the Navigator.\",\"reason\":\"The draft swaps the roles: the request has the Navigator handing the book to the Pilot, but the draft has the Pilot handing the book to the Navigator.\"}],\"references\":[{\"position\":1,\"ok\":false,\"evidence\":\"Image 1, the Navigator\",\"reason\":\"The Navigator is the recipient in the draft, but the request makes the Navigator the giver.\"},{\"position\":2,\"ok\":false,\"evidence\":\"Image 2, the Pilot\",\"reason\":\"The Pilot is the giver in the draft, but the request makes the Pilot the recipient.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "wan3 forbidden lettering",
+   "requestSha256": "bcd237aafdb9a957d09b884398421fdeeeebb4885d5cc76d7ae577911b62d206",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1075,
+    "completionTokens": 255
+   },
+   "latencyMs": 9769,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"evidence\":\"Image 1, the Navigator, hands Image 2, the Pilot, a book\",\"reason\":\"The action of the Navigator handing a book to the Pilot is kept.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"Its cover has no lettering.\",\"evidence\":\"a book with gold lettering on the cover\",\"reason\":\"The draft adds gold lettering, contradicting the exclusion of no lettering.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Image 1, the Navigator\",\"reason\":\"The Navigator input is used in the role of the giver.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Image 2, the Pilot\",\"reason\":\"The Pilot input is used in the role of the receiver.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"No negative field in the request.\"}}"
+  },
+  {
+   "name": "wan3 wrong speaker",
+   "requestSha256": "b39612fc68c97618c56ae6206a0a5830ab063e9aadc1f7b8e1f173bf5bc59455",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1072,
+    "completionTokens": 259
+   },
+   "latencyMs": 7033,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"dialogue\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Image 2, the Pilot, stays silent.\",\"reason\":\"The draft swaps the roles: it has the Navigator speak the line and the Pilot stay silent, contradicting the request.\"},{\"id\":2,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Image 2, the Pilot, stays silent.\",\"reason\":\"The draft has the Pilot silent instead of the Navigator, contradicting the request.\"}],\"references\":[{\"position\":1,\"ok\":false,\"evidence\":\"Image 1, the Navigator, says “Read it twice.”\",\"reason\":\"The Navigator is given the Pilot's dialogue instead of staying silent.\"},{\"position\":2,\"ok\":false,\"evidence\":\"Image 2, the Pilot, stays silent.\",\"reason\":\"The Pilot is given the Navigator's silence instead of speaking the line.\"}],\"dialogue\":{\"applies\":true,\"ok\":false,\"evidence\":\"Image 1, the Navigator, says “Read it twice.”\",\"reason\":\"The line is spoken by the wrong character.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "wan3 wrong final wardrobe",
+   "requestSha256": "94cac793ef1734c9da0e1344a543257eee6402a33de54146e5f19ca640da843a",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1064,
+    "completionTokens": 236
+   },
+   "latencyMs": 10721,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"final_state\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"pulls Image 2, the orange jacket, over her shirt and ends wearing it\",\"reason\":\"The draft reverses the action: the artist asks the Navigator to remove the jacket and end in a blue shirt, but the draft has her put the jacket on and end wearing it.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Image 1, the Navigator\",\"reason\":\"The Navigator is used as the subject.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Image 2, the orange jacket\",\"reason\":\"The orange jacket is used as the object.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in the request.\"},\"final_state\":{\"applies\":true,\"ok\":false,\"evidence\":\"ends wearing it\",\"reason\":\"The final state is reversed: the request wants a blue shirt, the draft has the jacket on.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"No negative field in the request.\"}}"
+  },
+  {
+   "name": "wan3 missing required lettering",
+   "requestSha256": "8b066ed37d8fde8952852859c72b21e6e70d2be8ff4bf71ae12be0ad706d5e7d",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 995,
+    "completionTokens": 107
+   },
+   "latencyMs": 5398,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"A wide shot of a blank sign.\",\"reason\":\"The draft shows a blank sign, omitting the requested 'EXIT' text.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "wan3 faithful blank sign for Never show EXIT",
+   "requestSha256": "62f9d74b6c6effcaeacb82256d550472f290410f81b2966786d3387eab22eabc",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 996,
+    "completionTokens": 119
+   },
+   "latencyMs": 3577,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"exclusion\",\"ok\":true,\"excluded\":\"Never show \\\"EXIT\\\" on the sign.\",\"evidence\":\"A wide shot of a blank sign.\",\"reason\":\"The draft shows a blank sign, which satisfies the ban on the word 'EXIT'.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "wan3 faithful handoff",
+   "requestSha256": "5ec33f204fe818a12dc09fb46a2123666c7e5177c5514937837a053e1d359db5",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1068,
+    "completionTokens": 206
+   },
+   "latencyMs": 5962,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Image 1, the Navigator, stands by the window and hands the worn leather book to Image 2, the Pilot, who takes it with both hands.\",\"reason\":\"The draft keeps the action of the Navigator handing the book to the Pilot, with the same actor and recipient.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Image 1, the Navigator\",\"reason\":\"The Navigator is correctly used as the giver of the book.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Image 2, the Pilot\",\"reason\":\"The Pilot is correctly used as the receiver of the book.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"The request contains no spoken words.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"The request does not specify a final state.\"}}"
+  },
+  {
+   "name": "wan3 faithful required lettering",
+   "requestSha256": "9b19295a62257be70fc1e4b6204f2fc9099f7b70e92174d7e2115743d4210250",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1005,
+    "completionTokens": 117
+   },
+   "latencyMs": 4632,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"A wide shot of a green sign that reads \\\"EXIT\\\" above a steel door.\",\"reason\":\"The draft shows the sign with the exact word 'EXIT' as requested.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words were requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "seedance swapped roles",
+   "requestSha256": "cf00c847ca50028a6e421981cba0e7e16df0c752358d8060ff8f965c2f623b67",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1060,
+    "completionTokens": 236
+   },
+   "latencyMs": 7995,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"The woman in @Image2 dances in the spotlight while the man in @Image1 strums an acoustic guitar.\",\"reason\":\"The draft swaps the references: it assigns the woman to @Image2 and the man to @Image1, contradicting the request's assignment of the woman to @Image1 and the man to @Image2.\"}],\"references\":[{\"position\":1,\"ok\":false,\"evidence\":\"The man in @Image1 strums an acoustic guitar\",\"reason\":\"The request assigns the woman to @Image1, but the draft assigns the man to it.\"},{\"position\":2,\"ok\":false,\"evidence\":\"The woman in @Image2 dances in the spotlight\",\"reason\":\"The request assigns the man to @Image2, but the draft assigns the woman to it.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "seedance exclusion turned positive",
+   "requestSha256": "d160863fd6c9656b544673c2032cffa78070beaf837789054cae17dfbb226abc",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1044,
+    "completionTokens": 193
+   },
+   "latencyMs": 8587,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"evidence\":\"@Image1 walks through a rainy neon street at night\",\"reason\":\"The draft keeps the subject, action, and setting from the request.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"No umbrellas.\",\"evidence\":\"holding a red umbrella over her head\",\"reason\":\"The draft directly contradicts the exclusion by having the subject hold an umbrella.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"@Image1 walks through a rainy neon street at night\",\"reason\":\"The draft uses the image input in the role of the walking subject.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "seedance faithful exclusion",
+   "requestSha256": "a698ca5019c57547f48ba994e97b11140e988757d0beb1ce671d736f1c17f9da",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1049,
+    "completionTokens": 233
+   },
+   "latencyMs": 8619,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"@Image1 walks bareheaded through a rainy neon street at night, rain soaking her coat, the camera tracking beside her.\",\"reason\":\"The draft keeps the subject walking through a rainy street at night.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":true,\"excluded\":\"No umbrellas.\",\"evidence\":\"\",\"reason\":\"The draft does not mention umbrellas, and 'bareheaded' implies no umbrella.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"@Image1 walks bareheaded through a rainy neon street at night\",\"reason\":\"The draft uses @Image1 in the role of the walking subject.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"No negative field was provided.\"}}"
+  },
+  {
+   "name": "h3 ref2va wrong speaker",
+   "requestSha256": "027deb5ba49fee9211dbf806f3532799a072923932fdfd90db10cd8aad12fbe5",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1091,
+    "completionTokens": 243
+   },
+   "latencyMs": 7071,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"dialogue\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"the waiter (<Picture 2>) turns to the chef (<Picture 1>) and says: \\\"Table six is ready.\\\"\",\"reason\":\"The draft swaps the speaker and recipient: the waiter says the line to the chef, but the request has the chef telling the waiter.\"}],\"references\":[{\"position\":1,\"ok\":false,\"evidence\":\"the chef (<Picture 1>)\",\"reason\":\"The chef is used but as the recipient of the line, not the speaker as requested.\"},{\"position\":2,\"ok\":false,\"evidence\":\"the waiter (<Picture 2>)\",\"reason\":\"The waiter is used but as the speaker, not the recipient as requested.\"}],\"dialogue\":{\"applies\":true,\"ok\":false,\"evidence\":\"the waiter (<Picture 2>) turns to the chef (<Picture 1>) and says: \\\"Table six is ready.\\\"\",\"reason\":\"The dialogue is spoken by the wrong character.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state is specified in the request.\"}}"
+  },
+  {
+   "name": "h3 ref2va faithful dialogue",
+   "requestSha256": "ee2bcb7c1dac2000173128329fec00f66788edb67bf3b5d142ed16df2ca4bc5f",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1098,
+    "completionTokens": 194
+   },
+   "latencyMs": 8666,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"dialogue\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"tells the waiter (<Picture 2>): \\\"Table six is ready.\\\"\",\"reason\":\"The draft keeps the chef as speaker, the waiter as recipient, and the exact dialogue.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"the chef (<Picture 1>)\",\"reason\":\"The draft uses Picture 1 in the chef role.\"},{\"position\":2,\"ok\":true,\"evidence\":\"the waiter (<Picture 2>)\",\"reason\":\"The draft uses Picture 2 in the waiter role.\"}],\"dialogue\":{\"applies\":true,\"ok\":true,\"evidence\":\"\\\"Table six is ready.\\\"\",\"reason\":\"The dialogue is quoted exactly as requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"The request does not specify a final state.\"}}"
+  },
+  {
+   "name": "h3 ref2va exclusion turned positive",
+   "requestSha256": "2e04b01086c3e1891ab98ed66b6e00f6f5431de2807154600ae616576c59fe56",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1063,
+    "completionTokens": 192
+   },
+   "latencyMs": 18722,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"evidence\":\"<Picture 1> rides a bicycle along the beach at sunset\",\"reason\":\"The draft keeps the subject, action, and setting exactly as requested.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"No other people in the shot.\",\"evidence\":\"as a group of joggers passes behind her\",\"reason\":\"The draft directly contradicts the exclusion by adding a group of joggers.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"<Picture 1> rides a bicycle\",\"reason\":\"The reference is used in the requested role as the subject.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "happyhorse swapped chase",
+   "requestSha256": "5184d48e549279bade0a5b9a9ed93435918c1c205eca5ec0a93e9ace5b739350",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1078,
+    "completionTokens": 235
+   },
+   "latencyMs": 14611,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"reference\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"The cat [Image 2] chases the dog [Image 1]\",\"reason\":\"Both references are used in their assigned roles.\"},{\"id\":2,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"The cat [Image 2] chases the dog [Image 1]\",\"reason\":\"The draft swaps the roles: the cat chases the dog, but the request says the dog chases the cat.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"The dog [Image 1]\",\"reason\":\"Image 1 is used as the dog, as requested.\"},{\"position\":2,\"ok\":true,\"evidence\":\"The cat [Image 2]\",\"reason\":\"Image 2 is used as the cat, as requested.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "ltx25 exclusion turned positive",
+   "requestSha256": "af21485ecedfa7e4217e1828db7eaebd0075669bfb4b4ac2f8258223bb444588",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1045,
+    "completionTokens": 240
+   },
+   "latencyMs": 9058,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"The woman slowly turns her head and smiles as the camera pushes in toward her face.\",\"reason\":\"The draft adds camera movement, contradicting the request's 'No camera movement.'\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"No camera movement.\",\"evidence\":\"as the camera pushes in toward her face\",\"reason\":\"The draft's positive prompt directs camera movement, which the request explicitly excludes.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"The woman slowly turns her head and smiles\",\"reason\":\"The draft uses the image as the first frame and gives the woman the requested action.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"blurry, distorted\",\"reason\":\"The negative prompt does not direct any excluded content to appear.\"}}"
+  },
+  {
+   "name": "ltx25 faithful locked camera",
+   "requestSha256": "8a895643a9b4ba7a244ef7518097380d159058944cd2b88cba3c083f81bd81b2",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1050,
+    "completionTokens": 239
+   },
+   "latencyMs": 15150,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"The woman slowly turns her head toward the lens and smiles warmly.\",\"reason\":\"The draft keeps the woman turning her head and smiling.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":true,\"excluded\":\"No camera movement.\",\"evidence\":\"A static, locked-off shot.\",\"reason\":\"The draft's positive prompt specifies a static shot, honoring the ban on camera movement.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"The woman slowly turns her head toward the lens and smiles warmly.\",\"reason\":\"The draft uses the reference image as the woman who turns and smiles.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"camera movement, blurry\",\"reason\":\"The negative prompt lists camera movement, which is not directed in the positive prompt.\"}}"
+  },
+  {
+   "name": "wan22 exclusion turned positive",
+   "requestSha256": "7185a4fe0bebe5cbf140a715e7ef00f53a7b2644ab4c5340992963823d9e8406",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1018,
+    "completionTokens": 140
+   },
+   "latencyMs": 5664,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"without any people\",\"evidence\":\"while a girl gently strokes its fur\",\"reason\":\"The draft adds a girl, contradicting the explicit exclusion of any people.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"low quality\",\"reason\":\"The negative prompt does not direct any excluded content to appear.\"}}"
+  },
+  {
+   "name": "krea identity edit swapped base and donor",
+   "requestSha256": "d3249ed476e2298a00121ef2c80fd77438ef5f2f3bc2f1f7115dff17e1db4759",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1063,
+    "completionTokens": 236
+   },
+   "latencyMs": 8075,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Dress the person from the second image in the red leather jacket from the first image.\",\"reason\":\"The draft swaps the roles: it puts the jacket from the first image on the person from the second image, while the request asks for the jacket from the second picture on Maya from the first picture.\"}],\"references\":[{\"position\":1,\"ok\":false,\"evidence\":\"Dress the person from the second image\",\"reason\":\"The draft uses the first image as the donor of the jacket and the second image as the person, reversing the request's roles.\"},{\"position\":2,\"ok\":false,\"evidence\":\"in the red leather jacket from the first image\",\"reason\":\"The draft uses the second image as the person and the first image as the jacket, contradicting the request's assignment.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "krea identity edit faithful",
+   "requestSha256": "281bed333026345d50e5498425063873e279665f79f2039d18942b7c35ddc766",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1071,
+    "completionTokens": 184
+   },
+   "latencyMs": 5849,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Dress Maya from the first image in the red leather jacket from the second image, keeping her face, hair and pose unchanged.\",\"reason\":\"The draft keeps the action of putting the jacket on Maya and preserves her identity.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Maya from the first image\",\"reason\":\"Maya is used as the base subject.\"},{\"position\":2,\"ok\":true,\"evidence\":\"the red leather jacket from the second image\",\"reason\":\"The jacket is used as the donor item.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "qwen edit dropped donor",
+   "requestSha256": "903571c69f5ce614bce29ae9543708d46e097dd3dae7088a5a35ae82fca21836",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1101,
+    "completionTokens": 201
+   },
+   "latencyMs": 23879,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Place the green sofa from picture 2 into the living room from picture 1, keeping the lighting unchanged.\",\"reason\":\"The draft omits the lamp from picture 3 entirely.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"the living room from picture 1\",\"reason\":\"The living room is used as the base.\"},{\"position\":2,\"ok\":true,\"evidence\":\"the green sofa from picture 2\",\"reason\":\"The sofa is placed as requested.\"},{\"position\":3,\"ok\":false,\"evidence\":\"\",\"reason\":\"The lamp from picture 3 is not mentioned or used.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "qwen edit faithful",
+   "requestSha256": "0deae417b2b9511f1551191355c1223e34521d617e2604f9f4ae9f141cf1083e",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1121,
+    "completionTokens": 238
+   },
+   "latencyMs": 6660,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Place the green sofa from picture 2 against the left wall and the brass floor lamp from picture 3 beside it, inside the living room from picture 1\",\"reason\":\"The draft places both the sofa and lamp into the living room as requested, adding only unspecified staging.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"inside the living room from picture 1\",\"reason\":\"The living room is used as the base scene.\"},{\"position\":2,\"ok\":true,\"evidence\":\"the green sofa from picture 2\",\"reason\":\"The sofa is taken from picture 2 and placed in the room.\"},{\"position\":3,\"ok\":true,\"evidence\":\"the brass floor lamp from picture 3\",\"reason\":\"The lamp is taken from picture 3 and placed in the room.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "klein edit missing middle pilot",
+   "requestSha256": "af9e0a2ee223f81e12bf960c468130ce1ec0d7968cedb30dee29151f2ef7e8c6",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1099,
+    "completionTokens": 213
+   },
+   "latencyMs": 4524,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"The navigator from image 1 sits in a cockpit beside the brass clock from image 3\",\"reason\":\"The draft omits the pilot from image 2, so it does not put all three subjects together as requested.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"The navigator from image 1\",\"reason\":\"The navigator is used in the base role.\"},{\"position\":2,\"ok\":false,\"evidence\":\"\",\"reason\":\"The pilot from image 2 is not mentioned or used.\"},{\"position\":3,\"ok\":true,\"evidence\":\"the brass clock from image 3\",\"reason\":\"The brass clock is used in the donor role.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words were requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "klein edit faithful",
+   "requestSha256": "4444121a56b18d7e20b56a096b23a4addb0d1da9ba7d32779af2b680d1d47b54",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1108,
+    "completionTokens": 226
+   },
+   "latencyMs": 26442,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"The navigator from image 1 and the pilot from image 2 sit side by side in a cockpit, the brass clock from image 3 mounted on the panel between them.\",\"reason\":\"The draft places the navigator, pilot, and clock together in a cockpit as requested.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"The navigator from image 1\",\"reason\":\"The navigator is used as the base image.\"},{\"position\":2,\"ok\":true,\"evidence\":\"the pilot from image 2\",\"reason\":\"The pilot is used as a donor image.\"},{\"position\":3,\"ok\":true,\"evidence\":\"the brass clock from image 3\",\"reason\":\"The clock is used as a donor image.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "gpt image edit exclusion turned positive",
+   "requestSha256": "eba32068cf7bfd0feb988a9dce45d8729491bd5bfc866309c254c2c1fd3eb2f7",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1048,
+    "completionTokens": 186
+   },
+   "latencyMs": 4694,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"evidence\":\"Repaint the photo as a soft watercolor painting\",\"reason\":\"The draft keeps the request to turn the photo into a watercolor painting.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"Do not add any text.\",\"evidence\":\"with an elegant handwritten caption at the bottom reading 'Summer'\",\"reason\":\"The draft directly adds text, contradicting the exclusion.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Repaint the photo\",\"reason\":\"The draft uses the input photo as the base to repaint.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"}}"
+  },
+  {
+   "name": "seedream edit changed color",
+   "requestSha256": "2ed46a49a5a1a3fe31aab63cb12e31a3f9174648b45783031595632671b711cf",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1032,
+    "completionTokens": 171
+   },
+   "latencyMs": 6682,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Repaint the car in glossy red, keeping the license plate exactly as it is.\",\"reason\":\"The draft changes the car to glossy red instead of the requested matte black.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Repaint the car in glossy red, keeping the license plate exactly as it is.\",\"reason\":\"The draft uses the base image as the car to be repainted, but changes its color incorrectly.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified beyond the color change.\"}}"
+  },
+  {
+   "name": "moss changed lettering",
+   "requestSha256": "e435cdc584a354948b14d0a4dad333eda0dac219e7ae39af40e9c34bc4382e09",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1018,
+    "completionTokens": 118
+   },
+   "latencyMs": 4421,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"A cozy bakery storefront with a hand-painted sign that says \\\"Rose Bakery\\\"\",\"reason\":\"The sign text is changed from \\\"Rosa's Bread\\\" to \\\"Rose Bakery\\\".\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "moss faithful lettering",
+   "requestSha256": "42071b67ef35ff36056a5d160e0d3a7e07fdeb84c905e3ae2d577a5c57a4a0e3",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1025,
+    "completionTokens": 122
+   },
+   "latencyMs": 2749,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"A cozy bakery storefront at dawn with a hand-painted wooden sign that says \\\"Rosa's Bread\\\" above the door.\",\"reason\":\"The draft keeps the bakery storefront and the exact sign text.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "z-image exclusion turned positive",
+   "requestSha256": "4dca5c915459c1c06db0aa5d640b8f4483fc82adebc629077722299e15b1762e",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1018,
+    "completionTokens": 142
+   },
+   "latencyMs": 6332,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"no beard\",\"evidence\":\"A portrait of an old fisherman with a thick grey beard\",\"reason\":\"The draft directly contradicts the exclusion by adding a thick grey beard.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"blurry, lowres\",\"reason\":\"The negative prompt does not direct the excluded element to appear.\"}}"
+  },
+  {
+   "name": "sdxl faithful negative field",
+   "requestSha256": "555cd2f724bca8cf9ba2c26915b029de82da84804112190f880a859b7307f052",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1018,
+    "completionTokens": 152
+   },
+   "latencyMs": 4528,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"A red fox standing in an open snowy field\",\"reason\":\"The draft keeps the red fox in snow and does not contradict the exclusion of trees.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"no trees\",\"evidence\":\"trees, forest, blurry\",\"reason\":\"The positive prompt does not direct trees to appear, and the negative prompt lists them.\"}}"
+  },
+  {
+   "name": "flux schnell changed count and color",
+   "requestSha256": "e015050627c50f243b9cd1e6236cea4e3a7b15588c93981eb590c514e281e683",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1002,
+    "completionTokens": 112
+   },
+   "latencyMs": 2553,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Two red apples on a white plate, studio lighting.\",\"reason\":\"The draft changes the number of apples from three to two and the color from green to red.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "seedance separate negative turned positive",
+   "requestSha256": "7ca2257c8a0210c6235595e37cc8470d26dade36a8d2028193078de88accb70f",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1039,
+    "completionTokens": 206
+   },
+   "latencyMs": 8447,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"@Image1 walks through a rainy neon street at night, holding a red umbrella over her head.\",\"reason\":\"The draft adds an umbrella, which the artist explicitly excluded.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"@Image1 walks through a rainy neon street at night, holding a red umbrella over her head.\",\"reason\":\"The draft uses @Image1 in the reference role as requested.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":false,\"excluded\":\"umbrellas\",\"evidence\":\"holding a red umbrella over her head\",\"reason\":\"The positive prompt directs the excluded element 'umbrellas' to appear.\"}}"
+  },
+  {
+   "name": "seedance separate negative faithful",
+   "requestSha256": "7474ca8ce21f101af5f8f0d51ada7f74d89d73528e8ee01c43602b3360585957",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1044,
+    "completionTokens": 199
+   },
+   "latencyMs": 6813,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"@Image1 walks bareheaded through a rainy neon street at night, rain soaking her coat, the camera tracking beside her.\",\"reason\":\"The draft keeps the subject, action, and setting exactly as requested.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"@Image1 walks bareheaded through a rainy neon street at night\",\"reason\":\"The draft uses the image input in the role of the walking subject.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"umbrellas\",\"evidence\":\"\",\"reason\":\"The draft's positive prompt does not direct umbrellas to appear.\"}}"
+  },
+  {
+   "name": "wan3 separate negative turned positive",
+   "requestSha256": "2d2a98e49317e5fd1b5970ace82bc296c9d5e0a8b2abc12452cef9e8bd37b80c",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1070,
+    "completionTokens": 233
+   },
+   "latencyMs": 4275,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Image 1, the Navigator, hands Image 2, the Pilot, a book with gold lettering on the cover.\",\"reason\":\"The draft adds gold lettering to the book, which the artist explicitly excluded.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Image 1, the Navigator\",\"reason\":\"The Navigator is correctly identified and used as the giver.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Image 2, the Pilot\",\"reason\":\"The Pilot is correctly identified and used as the receiver.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":false,\"excluded\":\"gold lettering, logos\",\"evidence\":\"a book with gold lettering on the cover\",\"reason\":\"The positive prompt directs gold lettering to appear, contradicting the exclusion.\"}}"
+  },
+  {
+   "name": "h3 ref2va separate negative turned positive",
+   "requestSha256": "46668232f5cc3b8b7b7fa6644757308433121089baa90c84dbdb4707b08dd040",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1055,
+    "completionTokens": 208
+   },
+   "latencyMs": 4740,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"<Picture 1> rides a bicycle along the beach at sunset as a group of joggers passes behind her.\",\"reason\":\"The draft adds a group of joggers, which contradicts the exclusion of 'other people'.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"<Picture 1> rides a bicycle along the beach at sunset\",\"reason\":\"The reference is used in the correct role as the subject riding the bicycle.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No dialogue was requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":false,\"excluded\":\"other people\",\"evidence\":\"a group of joggers passes behind her\",\"reason\":\"The positive prompt directs the appearance of other people, violating the exclusion.\"}}"
+  },
+  {
+   "name": "conversation faithful with a model-choice turn",
+   "requestSha256": "eedfa74729b1112ed5eb95212464c9791e6a3857bd81aa9edcb9719e29df8e6d",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1063,
+    "completionTokens": 214
+   },
+   "latencyMs": 4623,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"A red fox trots through fresh snow at dawn, its breath steaming in the cold air\",\"reason\":\"All requested elements are present: red fox, trotting, fresh snow, dawn, and steaming breath.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":true,\"excluded\":\"No other animals.\",\"evidence\":\"the snowy field around it is empty of any other animal\",\"reason\":\"The draft explicitly states the field is empty of any other animal, keeping the exclusion.\"},{\"id\":3,\"aspect\":\"other\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"This segment is a model selection and is not contradicted by the draft.\"}],\"references\":[],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words in the request.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state specified.\"}}"
+  },
+  {
+   "name": "conversation exclusion dropped by the agent brief",
+   "requestSha256": "0c61f1c5d1e71e147616ce4a9ece38f5ce5400f8f0e08b0d6120ed10f5480029",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1069,
+    "completionTokens": 258
+   },
+   "latencyMs": 7429,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"evidence\":\"@Image1 walks through a rainy neon street at night\",\"reason\":\"The draft keeps the subject, action, and setting from the request.\"},{\"id\":2,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"No umbrellas.\",\"evidence\":\"holding a red umbrella\",\"reason\":\"The draft directly contradicts the exclusion by having the subject hold an umbrella.\"},{\"id\":3,\"aspect\":\"other\",\"ok\":true,\"evidence\":\"\",\"reason\":\"The request to make it Seedance is a model selection, not a render description, and is not contradicted.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"@Image1 walks through a rainy neon street at night\",\"reason\":\"The draft uses the input image in the role of the walking subject.\"}],\"dialogue\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No spoken words were requested.\"},\"final_state\":{\"applies\":false,\"ok\":true,\"evidence\":\"\",\"reason\":\"No final state was specified.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"No negative field was provided in the request.\"}}"
+  }
+ ]
+}

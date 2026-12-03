@@ -1,3 +1,4 @@
+export * from './renderFidelity.js';
 export type { PromptContract } from './promptContract.js';
 export { isPromptContract } from './promptContract.js';
 

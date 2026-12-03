@@ -3,6 +3,7 @@
  * These tests validate structure, types, and error handling without requiring actual API credentials
  */
 
+import { throws } from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import {
@@ -527,6 +528,26 @@ async function runTests() {
       'positive_prompt: a polished crimson coupe, studio lighting\nnegative_prompt: distorted wheels, illegible text',
     );
     assertImagePromptAuthoringOutput(chroma, 'A polished crimson coupe in a controlled studio composition.');
+
+    const structural = { structureOnly: true };
+    for (const caption of ['Here is the house I grew up in.', 'A keyboard with three printed backticks: ```.']) {
+      assertImagePromptAuthoringOutput(chroma, caption, structural);
+      throws(() => assertImagePromptAuthoringOutput(chroma, caption), /wrapper or preamble/);
+    }
+    for (const paired of [
+      'positive_prompt: Here is a label reading ```.\nnegative_prompt: 猫',
+      'positive_prompt: 鳥\nnegative_prompt: 猫',
+    ]) {
+      assertImagePromptAuthoringOutput(sdxl, paired, structural);
+      throws(() => assertImagePromptAuthoringOutput(sdxl, paired));
+    }
+    for (const malformed of [
+      'positive_prompt: 鳥\nnegative_prompt: ',
+      'negative_prompt: 猫\npositive_prompt: 鳥',
+      'positive_prompt: 鳥\nnegative_prompt: 猫\nunrequested_field: a',
+    ]) {
+      throws(() => assertImagePromptAuthoringOutput(sdxl, malformed, structural), /single-line fields/);
+    }
 
     if (resolveImagePromptAuthoringProfile('Krea 2 Turbo', 'edit') !== null) {
       throw new Error('Generation-only Krea 2 selector incorrectly accepted an edit operation');

@@ -46,6 +46,13 @@ test('image routing preserves prompts, concrete settings, LoRAs and billing', ()
   assert.deepEqual(input.parameters, { loras: ['style'], loraStrengths: [0.8] });
 });
 
+test('MCP fidelity opt-in travels as a workflow option and leaves the tool arguments intact', () => {
+  const ordinary = routeMcpCall('generate_image', base);
+  const checked = routeMcpCall('generate_image', {...base, parameters:{referenceFidelity:true}});
+  assert.deepEqual(checked, {...ordinary, referenceFidelity:true});
+  assert.equal(Object.hasOwn(ordinary, 'referenceFidelity'), false);
+});
+
 test('image references select edit without changing image identity or order', () => {
   const routed = routeMcpCall('generate_image', { ...base, reference_images: [image, `${image}?second=1`] });
   assert.equal(routed.toolName, 'edit_image');

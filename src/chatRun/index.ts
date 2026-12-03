@@ -75,6 +75,8 @@ export interface ChatRunOwnerScope {
  * `ToolExecutionContext` fields.
  */
 export interface ChatRunRuntimeConfig {
+  /** Opt in to checked Screenwriter references and positional media slots. */
+  referenceFidelity?: boolean;
   /** Host-app quality tier. Drives image/edit/video default model picks. */
   qualityTier?: 'fast' | 'hq' | 'pro';
   /** Mirrors the host-app NSFW filter toggle. */

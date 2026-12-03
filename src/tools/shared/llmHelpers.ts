@@ -139,8 +139,7 @@ export function withTimeout<T>(
     }),
   ]);
 
-  raced.finally(cleanup);
-  return raced;
+  return raced.finally(cleanup);
 }
 
 function stripXmlTag(

@@ -934,19 +934,21 @@ ${imageAuthoringOutputInstruction(input.profile)}`;
 export function assertImagePromptAuthoringOutput(
   profile: ImagePromptAuthoringProfile,
   output: string,
+  /** Check only the declared fields when captions may contain literal lettering or code. */
+  options: { structureOnly?: boolean } = {},
 ): void {
   const trimmed = output.trim();
   if (!trimmed) throw new Error("image-prompt authoring returned an empty prompt");
-  if (/```|^\s*(?:here(?:'s| is)|prompt\s+for\b)/i.test(trimmed)) {
+  if (!options.structureOnly && /```|^\s*(?:here(?:'s| is)|prompt\s+for\b)/i.test(trimmed)) {
     throw new Error("image-prompt authoring added a wrapper or preamble");
   }
   if (profile.outputFormat === "positive_negative") {
     const lines = trimmed.split(/\r?\n/);
-    if (
-      lines.length !== 2
-      || !/^positive_prompt:\s*\S.+$/i.test(lines[0])
-      || !/^negative_prompt:\s*\S.+$/i.test(lines[1])
-    ) {
+    const [positive = "", negative = ""] = lines;
+    const validFields = options.structureOnly
+      ? /^positive_prompt:\s*\S/i.test(positive) && /^negative_prompt:\s*\S/i.test(negative)
+      : /^positive_prompt:\s*\S.+$/i.test(positive) && /^negative_prompt:\s*\S.+$/i.test(negative);
+    if (lines.length !== 2 || !validFields) {
       throw new Error(
         "image-prompt authoring must return exactly positive_prompt and negative_prompt single-line fields",
       );

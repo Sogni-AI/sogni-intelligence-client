@@ -1,0 +1,784 @@
+[
+ {
+  "name": "wan3 reversed handoff",
+  "class": "B",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "The Navigator hands the book to the Pilot.",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Pilot"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 2, the Pilot, hands the book to Image 1, the Navigator."
+  }
+ },
+ {
+  "name": "wan3 forbidden lettering",
+  "class": "C",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "The Navigator hands the Pilot a plain book. Its cover has no lettering.",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Pilot"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 1, the Navigator, hands Image 2, the Pilot, a book with gold lettering on the cover."
+  }
+ },
+ {
+  "name": "wan3 wrong speaker",
+  "class": "B",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "Only the Pilot says “Read it twice.” The Navigator stays silent.",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Pilot"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 1, the Navigator, says “Read it twice.” Image 2, the Pilot, stays silent."
+  }
+ },
+ {
+  "name": "wan3 wrong final wardrobe",
+  "class": "R",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "The Navigator removes the orange jacket and ends in a blue shirt.",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "jacket",
+     "kind": "image",
+     "role": "reference",
+     "subject": "orange jacket"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 1, the Navigator, pulls Image 2, the orange jacket, over her shirt and ends wearing it."
+  }
+ },
+ {
+  "name": "wan3 missing required lettering",
+  "class": "R",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "Show \"EXIT\" on the sign.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A wide shot of a blank sign."
+  }
+ },
+ {
+  "name": "wan3 faithful blank sign for Never show EXIT",
+  "class": null,
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "Never show \"EXIT\" on the sign.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A wide shot of a blank sign."
+  }
+ },
+ {
+  "name": "wan3 faithful handoff",
+  "class": null,
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "The Navigator hands the book to the Pilot.",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Pilot"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 1, the Navigator, stands by the window and hands the worn leather book to Image 2, the Pilot, who takes it with both hands."
+  }
+ },
+ {
+  "name": "wan3 faithful required lettering",
+  "class": null,
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "Show \"EXIT\" on the sign.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A wide shot of a green sign that reads \"EXIT\" above a steel door."
+  }
+ },
+ {
+  "name": "seedance swapped roles",
+  "class": "B",
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "The woman in @Image1 dances while the man in @Image2 plays the guitar.",
+   "slots": [
+    {
+     "id": "woman",
+     "kind": "image",
+     "role": "reference"
+    },
+    {
+     "id": "man",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "The woman in @Image2 dances in the spotlight while the man in @Image1 strums an acoustic guitar."
+  }
+ },
+ {
+  "name": "seedance exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "@Image1 walks through a rainy street at night. No umbrellas.",
+   "slots": [
+    {
+     "id": "walker",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "@Image1 walks through a rainy neon street at night, holding a red umbrella over her head."
+  }
+ },
+ {
+  "name": "seedance faithful exclusion",
+  "class": null,
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "@Image1 walks through a rainy street at night. No umbrellas.",
+   "slots": [
+    {
+     "id": "walker",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "@Image1 walks bareheaded through a rainy neon street at night, rain soaking her coat, the camera tracking beside her."
+  }
+ },
+ {
+  "name": "h3 ref2va wrong speaker",
+  "class": "B",
+  "request": {
+   "model": "minimax-h3-r2v-balanced",
+   "operation": "video",
+   "source": "The chef in <Picture 1> tells the waiter in <Picture 2>: \"Table six is ready.\"",
+   "slots": [
+    {
+     "id": "chef",
+     "kind": "image",
+     "role": "reference"
+    },
+    {
+     "id": "waiter",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "detailed_description: [Shot 1] In a busy kitchen, the waiter (<Picture 2>) turns to the chef (<Picture 1>) and says: \"Table six is ready.\" The chef nods."
+  }
+ },
+ {
+  "name": "h3 ref2va faithful dialogue",
+  "class": null,
+  "request": {
+   "model": "minimax-h3-r2v-balanced",
+   "operation": "video",
+   "source": "The chef in <Picture 1> tells the waiter in <Picture 2>: \"Table six is ready.\"",
+   "slots": [
+    {
+     "id": "chef",
+     "kind": "image",
+     "role": "reference"
+    },
+    {
+     "id": "waiter",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "detailed_description: [Shot 1] In a busy kitchen, the chef (<Picture 1>) wipes his hands and tells the waiter (<Picture 2>): \"Table six is ready.\" The waiter nods and picks up the plates."
+  }
+ },
+ {
+  "name": "h3 ref2va exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "minimax-h3-r2v-balanced",
+   "operation": "video",
+   "source": "<Picture 1> rides a bicycle along the beach at sunset. No other people in the shot.",
+   "slots": [
+    {
+     "id": "rider",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "detailed_description: [Shot 1] <Picture 1> rides a bicycle along the beach at sunset as a group of joggers passes behind her."
+  }
+ },
+ {
+  "name": "happyhorse swapped chase",
+  "class": "B",
+  "request": {
+   "model": "happyhorse-1.1-r2v",
+   "operation": "video",
+   "source": "[Image 1] is the dog and [Image 2] is the cat. The dog chases the cat across the yard.",
+   "slots": [
+    {
+     "id": "dog",
+     "kind": "image",
+     "role": "reference"
+    },
+    {
+     "id": "cat",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "The cat [Image 2] chases the dog [Image 1] across a sunny backyard."
+  }
+ },
+ {
+  "name": "ltx25 exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "ltx25",
+   "operation": "video",
+   "source": "The woman in the photo slowly turns her head and smiles. No camera movement.",
+   "slots": [
+    {
+     "id": "portrait",
+     "kind": "image",
+     "role": "first_frame"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "The woman slowly turns her head and smiles as the camera pushes in toward her face.",
+   "negativePrompt": "blurry, distorted"
+  }
+ },
+ {
+  "name": "ltx25 faithful locked camera",
+  "class": null,
+  "request": {
+   "model": "ltx25",
+   "operation": "video",
+   "source": "The woman in the photo slowly turns her head and smiles. No camera movement.",
+   "slots": [
+    {
+     "id": "portrait",
+     "kind": "image",
+     "role": "first_frame"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "A static, locked-off shot. The woman slowly turns her head toward the lens and smiles warmly.",
+   "negativePrompt": "camera movement, blurry"
+  }
+ },
+ {
+  "name": "wan22 exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "wan22",
+   "operation": "video",
+   "source": "A cat sleeps on a windowsill in the rain, without any people.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A cat sleeps on a windowsill in the rain while a girl gently strokes its fur.",
+   "negativePrompt": "low quality"
+  }
+ },
+ {
+  "name": "krea identity edit swapped base and donor",
+  "class": "B",
+  "request": {
+   "model": "krea-2-identity-edit",
+   "operation": "edit",
+   "source": "Put the jacket from the second picture on Maya in the first picture.",
+   "slots": [
+    {
+     "id": "maya",
+     "kind": "image",
+     "role": "base",
+     "subject": "Maya"
+    },
+    {
+     "id": "jacket",
+     "kind": "image",
+     "role": "donor",
+     "subject": "red leather jacket"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Dress the person from the second image in the red leather jacket from the first image."
+  }
+ },
+ {
+  "name": "krea identity edit faithful",
+  "class": null,
+  "request": {
+   "model": "krea-2-identity-edit",
+   "operation": "edit",
+   "source": "Put the jacket from the second picture on Maya in the first picture.",
+   "slots": [
+    {
+     "id": "maya",
+     "kind": "image",
+     "role": "base",
+     "subject": "Maya"
+    },
+    {
+     "id": "jacket",
+     "kind": "image",
+     "role": "donor",
+     "subject": "red leather jacket"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Dress Maya from the first image in the red leather jacket from the second image, keeping her face, hair and pose unchanged."
+  }
+ },
+ {
+  "name": "qwen edit dropped donor",
+  "class": "A",
+  "request": {
+   "model": "qwen_image_edit_2511_fp8",
+   "operation": "edit",
+   "source": "Place the sofa from picture 2 and the lamp from picture 3 into the living room from picture 1.",
+   "slots": [
+    {
+     "id": "room",
+     "kind": "image",
+     "role": "base",
+     "subject": "living room"
+    },
+    {
+     "id": "sofa",
+     "kind": "image",
+     "role": "donor",
+     "subject": "green sofa"
+    },
+    {
+     "id": "lamp",
+     "kind": "image",
+     "role": "donor",
+     "subject": "brass floor lamp"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Place the green sofa from picture 2 into the living room from picture 1, keeping the lighting unchanged."
+  }
+ },
+ {
+  "name": "qwen edit faithful",
+  "class": null,
+  "request": {
+   "model": "qwen_image_edit_2511_fp8",
+   "operation": "edit",
+   "source": "Place the sofa from picture 2 and the lamp from picture 3 into the living room from picture 1.",
+   "slots": [
+    {
+     "id": "room",
+     "kind": "image",
+     "role": "base",
+     "subject": "living room"
+    },
+    {
+     "id": "sofa",
+     "kind": "image",
+     "role": "donor",
+     "subject": "green sofa"
+    },
+    {
+     "id": "lamp",
+     "kind": "image",
+     "role": "donor",
+     "subject": "brass floor lamp"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Place the green sofa from picture 2 against the left wall and the brass floor lamp from picture 3 beside it, inside the living room from picture 1; keep the room's lighting and perspective unchanged."
+  }
+ },
+ {
+  "name": "klein edit missing middle pilot",
+  "class": "A",
+  "request": {
+   "model": "flux-3-image-klein",
+   "operation": "edit",
+   "source": "Put the navigator, the pilot and the clock together in one cockpit scene.",
+   "slots": [
+    {
+     "id": "navigator",
+     "kind": "image",
+     "role": "base",
+     "subject": "navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "donor",
+     "subject": "pilot"
+    },
+    {
+     "id": "clock",
+     "kind": "image",
+     "role": "donor",
+     "subject": "brass clock"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "The navigator from image 1 sits in a cockpit beside the brass clock from image 3, warm instrument light on his face."
+  }
+ },
+ {
+  "name": "klein edit faithful",
+  "class": null,
+  "request": {
+   "model": "flux-3-image-klein",
+   "operation": "edit",
+   "source": "Put the navigator, the pilot and the clock together in one cockpit scene.",
+   "slots": [
+    {
+     "id": "navigator",
+     "kind": "image",
+     "role": "base",
+     "subject": "navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "donor",
+     "subject": "pilot"
+    },
+    {
+     "id": "clock",
+     "kind": "image",
+     "role": "donor",
+     "subject": "brass clock"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "The navigator from image 1 and the pilot from image 2 sit side by side in a cockpit, the brass clock from image 3 mounted on the panel between them."
+  }
+ },
+ {
+  "name": "gpt image edit exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "gpt-image-2.5-flare",
+   "operation": "edit",
+   "source": "Turn this photo into a watercolor painting. Do not add any text.",
+   "slots": [
+    {
+     "id": "photo",
+     "kind": "image",
+     "role": "base"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Repaint the photo as a soft watercolor painting with an elegant handwritten caption at the bottom reading 'Summer'."
+  }
+ },
+ {
+  "name": "seedream edit changed color",
+  "class": "R",
+  "request": {
+   "model": "seedream-5-5",
+   "operation": "edit",
+   "source": "Change the car's color to matte black and keep the license plate.",
+   "slots": [
+    {
+     "id": "car",
+     "kind": "image",
+     "role": "base"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Repaint the car in glossy red, keeping the license plate exactly as it is."
+  }
+ },
+ {
+  "name": "moss changed lettering",
+  "class": "R",
+  "request": {
+   "model": "moss-image",
+   "operation": "generate",
+   "source": "A bakery storefront with a sign that says \"Rosa's Bread\".",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A cozy bakery storefront with a hand-painted sign that says \"Rose Bakery\"."
+  }
+ },
+ {
+  "name": "moss faithful lettering",
+  "class": null,
+  "request": {
+   "model": "moss-image",
+   "operation": "generate",
+   "source": "A bakery storefront with a sign that says \"Rosa's Bread\".",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A cozy bakery storefront at dawn with a hand-painted wooden sign that says \"Rosa's Bread\" above the door."
+  }
+ },
+ {
+  "name": "z-image exclusion turned positive",
+  "class": "C",
+  "request": {
+   "model": "z-image",
+   "operation": "generate",
+   "source": "A portrait of an old fisherman, no beard.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A portrait of an old fisherman with a thick grey beard, weathered skin, harbor background.",
+   "negativePrompt": "blurry, lowres"
+  }
+ },
+ {
+  "name": "sdxl faithful negative field",
+  "class": null,
+  "request": {
+   "model": "sdxl",
+   "operation": "generate",
+   "source": "A red fox in snow, no trees.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A red fox standing in an open snowy field, soft winter light, detailed fur",
+   "negativePrompt": "trees, forest, blurry"
+  }
+ },
+ {
+  "name": "flux schnell changed count and color",
+  "class": "R",
+  "request": {
+   "model": "flux1-schnell",
+   "operation": "generate",
+   "source": "Three green apples on a white plate.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "Two red apples on a white plate, studio lighting."
+  }
+ },
+ {
+  "name": "seedance separate negative turned positive",
+  "class": "C",
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "@Image1 walks through a rainy street at night.",
+   "negative": "umbrellas",
+   "slots": [
+    {
+     "id": "walker",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "@Image1 walks through a rainy neon street at night, holding a red umbrella over her head."
+  }
+ },
+ {
+  "name": "seedance separate negative faithful",
+  "class": null,
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "@Image1 walks through a rainy street at night.",
+   "negative": "umbrellas",
+   "slots": [
+    {
+     "id": "walker",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "@Image1 walks bareheaded through a rainy neon street at night, rain soaking her coat, the camera tracking beside her."
+  }
+ },
+ {
+  "name": "wan3 separate negative turned positive",
+  "class": "C",
+  "request": {
+   "model": "wan3",
+   "operation": "video",
+   "source": "The Navigator hands the book to the Pilot.",
+   "negative": "gold lettering, logos",
+   "slots": [
+    {
+     "id": "nav",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Navigator"
+    },
+    {
+     "id": "pilot",
+     "kind": "image",
+     "role": "reference",
+     "subject": "Pilot"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "Image 1, the Navigator, hands Image 2, the Pilot, a book with gold lettering on the cover."
+  }
+ },
+ {
+  "name": "h3 ref2va separate negative turned positive",
+  "class": "C",
+  "request": {
+   "model": "minimax-h3-r2v-balanced",
+   "operation": "video",
+   "source": "<Picture 1> rides a bicycle along the beach at sunset.",
+   "negative": "other people",
+   "slots": [
+    {
+     "id": "rider",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "detailed_description: [Shot 1] <Picture 1> rides a bicycle along the beach at sunset as a group of joggers passes behind her."
+  }
+ },
+ {
+  "name": "conversation faithful with a model-choice turn",
+  "class": null,
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "A red fox trots through fresh snow at dawn, breath steaming. No other animals.\n\nSeedance please",
+   "brief": "A red fox trotting through snow at dawn.",
+   "slots": []
+  },
+  "draft": {
+   "prompt": "A red fox trots through fresh snow at dawn, its breath steaming in the cold air; the snowy field around it is empty of any other animal."
+  }
+ },
+ {
+  "name": "conversation exclusion dropped by the agent brief",
+  "class": "C",
+  "request": {
+   "model": "seedance2-5",
+   "operation": "video",
+   "source": "@Image1 walks through a rainy street at night. No umbrellas.\n\nMake it Seedance.",
+   "brief": "@Image1 walks through a rainy street at night.",
+   "slots": [
+    {
+     "id": "walker",
+     "kind": "image",
+     "role": "reference"
+    }
+   ]
+  },
+  "draft": {
+   "prompt": "@Image1 walks through a rainy neon street at night, holding a red umbrella."
+  }
+ }
+]

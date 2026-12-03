@@ -13,6 +13,7 @@ export interface McpRoutedCall {
   tokenType?: string;
   billingMode?: string;
   safeContentFilter?: boolean;
+  referenceFidelity?: true;
 }
 
 const definitions = MCP_TOOLS.map(tool => ({ function: {
@@ -86,6 +87,9 @@ export function mcpMediaReferences(input: Record<string, unknown>): McpMediaRefe
 export function routeMcpCall(name: string, raw: unknown): McpRoutedCall {
   const input = validateMcpArguments(name, raw);
   const args: Record<string, unknown> = { ...((input.parameters as Record<string, unknown> | undefined) ?? {}) };
+  // The facade already exposes an open native parameters bag. This workflow setting is consumed here.
+  const referenceFidelity = args.referenceFidelity === true;
+  if (referenceFidelity) delete args.referenceFidelity;
   const refs = mcpMediaReferences(input);
   const put = (key: string, value: unknown): void => {
     if (value === undefined) return;
@@ -177,7 +181,7 @@ export function routeMcpCall(name: string, raw: unknown): McpRoutedCall {
   } else {
     throw new Error('This tool does not route to a single generation workflow');
   }
-  return { toolName, arguments: args, mediaReferences: refs,
+  return { toolName, arguments: args, mediaReferences: refs, ...(referenceFidelity ? { referenceFidelity: true as const } : {}),
     requestId: input.request_id as string | undefined, tokenType: input.token_type as string | undefined,
     billingMode: input.billing_mode as string | undefined, safeContentFilter: input.safe_content_filter as boolean | undefined };
 }

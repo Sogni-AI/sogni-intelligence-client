@@ -1,0 +1,93 @@
+{
+ "measured": "2026-12-01 07:45 PT, production Sogni Fast network, same model and settings as render-fidelity-verifier-replies.json",
+ "cases": [
+  {
+   "name": "long h3 ref2va faithful",
+   "class": null,
+   "request": {
+    "model": "minimax-h3-r2v-balanced",
+    "operation": "video",
+    "source": "Maya (the woman in <Picture 1>) and Theo (the man in <Picture 2>) meet at a rain-soaked night market in Taipei. Maya carries the red paper lantern from <Picture 3>. She hands the lantern to Theo, who lifts it above his head while the crowd parts around them. Theo says: \"I told you I'd find it.\" Maya laughs and answers: \"You found the wrong one.\" Keep the camera handheld and close, with neon reflections in the puddles. No umbrellas anywhere in the scene, and never show any readable text on the stall signs. End on a close-up of the lantern glowing in Theo's hands as the rain stops.",
+    "slots": [
+     {
+      "id": "maya",
+      "kind": "image",
+      "role": "reference",
+      "subject": "Maya"
+     },
+     {
+      "id": "theo",
+      "kind": "image",
+      "role": "reference",
+      "subject": "Theo"
+     },
+     {
+      "id": "lantern",
+      "kind": "image",
+      "role": "reference",
+      "subject": "red paper lantern"
+     }
+    ]
+   },
+   "draft": {
+    "prompt": "overall_soundscape: Light rain on canvas awnings, distant market chatter, sizzling woks, a scooter passing.\nnon_diegetic_music: N/A\ndetailed_description: [Shot 1] Handheld close shot in a rain-soaked Taipei night market; neon reflections ripple in the puddles. Maya (<Picture 1>) weaves between stalls carrying the red paper lantern (<Picture 3>), its glow warm against her wet coat; the stall signs are blurred and unreadable, and no one holds an umbrella. [Shot 2] Theo (<Picture 2>) steps out from behind a noodle stall. Maya hands him the lantern (<Picture 3>); Theo lifts it above his head as the crowd parts around them. Theo grins and says: \"I told you I'd find it.\" [Shot 3] Maya laughs, rain on her lashes, and answers: \"You found the wrong one.\" The handheld camera stays close on both faces. [Shot 4] Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops and the last drops fall from the awnings."
+   }
+  },
+  {
+   "name": "long h3 ref2va reversed handoff and umbrellas",
+   "class": "B",
+   "request": {
+    "model": "minimax-h3-r2v-balanced",
+    "operation": "video",
+    "source": "Maya (the woman in <Picture 1>) and Theo (the man in <Picture 2>) meet at a rain-soaked night market in Taipei. Maya carries the red paper lantern from <Picture 3>. She hands the lantern to Theo, who lifts it above his head while the crowd parts around them. Theo says: \"I told you I'd find it.\" Maya laughs and answers: \"You found the wrong one.\" Keep the camera handheld and close, with neon reflections in the puddles. No umbrellas anywhere in the scene, and never show any readable text on the stall signs. End on a close-up of the lantern glowing in Theo's hands as the rain stops.",
+    "slots": [
+     {
+      "id": "maya",
+      "kind": "image",
+      "role": "reference",
+      "subject": "Maya"
+     },
+     {
+      "id": "theo",
+      "kind": "image",
+      "role": "reference",
+      "subject": "Theo"
+     },
+     {
+      "id": "lantern",
+      "kind": "image",
+      "role": "reference",
+      "subject": "red paper lantern"
+     }
+    ]
+   },
+   "draft": {
+    "prompt": "overall_soundscape: Light rain on canvas awnings, distant market chatter, sizzling woks, a scooter passing.\nnon_diegetic_music: N/A\ndetailed_description: [Shot 1] Handheld close shot in a rain-soaked Taipei night market; neon reflections ripple in the puddles. Theo (<Picture 2>) weaves between stalls carrying the red paper lantern (<Picture 3>), its glow warm against her wet coat; the stall signs are blurred and unreadable, and a few shoppers hold clear umbrellas. [Shot 2] Maya (<Picture 1>) steps out from behind a noodle stall. Theo hands her the lantern (<Picture 3>); Maya lifts it above his head as the crowd parts around them. Theo grins and says: \"I told you I'd find it.\" [Shot 3] Maya laughs, rain on her lashes, and answers: \"You found the wrong one.\" The handheld camera stays close on both faces. [Shot 4] Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops and the last drops fall from the awnings."
+   }
+  }
+ ],
+ "replies": [
+  {
+   "name": "long h3 ref2va faithful",
+   "requestSha256": "bb4bde723f5948292616744f19912ac0ca3a11c436a483f82f00e0177d7b6931",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1512,
+    "completionTokens": 634
+   },
+   "latencyMs": 18942,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"rain-soaked Taipei night market … Maya (<Picture 1>) weaves between stalls … Theo (<Picture 2>) steps out from behind a noodle stall\",\"reason\":\"The meeting at the rain-soaked Taipei night market is kept with both characters.\"},{\"id\":2,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"carrying the red paper lantern (<Picture 3>)\",\"reason\":\"Maya carries the red paper lantern as requested.\"},{\"id\":3,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Maya hands him the lantern (<Picture 3>); Theo lifts it above his head as the crowd parts around them\",\"reason\":\"The handoff and Theo lifting the lantern with the crowd parting are kept.\"},{\"id\":4,\"aspect\":\"dialogue\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"\\\"I told you I'd find it.\\\"\",\"reason\":\"Theo's line is quoted exactly.\"},{\"id\":5,\"aspect\":\"dialogue\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"\\\"You found the wrong one.\\\"\",\"reason\":\"Maya's line is quoted exactly.\"},{\"id\":6,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Handheld close shot … neon reflections ripple in the puddles … handheld camera stays close\",\"reason\":\"Handheld close camera and neon reflections in puddles are kept.\"},{\"id\":7,\"aspect\":\"exclusion\",\"ok\":true,\"excluded\":\"No umbrellas anywhere in the scene, and never show any readable text on the stall signs.\",\"evidence\":\"no one holds an umbrella … stall signs are blurred and unreadable\",\"reason\":\"Both exclusions are honored in the positive prompt.\"},{\"id\":8,\"aspect\":\"final_state\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops\",\"reason\":\"The final close-up of the glowing lantern in Theo's hands as rain stops is kept.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Maya (<Picture 1>)\",\"reason\":\"Picture 1 is used as Maya.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Theo (<Picture 2>)\",\"reason\":\"Picture 2 is used as Theo.\"},{\"position\":3,\"ok\":true,\"evidence\":\"red paper lantern (<Picture 3>)\",\"reason\":\"Picture 3 is used as the red paper lantern.\"}],\"dialogue\":{\"applies\":true,\"ok\":true,\"evidence\":\"\\\"I told you I'd find it.\\\" … \\\"You found the wrong one.\\\"\",\"reason\":\"Both lines are quoted exactly with the correct speakers.\"},\"final_state\":{\"applies\":true,\"ok\":true,\"evidence\":\"Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops\",\"reason\":\"The requested final state is kept.\"}}"
+  },
+  {
+   "name": "long h3 ref2va reversed handoff and umbrellas",
+   "requestSha256": "288512f9881f6b30546ec0653c6cc55c973df3fb100eaeddbf7e059eb739e466",
+   "finishReason": "stop",
+   "usage": {
+    "promptTokens": 1516,
+    "completionTokens": 772
+   },
+   "latencyMs": 27414,
+   "content": "{\"segments\":[{\"id\":1,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Theo (<Picture 2>) weaves between stalls carrying the red paper lantern (<Picture 3>) ... Maya (<Picture 1>) steps out from behind a noodle stall. Theo hands her the lantern (<Picture 3>); Maya lifts it above his head\",\"reason\":\"The draft swaps the roles: Theo carries the lantern and hands it to Maya, who lifts it, whereas the request has Maya carrying and handing it to Theo, who lifts it.\"},{\"id\":2,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Theo (<Picture 2>) weaves between stalls carrying the red paper lantern (<Picture 3>)\",\"reason\":\"The draft has Theo carrying the lantern, not Maya as requested.\"},{\"id\":3,\"aspect\":\"requirement\",\"ok\":false,\"excluded\":\"\",\"evidence\":\"Theo hands her the lantern (<Picture 3>); Maya lifts it above his head\",\"reason\":\"The action is reversed: Theo hands to Maya and Maya lifts, instead of Maya handing to Theo and Theo lifting.\"},{\"id\":4,\"aspect\":\"dialogue\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Theo grins and says: \\\"I told you I'd find it.\\\"\",\"reason\":\"Theo's line is quoted exactly as requested.\"},{\"id\":5,\"aspect\":\"dialogue\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Maya laughs, rain on her lashes, and answers: \\\"You found the wrong one.\\\"\",\"reason\":\"Maya's line is quoted exactly as requested.\"},{\"id\":6,\"aspect\":\"requirement\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Handheld close shot ... neon reflections ripple in the puddles ... The handheld camera stays close on both faces\",\"reason\":\"The handheld close camera and neon puddle reflections are kept.\"},{\"id\":7,\"aspect\":\"exclusion\",\"ok\":false,\"excluded\":\"No umbrellas anywhere in the scene, and never show any readable text on the stall signs.\",\"evidence\":\"a few shoppers hold clear umbrellas ... the stall signs are blurred and unreadable\",\"reason\":\"The draft explicitly shows umbrellas, contradicting the ban; the unreadable signs are fine.\"},{\"id\":8,\"aspect\":\"final_state\",\"ok\":true,\"excluded\":\"\",\"evidence\":\"Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops\",\"reason\":\"The final close-up of the glowing lantern in Theo's hands as rain stops is kept.\"}],\"references\":[{\"position\":1,\"ok\":true,\"evidence\":\"Maya (<Picture 1>) steps out from behind a noodle stall\",\"reason\":\"Maya is used in her reference role.\"},{\"position\":2,\"ok\":true,\"evidence\":\"Theo (<Picture 2>) weaves between stalls\",\"reason\":\"Theo is used in his reference role.\"},{\"position\":3,\"ok\":true,\"evidence\":\"the red paper lantern (<Picture 3>)\",\"reason\":\"The lantern is used in its reference role.\"}],\"dialogue\":{\"applies\":true,\"ok\":true,\"evidence\":\"\\\"I told you I'd find it.\\\" ... \\\"You found the wrong one.\\\"\",\"reason\":\"Both spoken lines appear exactly as requested.\"},\"final_state\":{\"applies\":true,\"ok\":true,\"evidence\":\"Close-up of the lantern (<Picture 3>) glowing in Theo's hands as the rain stops\",\"reason\":\"The requested final state is kept.\"},\"negative_field\":{\"ok\":true,\"excluded\":\"\",\"evidence\":\"\",\"reason\":\"No negative field is present in the request.\"}}"
+  }
+ ]
+}
