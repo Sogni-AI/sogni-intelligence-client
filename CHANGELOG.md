@@ -1,3 +1,16 @@
+# [4.42.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.41.1...v4.42.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **media:** link regular Seedance refusals to the shared agreement ([64148ba](https://github.com/Sogni-AI/sogni-intelligence-client/commit/64148ba5b57c186d4ebad72ce150a5c05a064482))
+* **media:** name the requested Seedance model in consent errors ([39d3390](https://github.com/Sogni-AI/sogni-intelligence-client/commit/39d3390d0c55dba776f5e8eea56cd511925ce42b))
+
+
+### Features
+
+* **deps:** bump sogni-client to 5.98.0 and protocol to 1.0.0-alpha.69 ([344c996](https://github.com/Sogni-AI/sogni-intelligence-client/commit/344c996c0131347603dc5ea81172c465716053d9))
+
 ## [4.41.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.41.0...v4.41.1) (2026-12-03)
 
 
