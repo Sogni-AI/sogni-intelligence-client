@@ -163,6 +163,19 @@ test('the Seedance storyboard adapter keeps the Mini Uncensored selector at 720p
   assert.equal(clip.args.duration, 15);
 });
 
+test('regular Seedance image refusals link the selected model to the shared agreement', () => {
+  for (const [modelId, name] of [
+    ['seedance-2-5-flash', 'Seedance 2.5 Flash'], ['seedance-2-5', 'Seedance 2.5'],
+    ['seedance-2-0', 'Seedance 2.0'], ['seedance-2-0-mini', 'Seedance 2.0 Mini'],
+  ]) {
+    const payload = modelConsentRequiredPayloadFromError({
+      code: 4103, consentRequired: { key: 'seedance-2-5-uncensored', version: 2, modelId },
+    });
+    assert.equal(payload?.message, name + ' requires the likeness agreement for image references.');
+    assert.equal(payload?.consentUrl, 'https://app.sogni.ai/account/model-consents/seedance-2-5');
+  }
+});
+
 test('a Mini Uncensored 4103 names Seedance 2.0 Mini Uncensored and keeps the shared agreement', () => {
   const sdkError = { code: 4103, message: MINI_SOCKET_MESSAGE, consentRequired: CONSENT };
   const payload = modelConsentRequiredPayloadFromError(sdkError);

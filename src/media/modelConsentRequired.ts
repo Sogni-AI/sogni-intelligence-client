@@ -12,13 +12,10 @@
  * cannot succeed, and no SDK, agent, or API-key session may accept the agreement
  * on the user's behalf: the user has to accept it in the Sogni app.
  *
- * The same agreement (same key and version) also lets every regular Seedance
- * model (`seedance-2-5`, `seedance-2-0`, `seedance-2-0-mini`) take photos and
- * clips of real people. They never refuse with 4103: without the agreement
- * they keep the vendor's real-person refusal, whose socket sentence links the
- * agreement at
- * https://app.sogni.ai/account/model-consents/<model id> (see
- * seedanceSocketContentRefusalMessage).
+ * The same acceptance covers regular Seedance images, including 2.5 Flash.
+ * Clients that check consent before admission identify the selected model in
+ * the typed refusal. Older clients may still receive the vendor's portrait
+ * refusal if they submit an image before accepting.
  */
 import { isSeedanceMiniUncensoredVideoModelId } from '../utils/seedanceModelIds.js';
 import {
@@ -60,10 +57,18 @@ export interface ModelConsentRequirement {
 const FLASH_CONSENT_REQUIRED_MESSAGE =
   'Seedance 2.5 Flash Uncensored requires a one-time likeness and consent agreement. Review and accept it in the Sogni app, then try again.';
 
+const REGULAR_IMAGE_CONSENT = {
+  'seedance-2-5-flash': 'Seedance 2.5 Flash requires the likeness agreement for image references.',
+  'seedance-2-5': 'Seedance 2.5 requires the likeness agreement for image references.',
+  'seedance-2-0': 'Seedance 2.0 requires the likeness agreement for image references.',
+  'seedance-2-0-mini': 'Seedance 2.0 Mini requires the likeness agreement for image references.',
+} as const;
+
 export interface ModelConsentRequiredPayload {
   error: typeof MODEL_CONSENT_REQUIRED_ERROR;
   errorCode: typeof MODEL_CONSENT_REQUIRED_ERROR_CODE;
   message:
+    | (typeof REGULAR_IMAGE_CONSENT)[keyof typeof REGULAR_IMAGE_CONSENT]
     | typeof MODEL_CONSENT_REQUIRED_MESSAGE
     | typeof FLASH_CONSENT_REQUIRED_MESSAGE
     | typeof SEEDANCE_MINI_UNCENSORED_CONSENT_REQUIRED_MESSAGE
@@ -81,6 +86,7 @@ export interface ModelConsentRequiredPayload {
 }
 
 type ConsentRequiredModelId =
+  | keyof typeof REGULAR_IMAGE_CONSENT
   | 'seedance-2-5-uncensored'
   | 'seedance-2-5-flash-uncensored'
   | 'seedance-2-0-mini-uncensored'
@@ -96,6 +102,10 @@ function consentRequiredModelIdFor(
   consentRequired: ModelConsentRequirement | null | undefined,
   text: string | undefined,
 ): ConsentRequiredModelId {
+  const requested = consentRequired?.modelId;
+  if (requested && Object.prototype.hasOwnProperty.call(REGULAR_IMAGE_CONSENT, requested)) {
+    return requested as keyof typeof REGULAR_IMAGE_CONSENT;
+  }
   if (consentRequired?.modelId) {
     if (consentRequired.modelId === 'seedance-2-5-flash-uncensored') return 'seedance-2-5-flash-uncensored';
     if (consentRequired.modelId === SEEDREAM_5_PRO_UNCENSORED_MODEL_ID ||
@@ -114,6 +124,7 @@ function consentRequiredModelIdFor(
 }
 
 const CONSENT_REQUIRED_MESSAGE_BY_MODEL_ID: Record<ConsentRequiredModelId, ModelConsentRequiredPayload['message']> = {
+  ...REGULAR_IMAGE_CONSENT,
   'seedance-2-5-flash-uncensored': FLASH_CONSENT_REQUIRED_MESSAGE,
   'seedance-2-5-uncensored': MODEL_CONSENT_REQUIRED_MESSAGE,
   'seedance-2-0-mini-uncensored': SEEDANCE_MINI_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
@@ -123,7 +134,7 @@ const CONSENT_REQUIRED_MESSAGE_BY_MODEL_ID: Record<ConsentRequiredModelId, Model
 
 // Seedance and Seedream 5.0 Pro keep their existing sentences; Seedream 5.5
 // names every model the one agreement covers.
-const CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID: Record<ConsentRequiredModelId, string> = {
+const CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID: Record<Exclude<ConsentRequiredModelId, keyof typeof REGULAR_IMAGE_CONSENT>, string> = {
   'seedance-2-5-flash-uncensored': 'The existing Seedance likeness agreement covers this model.',
   'seedance-2-5-uncensored': 'One agreement covers both Uncensored Seedance models.',
   'seedance-2-0-mini-uncensored': 'One agreement covers both Uncensored Seedance models.',
@@ -140,7 +151,11 @@ export function modelConsentRequiredPayload(
 ): ModelConsentRequiredPayload {
   const modelId = consentRequiredModelIdFor(consentRequired, technicalError);
   const username = accountUsername?.trim();
-  const destination = new URL(`https://app.sogni.ai/account/model-consents/${modelId}`);
+  const coverage = modelId in REGULAR_IMAGE_CONSENT
+    ? 'An existing acceptance covers this model.'
+    : CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID[modelId as keyof typeof CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID];
+  const agreementPage = modelId in REGULAR_IMAGE_CONSENT ? 'seedance-2-5' : modelId;
+  const destination = new URL(`https://app.sogni.ai/account/model-consents/${agreementPage}`);
   if (username) destination.searchParams.set('account', username);
   const consentUrl = destination.href;
   return {
@@ -150,7 +165,7 @@ export function modelConsentRequiredPayload(
     retryPolicy: 'manual_user_confirmation',
     nextAction: 'wait_for_user',
     consentUrl,
-    consentInstructions: `Open ${consentUrl}, sign in with the same Sogni account as your agent or API key${username ? ` (@${username})` : ''}, review the agreement, check "I agree", and select "Continue". Then return to your agent or terminal and retry your original request. ${CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID[modelId]} Nothing was charged for the refused request.`,
+    consentInstructions: `Open ${consentUrl}, sign in with the same Sogni account as your agent or API key${username ? ` (@${username})` : ''}, review the agreement, check "I agree", and select "Continue". Then return to your agent or terminal and retry your original request. ${coverage} Nothing was charged for the refused request.`,
     ...(username ? { accountUsername: username } : {}),
     ...(consentRequired ? { consentRequired: { ...consentRequired } } : {}),
     ...(technicalError ? { technicalError: technicalError.slice(0, 500) } : {}),
