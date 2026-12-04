@@ -179,6 +179,7 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'seedance2-5-flash', displayName: 'Seedance 2.5 Flash' },
     { key: 'seedance2-5-flash-uncensored', displayName: 'Seedance 2.5 Flash Uncensored' },
     { key: 'seedance2-5-uncensored', displayName: 'Seedance 2.5 Uncensored' },
+    { key: 'minimax-h3-control', displayName: 'MiniMax H3 Control' },
   ],
   // MiniMax Music 3 first: it is the default music model.
   generate_music: [
@@ -193,8 +194,14 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'voice', displayName: 'Qwen3-TTS Studio Voices' },
     { key: 'clone', displayName: 'Qwen3-TTS Voice Clone' },
     { key: 'design', displayName: 'Qwen3-TTS Voice Design' },
+    { key: 'seed-tts', displayName: 'Seed TTS 3.0' },
   ],
   decompose_image: [{ key: 'ming-image-design-layer', displayName: 'Ming Image 0.2 Design-Layer' }],
+  segment_video: [{ key: 'sam3-video-segment', displayName: 'SAM 3.1 Video' }],
+  generate_audio: [
+    { key: 'seed-audio-1-5', displayName: 'Seed Audio 1.5' },
+    { key: 'seed-audio-1-5-uncensored', displayName: 'Seed Audio 1.5 Uncensored' },
+  ],
 };
 
 /** Tools that select models via a "quality" arg instead of "model"/"videoModel". */

@@ -704,8 +704,8 @@ function artifactKindForTool(tool: string): Artifact['kind'] {
   if (tool === 'image_to_3d') return 'model';
   if (tool === 'animate_photo' || tool === 'generate_video' || tool === 'sound_to_video'
     || tool === 'video_to_video' || tool === 'stitch_video' || tool === 'orbit_video'
-    || tool === 'dance_montage' || tool === 'upscale_video') return 'video';
-  if (tool === 'generate_music' || tool === 'generate_speech') return 'audio';
+    || tool === 'dance_montage' || tool === 'upscale_video' || tool === 'segment_video') return 'video';
+  if (tool === 'generate_music' || tool === 'generate_speech' || tool === 'generate_audio') return 'audio';
   if (tool === 'analyze_image' || tool === 'extract_metadata') return 'text';
   return 'image';
 }

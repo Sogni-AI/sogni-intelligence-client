@@ -367,6 +367,8 @@ export const TOOL_COST_METADATA: ReadonlyArray<ToolCostMetadata> = [
     description: 'Validate that a prompt only references known assets.',
   },
   { tool: 'decompose_image', costClass: 'image.standard', riskLevel: 'paid', userVisibleCost: 'One quoted charge per layer set', description: 'Exact hosted quote for the selected bucket, layer count and network.' },
+  { tool: 'segment_video', costClass: 'video.standard', riskLevel: 'paid', userVisibleCost: 'Included in Unlimited or pay-as-you-go Spark', description: 'SAM 3.1 Video lossless mask tracking quoted by video dimensions, frame count, and object count.' },
+  { tool: 'generate_audio', costClass: 'audio.standard', riskLevel: 'paid', userVisibleCost: 'Premium Spark (quoted per minute)', description: 'Seed Audio 1.5 soundtrack generation, video dubbing, or stem separation via verified quote.' },
 ];
 
 const METADATA_BY_TOOL = new Map<string, ToolCostMetadata>(

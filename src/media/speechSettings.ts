@@ -13,7 +13,7 @@
  */
 
 /** Which speech checkpoint to use, chosen by what the caller can supply. */
-export type SpeechMode = 'voice' | 'clone' | 'design';
+export type SpeechMode = 'voice' | 'clone' | 'design' | 'seed-tts';
 
 export enum SpeechModel {
   /** Nine studio voices, optionally restyled by a written direction. */
@@ -22,13 +22,29 @@ export enum SpeechModel {
   clone = 'qwen3_tts_1.7b_voice_clone_bf16',
   /** A voice invented from a written description, with no recording. */
   design = 'qwen3_tts_1.7b_voice_design_bf16',
+  /** ByteDance Seed TTS 3.0 hosted API (520 voices, acting notes, 82 inline cues, captions). */
+  'seed-tts' = 'seed-tts-3-0',
 }
 
+export const SEED_TTS_MODEL_ID = 'seed-tts-3-0' as const;
+export const SEED_TTS_MAX_SCRIPT_CHARS = 10000;
+
+/** The three Qwen3-TTS checkpoints (preserved for backwards compatibility). */
 export const SPEECH_MODEL_IDS: readonly string[] = [
   SpeechModel.voice,
   SpeechModel.clone,
   SpeechModel.design,
 ];
+
+/** All speech model IDs, including opt-in Seed TTS 3.0. */
+export const ALL_SPEECH_MODEL_IDS: readonly string[] = [
+  ...SPEECH_MODEL_IDS,
+  SpeechModel['seed-tts'],
+];
+
+export function isSeedTtsModel(modelId: string | null | undefined): boolean {
+  return modelId === SEED_TTS_MODEL_ID || modelId === 'seed-tts';
+}
 
 /**
  * The nine CustomVoice timbres, in the order the checkpoint declares them.
@@ -147,6 +163,12 @@ export const SPEECH_MODELS: Record<SpeechMode, SpeechModelCapabilities> = {
     referenceAudio: 'unsupported',
     referenceText: false,
   },
+  'seed-tts': {
+    voices: true,
+    instruct: 'optional',
+    referenceAudio: 'unsupported',
+    referenceText: false,
+  },
 };
 
 export const SPEECH_MODE_OPTIONS: Array<{ value: SpeechMode; label: string; description: string }> = [
@@ -164,6 +186,15 @@ export const SPEECH_MODE_OPTIONS: Array<{ value: SpeechMode; label: string; desc
     value: 'design',
     label: 'Design a voice',
     description: 'Describe a speaker who does not exist and let the model invent them.',
+  },
+];
+
+export const ALL_SPEECH_MODE_OPTIONS: Array<{ value: SpeechMode; label: string; description: string }> = [
+  ...SPEECH_MODE_OPTIONS,
+  {
+    value: 'seed-tts',
+    label: 'Seed TTS 3.0 (Premium Spark)',
+    description: 'Direct 520 voices with acting notes, 82 inline cues, SSML, and word-timed captions.',
   },
 ];
 
@@ -185,15 +216,16 @@ export function getSpeechMode(modelId: string): SpeechMode | undefined {
 }
 
 export function isSpeechModel(modelId: string): boolean {
-  return SPEECH_MODEL_IDS.includes(modelId);
+  return ALL_SPEECH_MODEL_IDS.includes(modelId);
 }
 
 export interface SpeechRequest {
   mode: SpeechMode;
   /** The words to speak. Punctuation is prosody, so keep the sentence marks in. */
   script: string;
-  language?: SpeechLanguage;
-  voice?: SpeechVoice;
+  language?: SpeechLanguage | string;
+  voice?: SpeechVoice | string;
+  privateVoiceId?: string;
   instruct?: string;
   referenceText?: string;
   hasReferenceAudio?: boolean;
@@ -209,10 +241,13 @@ export function validateSpeechRequest(request: SpeechRequest): string | null {
   const capabilities = SPEECH_MODELS[request.mode];
   if (!capabilities) return `Unknown speech mode: ${request.mode}`;
 
+  const isSeedTts = request.mode === 'seed-tts';
+  const maxScriptChars = isSeedTts ? SEED_TTS_MAX_SCRIPT_CHARS : SPEECH_MAX_SCRIPT_CHARS;
+
   const script = request.script?.trim() ?? '';
   if (!script) return 'Speech generation needs the words to speak';
-  if (script.length > SPEECH_MAX_SCRIPT_CHARS) {
-    return `Speech scripts are limited to ${SPEECH_MAX_SCRIPT_CHARS} characters; this one is ${script.length}`;
+  if (script.length > maxScriptChars) {
+    return `Speech scripts are limited to ${maxScriptChars} characters; this one is ${script.length}`;
   }
 
   const instruct = request.instruct?.trim() ?? '';
@@ -226,10 +261,16 @@ export function validateSpeechRequest(request: SpeechRequest): string | null {
     return `The voice direction is limited to ${SPEECH_MAX_INSTRUCT_CHARS} characters; this one is ${instruct.length}`;
   }
 
+  if (request.privateVoiceId && !isSeedTts) {
+    return 'privateVoiceId is only supported with model="seed-tts"';
+  }
+  if (request.privateVoiceId && request.voice) {
+    return 'Choose either a preset voice or privateVoiceId, not both';
+  }
   if (request.voice && !capabilities.voices) {
     return 'This speech mode does not use preset voices';
   }
-  if (request.voice && !SPEECH_VOICES.some((voice) => voice.id === request.voice)) {
+  if (!isSeedTts && request.voice && !SPEECH_VOICES.some((voice) => voice.id === request.voice)) {
     return `Unknown voice: ${request.voice}`;
   }
 
@@ -248,7 +289,7 @@ export function validateSpeechRequest(request: SpeechRequest): string | null {
     return `The reference transcript is limited to ${SPEECH_MAX_REFERENCE_TEXT_CHARS} characters; this one is ${referenceText.length}`;
   }
 
-  if (request.language && !SPEECH_LANGUAGES.includes(request.language)) {
+  if (!isSeedTts && request.language && !(SPEECH_LANGUAGES as readonly string[]).includes(request.language)) {
     return `Unsupported language: ${request.language}`;
   }
 

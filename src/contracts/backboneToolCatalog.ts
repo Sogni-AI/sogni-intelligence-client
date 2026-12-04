@@ -31,6 +31,8 @@ export const BACKBONE_GENERATION_TOOL_NAMES = [
   "overlay_video",
   "add_subtitles",
   "decompose_image",
+  "segment_video",
+  "generate_audio",
 ] as const;
 
 export const BACKBONE_APP_TOOL_NAMES = [

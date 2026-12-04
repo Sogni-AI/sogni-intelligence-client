@@ -32,11 +32,15 @@ import {
   SUBTITLE_VERTICAL_POSITIONS,
 } from './add-subtitles/definition.js';
 import { definition as decomposeImageDefinition, modelDefinition as decomposeImageModelDefinition } from './decompose-image/definition.js';
+import { definition as segmentVideoDefinition } from './segment-video/definition.js';
+import { definition as generateAudioDefinition } from './generate-audio/definition.js';
 import type { ToolDefinition } from './types.js';
 
 export {
   decomposeImageDefinition,
   decomposeImageModelDefinition,
+  segmentVideoDefinition,
+  generateAudioDefinition,
   imageTo3dDefinition,
   removeBackgroundDefinition,
   segmentImageDefinition,

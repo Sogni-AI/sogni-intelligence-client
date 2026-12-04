@@ -64,6 +64,8 @@ export const MEDIA_TOOL_NAMES: ReadonlyArray<string> = [
   'orbit_video',
   'dance_montage',
   'decompose_image',
+  'segment_video',
+  'generate_audio',
 ];
 
 export const GATING_POLICIES: ReadonlyArray<ToolGatingPolicy> = [

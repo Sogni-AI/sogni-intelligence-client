@@ -18,6 +18,7 @@ export * from './modelNotYetAvailable.js';
 export * from './videoAppSettings.js';
 export * from './musicSettings.js';
 export * from './speechSettings.js';
+export * from './seedAudio.js';
 export * from './cameraAngle.js';
 export * from './enhancementProfiles.js';
 export * from './audioReference.js';

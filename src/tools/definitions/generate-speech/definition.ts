@@ -1,10 +1,7 @@
 /**
- * Tool definition for generate_speech — Qwen3-TTS text-to-speech.
+ * Tool definition for generate_speech — Qwen3-TTS (default) and opt-in Seed TTS 3.0.
  *
- * The failure mode this description exists to prevent: an agent used to image
- * prompts writing "a calm woman reading the news" into `prompt` and having those
- * seven words read aloud. The script is literal; everything about the voice goes
- * somewhere else.
+ * Kept compact to stay within the hosted 32k Tier-1 tool budget.
  */
 
 import type { ToolDefinition } from '../types.js';
@@ -15,88 +12,95 @@ export const definition: ToolDefinition = {
   function: {
     name: 'generate_speech',
     description:
-      'Turn written words into spoken audio. Use when the user wants something read aloud, a narration, a voiceover, a line of dialogue, an audiobook passage, or a voice cloned from a recording they uploaded or from a saved persona\'s voice recording. This tool speaks text; it does not compose music — use generate_music for songs and instrumentals.',
+      'Turn written words into spoken audio for narration, voiceover, dialogue, or voice cloning. Speaks text only; use generate_music for songs or generate_audio for soundtracks/stems.',
     parameters: {
       type: 'object',
       properties: {
         prompt: {
           type: 'string',
-          description: `The exact words to be spoken, verbatim. This is NOT a description of the audio: whatever is written here is read aloud character for character. "a calm woman reading the news" would be spoken as those seven words — put that in voiceDescription instead and write the actual news copy here.
-
-${LITERAL_PROMPT_OVERRIDE}
-
-Punctuation is prosody: full stops, commas, question marks and ellipses control pauses and intonation, so keep them. Write numbers, dates, currency and abbreviations the way they should be said ("nineteen eighty-four", "twelve dollars fifty", "Doctor Chen") when the plain form would be ambiguous. Line breaks are not pauses; use punctuation.
-
-If the user asks for a script rather than supplying one — "read me a poem about the sea", "record an intro for my podcast" — write the words first and pass them here. compose_script is for longer or structured pieces; a sentence or two you can simply write.
-
-Limit 4096 characters, roughly five minutes of speech. A longer script is refused rather than cut off mid-sentence, so split it across several calls at a natural break.`,
-          maxLength: 4096,
+          description: `Exact verbatim words to speak (not an audio description — put delivery notes in voiceDescription). ${LITERAL_PROMPT_OVERRIDE} Punctuation controls pauses; spell out ambiguous numbers/dates/abbreviations. Limit: 4,096 chars (Qwen3-TTS) or 10,000 chars (Seed TTS 3.0; supports 82 inline cues like [laughs], [whispers]).`,
+          maxLength: 10000,
         },
         model: {
           type: 'string',
-          enum: ['voice', 'clone', 'design'],
+          enum: ['voice', 'clone', 'design', 'seed-tts'],
           description:
-            'Which speech model to use, chosen by what the user gave you. "voice" (default): one of nine studio voices, optionally restyled by voiceDescription — the right choice for narration, voiceover and dialogue when no particular person is being imitated. "clone": reproduces a specific voice from a recording the user uploaded or a resolved persona\'s voice recording; requires voiceSourceIndex. "design": invents a speaker who does not exist from a written description; requires voiceDescription and takes no recording. Pick "clone" whenever the user uploads a voice clip and asks for that person, or asks for a saved persona\'s own voice, and "design" when they describe a speaker instead of choosing one.',
+            '"voice" (default, Qwen3-TTS): 9 studio voices, optionally restyled by voiceDescription. "clone" (Qwen3-TTS): clone from an uploaded clip or a resolved persona\'s voice recording via voiceSourceIndex. "design" (Qwen3-TTS): invent a speaker from voiceDescription. "seed-tts" (Seed TTS 3.0, Premium Spark, opt-in): 520 voices, acting notes, 82 inline cues, word captions, SSML, or saved privateVoiceId; pick only when the user asks for Seed TTS 3.0 or its exclusive features.',
         },
         voice: {
           type: 'string',
-          enum: [
-            'serena',
-            'vivian',
-            'uncle_fu',
-            'ryan',
-            'aiden',
-            'ono_anna',
-            'sohee',
-            'eric',
-            'dylan',
-          ],
           description:
-            'Studio voice to speak in. Only used when model="voice". Female: serena (English), vivian (Chinese), ono_anna (Japanese), sohee (Korean). Male: ryan, aiden, eric, dylan (English), uncle_fu (older, Chinese). Every voice speaks all supported languages — the note above describes the accent it carries, not a limit on what it can read. Default: serena.',
+            'Preset voice ID. For model="voice": serena (default), vivian, ono_anna, sohee, ryan, aiden, eric, dylan, uncle_fu. For model="seed-tts": any Seed TTS 3.0 preset voice ID (omit for default; omit when privateVoiceId is set).',
         },
         voiceDescription: {
           type: 'string',
           description:
-            'How the line should be delivered, or who should deliver it. With model="voice" this restyles the chosen voice without changing who it is: "whispering, close to the microphone", "furious", "reading a bedtime story", "like a sports commentator". With model="design" this is required and describes a speaker to invent: age, gender, accent, timbre, pace, mood, and recording space — "a warm, unhurried narrator in her forties with a faint Scottish lilt, close-miked in a quiet room". Describe one coherent person; contradictory directions produce a voice that shifts mid-sentence. Not accepted with model="clone", where the recording defines the voice. Limit 512 characters.',
+            'Delivery notes or speaker design. With "voice" or "seed-tts", directs emotion/pacing/style ("whispering", "furious", "warm narrator"). With "design", required description of the speaker to invent. Not accepted with "clone". Limit 512 chars.',
           maxLength: 512,
         },
         voiceSourceIndex: {
           type: 'number',
           description:
-            'Which audio holds the voice to clone, using the same numbering every other tool uses for audio: negative indices are uploads (-1 = first/primary upload, -2 = second upload, and so on) and 0-based non-negative indices are audio generated earlier in this conversation. A clip the user just uploaded is -1. A resolved persona\'s full voice recording uses the index resolve_personas reports. Required when model="clone" and ignored otherwise. The clip should be three to thirty seconds of one person speaking cleanly, with no music, no second speaker and no heavy room echo; anything past thirty seconds is trimmed.',
+            'Audio index for model="clone": negative for uploads (-1 = first upload), 0-based for generated audio, or resolved persona voice index. Clean 3-30s single-speaker clip. Ignored for other modes.',
         },
-        voice_source_url: { type: 'string', description: 'REST alternative to voiceSourceIndex: retrievable original recording for clone mode.' },
+        voice_source_url: {
+          type: 'string',
+          description: 'REST alternative to voiceSourceIndex: retrievable original recording for clone mode.',
+        },
         voiceTranscript: {
           type: 'string',
           description:
-            'The exact words spoken in the uploaded clip, when model="clone". Supplying it lets the model condition on the recording itself rather than on a speaker fingerprint alone, which is markedly closer to the source — set it whenever the user tells you what the clip says or the transcript is otherwise known. Omitting it still produces a recognisable clone, just a looser one. Leave it out for a persona voice recording: the persona\'s saved transcript is filled in automatically. Limit 1024 characters.',
+            'Exact words spoken in the reference clip for model="clone" (improves fidelity; omit for personas where saved transcript auto-fills). Limit 1,024 chars.',
           maxLength: 1024,
         },
         language: {
           type: 'string',
-          enum: [
-            'auto',
-            'english',
-            'chinese',
-            'japanese',
-            'korean',
-            'german',
-            'french',
-            'russian',
-            'portuguese',
-            'spanish',
-            'italian',
-          ],
           description:
-            'Language of the script. Default "auto", which infers it from the text and is the only setting that reads a code-switched line correctly. Pin a language only when auto mis-reads a name, a loanword, or a passage that is ambiguous between two of them. Cloning is cross-lingual: an English reference clip can read Japanese in the same voice.',
+            'Script language; default "auto". Qwen3-TTS: auto, english, chinese, japanese, korean, german, french, russian, portuguese, spanish, italian. Seed TTS 3.0: auto or BCP-47 code across 119 languages/dialects.',
         },
-        creativity: { type: 'number', minimum: 0.1, maximum: 2, description: 'Speech delivery variation from 0.1 to 2; default 0.9.' },
-        outputFormat: { type: 'string', enum: ['wav', 'mp3', 'flac'], description: 'Audio file format; default wav.' },
-        seed: { type: 'integer', minimum: 0, maximum: 4294967295, description: 'Optional seed for reproducible delivery.' },
+        creativity: {
+          type: 'number',
+          minimum: 0.1,
+          maximum: 2,
+          description: 'Qwen3-TTS delivery variation from 0.1 to 2; default 0.9.',
+        },
+        outputFormat: {
+          type: 'string',
+          enum: ['wav', 'mp3', 'flac', 'ogg'],
+          description: 'Audio format. Default wav (Qwen3-TTS: wav/mp3/flac; Seed TTS 3.0: mp3/wav/ogg).',
+        },
+        speechDelivery: {
+          type: 'object',
+          additionalProperties: false,
+          description: 'Seed TTS 3.0 delivery sliders.',
+          properties: {
+            speed: { type: 'number', minimum: 0.5, maximum: 2 },
+            volume: { type: 'number', minimum: 0.5, maximum: 2 },
+            pitch: { type: 'integer', minimum: -12, maximum: 12 },
+          },
+        },
+        speechCaptions: {
+          type: 'boolean',
+          description: 'Seed TTS 3.0 only: return word-timed SRT and JSON captions.',
+        },
+        privateVoiceId: {
+          type: 'string',
+          description: 'Seed TTS 3.0 only: enrolled private voice UUID (mutually exclusive with voice).',
+        },
+        inputFormat: {
+          type: 'string',
+          enum: ['text', 'ssml'],
+          description: 'Seed TTS 3.0 only: "text" (default) or "ssml" for SSML pauses/prosody.',
+        },
+        seed: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 4294967295,
+          description: 'Optional seed for reproducible delivery.',
+        },
         numberOfVariations: {
           type: 'number',
-          description:
-            'Number of takes (1-16). Each take is a separate read of the same script with the same voice, differing only in delivery. Use more than 1 when the user asks for options or alternate reads. Default: 1.',
+          description: 'Number of takes (1-16). Default: 1.',
           minimum: 1,
           maximum: 16,
         },

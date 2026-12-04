@@ -691,6 +691,68 @@ export function validateAndNormalizeHostedToolArguments(
     }
   }
 
+  if (toolName === 'segment_video') {
+    if (args.videoSourceIndex !== undefined && args.source_video_url !== undefined) {
+      context.errors.push('Choose either videoSourceIndex or source_video_url, not both.');
+    }
+    const hasTopSelection = args.text !== undefined || args.points !== undefined || args.boxes !== undefined || args.mask !== undefined;
+    const hasObjects = Array.isArray(args.objects) && args.objects.length > 0;
+    const hasFrames = Array.isArray(args.frames) && args.frames.length > 0;
+    const modeCount = Number(hasTopSelection) + Number(hasObjects) + Number(hasFrames);
+    if (modeCount === 0) {
+      context.errors.push('SAM 3.1 Video requires text, points, boxes, mask, objects, or frames.');
+    } else if (modeCount > 1) {
+      context.errors.push('Choose one SAM 3.1 Video selection style: top-level selection, objects, or frames.');
+    }
+    if (hasObjects && args.combine !== 'union') {
+      context.errors.push('SAM 3.1 Video multi-object tracking requires combine="union".');
+    }
+  }
+
+  if (toolName === 'generate_audio') {
+    const op = typeof args.operation === 'string' ? args.operation : 'generate';
+    const prompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
+    const hasVideo = args.videoSourceIndex !== undefined || args.reference_video_url !== undefined;
+    const audioCount = (Array.isArray(args.audioSourceIndices) ? args.audioSourceIndices.length : 0)
+      + (Array.isArray(args.reference_audio_urls) ? args.reference_audio_urls.length : 0);
+    const hasImage = args.imageSourceIndex !== undefined || args.reference_image_url !== undefined;
+    if (op === 'generate' && !prompt) {
+      context.errors.push('Seed Audio generation requires a prompt.');
+    }
+    if (op === 'separate' && (!prompt || audioCount !== 1 || hasVideo || hasImage)) {
+      context.errors.push('Seed Audio stem separation requires a prompt and exactly one audio reference.');
+    }
+    if (op === 'translate') {
+      if (prompt) context.errors.push('Seed Audio video translation does not accept a prompt.');
+      if (!hasVideo || audioCount > 0 || hasImage) context.errors.push('Seed Audio video translation requires one reference video.');
+      const dubbing = isRecord(args.dubbing) ? args.dubbing : undefined;
+      if (!dubbing || typeof dubbing.targetLanguage !== 'string' || !dubbing.targetLanguage.trim()) {
+        context.errors.push('Seed Audio video translation requires dubbing.targetLanguage.');
+      }
+    }
+  }
+
+  if (toolName === 'video_to_video' && args.videoModel === 'minimax-h3-control') {
+    if (args.maskImageIndex !== undefined && (args.maskVideoIndex !== undefined || args.mask_video_url !== undefined)) {
+      context.errors.push('MiniMax H3 Control accepts either maskImageIndex or maskVideoIndex/mask_video_url, not both.');
+    }
+    if (args.preserveUnmasked === true && args.maskImageIndex === undefined) {
+      context.errors.push('preserveUnmasked requires a still maskImageIndex.');
+    }
+    if (args.preprocess === true && (args.controlVideoIndex !== undefined || args.control_video_url !== undefined || args.controlMode === 'inpaint')) {
+      context.errors.push('preprocess cannot be enabled with a prepared controlVideo or inpaint mode.');
+    }
+    if (typeof args.guidanceStart === 'number' && typeof args.guidanceEnd === 'number' && args.guidanceStart > args.guidanceEnd) {
+      context.errors.push('guidanceStart must not exceed guidanceEnd.');
+    }
+  }
+
+  if (toolName === 'generate_speech' && args.model === 'seed-tts') {
+    if (args.privateVoiceId !== undefined && args.voice !== undefined) {
+      context.errors.push('Seed TTS 3.0 accepts either voice or privateVoiceId, not both.');
+    }
+  }
+
   // Positional arrays: loraStrengths[i] belongs to loras[i], so a length
   // mismatch silently shifts every strength onto the wrong LoRA. Keyed off the
   // schema rather than a tool name — generate_image was the only tool that

@@ -90,6 +90,7 @@ export const VIDEO_CONTEXT_TOOL_NAMES: ReadonlyArray<string> = [
   'replace_video_segment',
   'overlay_video',
   'add_subtitles',
+  'segment_video',
 ];
 
 /** Signals that indicate an image is in scope for this turn. */

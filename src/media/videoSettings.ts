@@ -1291,6 +1291,29 @@ export function isMinimaxH3PrismModelId(modelId: string | null | undefined): boo
     && NORMALIZED_MINIMAX_H3_PRISM_MODEL_IDS.has(normalizeMinimaxH3ModelSpelling(modelId));
 }
 
+/** MiniMax H3 Control: guided video-to-video restyle & masked inpaint (canny, depth, pose, hed, mlsd, inpaint). */
+export const MINIMAX_H3_CONTROL_MODEL_ID = "minimax-h3-ref2va-fp8_v2v_controlnet" as const;
+export const MINIMAX_H3_CONTROL_SELECTOR = "minimax-h3-control" as const;
+export const MINIMAX_H3_CONTROL_MODES = ["canny", "depth", "pose", "hed", "mlsd", "inpaint"] as const;
+export const MINIMAX_H3_CONTROL_STEPS = 40;
+export const MINIMAX_H3_CONTROL_GUIDANCE = 1;
+export const MINIMAX_H3_CONTROL_FPS = 24;
+
+export function isMinimaxH3ControlModelId(modelId: string | null | undefined): boolean {
+  if (typeof modelId !== "string") return false;
+  const n = normalizeMinimaxH3ModelSpelling(modelId);
+  return n === normalizeMinimaxH3ModelSpelling(MINIMAX_H3_CONTROL_MODEL_ID)
+    || n === normalizeMinimaxH3ModelSpelling(MINIMAX_H3_CONTROL_SELECTOR);
+}
+
+/** SAM 3.1 Video: lossless frame-aligned binary mask tracking across a source video. */
+export const SAM3_VIDEO_SEGMENT_MODEL_ID = "sam3_video_segment_fp16" as const;
+export const SAM3_VIDEO_SEGMENT_SELECTOR = "sam3-video-segment" as const;
+
+export function isSam3VideoSegmentModelId(modelId: string | null | undefined): boolean {
+  return modelId === SAM3_VIDEO_SEGMENT_MODEL_ID || modelId === SAM3_VIDEO_SEGMENT_SELECTOR;
+}
+
 /**
  * The size a two-stage clip is delivered at for a given canvas: exactly twice
  * the width and height (1344x768 -> 2688x1536, 960x544 -> 1920x1088,

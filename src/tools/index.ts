@@ -112,6 +112,8 @@ export {
   segmentImageDefinition,
   decomposeImageDefinition,
   decomposeImageModelDefinition,
+  segmentVideoDefinition,
+  generateAudioDefinition,
   animatePhotoDefinition,
   applyStyleDefinition,
   changeAngleDefinition,

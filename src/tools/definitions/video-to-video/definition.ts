@@ -73,17 +73,21 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "outpaint",
             "inpaint",
             "seedance-v2v",
+            "hed",
+            "mlsd",
           ],
           description:
             "How the source video and reference image interact. Pick by user intent:\n" +
             '• "animate-move" (DEFAULT) — WAN 2.2 Animate Move. Applies camera movement and motion from the source video to the reference image, bringing a still photo to life. Requires sourceImageIndex.\n' +
             '• "animate-replace" — WAN 2.2 Animate Replace. Replaces the subject in the source video with the person/character from the reference image, keeping the video\'s background and motion. Requires sourceImageIndex.\n' +
-            '• "canny" — LTX 2.5 (default) or 2.3 edge-detection control. Best for restyling while preserving exact composition and silhouettes. Video-only.\n' +
-            '• "pose" — LTX 2.5 (default) or 2.3 skeletal tracking. Best for transferring the person/character from a required reference image while keeping the source video\'s motion. Requires sourceImageIndex (or the sole available reference image).\n' +
-            '• "depth" — LTX 2.5 (default) or 2.3 depth-map control. Best for scenes with perspective, camera movement, or volumetric content. Video-only.\n' +
+            '• "canny" — LTX 2.5 (default), 2.3, or MiniMax H3 Control edge-detection control. Best for restyling while preserving exact composition and silhouettes.\n' +
+            '• "pose" — LTX 2.5/2.3 skeletal tracking (requires sourceImageIndex) or MiniMax H3 Control pose tracking (body, hands, face; optional look reference image).\n' +
+            '• "depth" — LTX 2.5 (default), 2.3, or MiniMax H3 Control depth-map control. Best for scenes with perspective, camera movement, or volumetric content.\n' +
+            '• "hed" — MiniMax H3 Control soft-edge guidance (preserves gentle contours and lighting).\n' +
+            '• "mlsd" — MiniMax H3 Control straight-line/architectural guidance.\n' +
             '• "detailer" — LTX 2.5 (default) or 2.3 quality enhancement. Describe the original scene with quality qualifiers and do not request content changes.\n' +
             '• "outpaint" — distilled LTX 2.5 (default) or LTX 2.3 canvas extension. Set outpaintPosition and optionally outpaintAspectRatio; Pro/dev is not supported for this mode.\n' +
-            '• "inpaint" — distilled LTX 2.5 (default) or LTX 2.3 masked region regeneration. Set maskImageIndex when supplied; Pro/dev is not supported for this mode.\n' +
+            '• "inpaint" — distilled LTX 2.5/2.3 or MiniMax H3 Control masked region regeneration. Set maskImageIndex or maskVideoIndex (from segment_video) when supplied.\n' +
             `• "seedance-v2v" — ByteDance Seedance 2.0 video-to-video. Use only when the user explicitly asks for Seedance on the uploaded source video, such as a Seedance upscale, enhance, remaster, restyle, or transform. High-fidelity quality, native audio, time-coded scene control. ${SEEDANCE_TOOL_V2V_REFERENCE_GUIDANCE} Distinct from canny/depth/pose which use control-net constraints — Seedance treats the reference video holistically.\n` +
             'Canny vs depth: canny preserves silhouettes and fine outlines — pick it for subject-led scenes and graphic restyles. Depth preserves 3D structure — pick it for scenes where the camera moves or spatial layout matters more than edge fidelity. Default: "animate-move".',
         },
@@ -106,9 +110,9 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         },
         videoModel: {
           type: "string",
-          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored"],
+          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "minimax-h3-control"],
           description:
-            'Model selector for this video-to-video request. Usually omit: non-Seedance controls default to "ltx25-v2v"; use "ltx23-v2v" only for rollback. LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode="seedance-v2v", Seedance quality is selected only by model: use "seedance2-mini" for faster/lower-cost drafts and use "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. "seedance2-5" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. ' +
+            'Model selector for this video-to-video request. Usually omit: non-Seedance controls default to "ltx25-v2v"; use "ltx23-v2v" only for rollback. Select "minimax-h3-control" for MiniMax H3 Control (included in Unlimited; 5.17-15.08s at 480p/768p with synchronized stereo sound; supports depth, canny, hed, mlsd, pose, and masked inpaint with optional look reference image, still maskImageIndex, moving maskVideoIndex, or prepared controlVideoIndex; omit negativePrompt). LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode="seedance-v2v", Seedance quality is selected only by model: use "seedance2-mini" for faster/lower-cost drafts and use "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. "seedance2-5" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. ' +
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION,
@@ -158,6 +162,48 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "Number of video variations to generate (1-16). Default: 1.",
           minimum: 1,
           maximum: 16,
+        },
+        controlStrength: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          description: "MiniMax H3 Control guide strength (0-1, default 1).",
+        },
+        controlVideoIndex: {
+          type: "integer",
+          description: "MiniMax H3 Control only: optional prepared guide-map video index (skips automatic map extraction; omit preprocess).",
+        },
+        control_video_url: {
+          type: "string",
+          description: "REST alternative to controlVideoIndex: retrievable prepared control map video URL.",
+        },
+        maskVideoIndex: {
+          type: "integer",
+          description: "MiniMax H3 Control only: optional moving B&W mask video index (e.g. from segment_video). Mutually exclusive with maskImageIndex.",
+        },
+        mask_video_url: {
+          type: "string",
+          description: "REST alternative to maskVideoIndex: retrievable moving mask video URL.",
+        },
+        preprocess: {
+          type: "boolean",
+          description: "MiniMax H3 Control only: whether the worker extracts the guide map from the source video. Omit for inpaint or when controlVideoIndex is set.",
+        },
+        guidanceStart: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          description: "MiniMax H3 Control only: fraction of denoising where control guidance starts (0-1, default 0).",
+        },
+        guidanceEnd: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          description: "MiniMax H3 Control only: fraction of denoising where control guidance ends (0-1, default 1).",
+        },
+        preserveUnmasked: {
+          type: "boolean",
+          description: "MiniMax H3 Control only: preserve source pixels outside a still maskImageIndex (not valid with maskVideoIndex).",
         },
       },
       required: ["prompt"],

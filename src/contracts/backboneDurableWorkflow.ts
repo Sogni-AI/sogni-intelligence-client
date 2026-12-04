@@ -20,9 +20,13 @@ export const BACKBONE_MODEL_KB_VERSION = "2026-07-18.1";
 export const BACKBONE_ROUTING_POLICY_VERSION = "2026-04-27.1";
 
 export const BACKBONE_DURABLE_HOSTED_STEP_TOOL_NAMES = [
-  ...BACKBONE_DURABLE_HOSTED_CREATIVE_TOOL_NAMES.filter(name => name !== 'decompose_image'),
+  ...BACKBONE_DURABLE_HOSTED_CREATIVE_TOOL_NAMES.filter(
+    name => name !== 'decompose_image' && name !== 'segment_video' && name !== 'generate_audio',
+  ),
   ...BACKBONE_HOSTED_APP_TOOL_NAMES,
   'decompose_image',
+  'segment_video',
+  'generate_audio',
 ] as const;
 
 export type BackboneDurableHostedStepToolName =

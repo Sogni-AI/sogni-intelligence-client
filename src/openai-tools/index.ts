@@ -19,11 +19,13 @@ const generationManifest = generationToolsManifest as OpenAIToolsManifest;
 const compositionManifest = compositionToolsManifest as OpenAIToolsManifest;
 const appManifest = appToolsManifest as OpenAIToolsManifest;
 
+const OPT_IN_ONLY_GENERATION_TOOLS = new Set(['decompose_image', 'generate_audio']);
+
 export const GENERATION_TOOLS_MANIFEST: OpenAIToolsManifest = {
   ...generationManifest,
-  tools: generationManifest.tools.filter(tool => tool.function.name !== 'decompose_image'),
+  tools: generationManifest.tools.filter(tool => !OPT_IN_ONLY_GENERATION_TOOLS.has(tool.function.name)),
   ...(generationManifest.schemaRefs && { schemaRefs: Object.fromEntries(
-    Object.entries(generationManifest.schemaRefs).filter(([name]) => name !== 'decompose_image'),
+    Object.entries(generationManifest.schemaRefs).filter(([name]) => !OPT_IN_ONLY_GENERATION_TOOLS.has(name)),
   ) }),
 };
 export const COMPOSITION_TOOLS_MANIFEST: OpenAIToolsManifest = compositionManifest;
