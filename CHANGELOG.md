@@ -1,3 +1,15 @@
+# [4.44.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.43.0...v4.44.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** bump sogni-client to 5.99.0 and sogni-protocol to 1.0.0-alpha.70 ([14cda54](https://github.com/Sogni-AI/sogni-intelligence-client/commit/14cda54e9564a1a86ae9ab06cec7922ad725fb5c))
+
+
+### Features
+
+* **tools:** add MiniMax H3 Control, Seed TTS 3.0, Seed Audio 1.5, and SAM 3.1 Video ([c3beb4f](https://github.com/Sogni-AI/sogni-intelligence-client/commit/c3beb4fee4545e03b47bb3ae3d6ebfc746a928f1))
+
 # [4.43.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.42.0...v4.43.0) (2026-12-04)
 
 
