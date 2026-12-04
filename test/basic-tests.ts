@@ -4213,10 +4213,10 @@ async function runTests() {
     }
 
     const all = SogniTools.all;
-    if (!Array.isArray(all) || all.length !== 30) {
-      throw new Error(`SogniTools.all expected 30 tools, got ${all.length}`);
+    if (!Array.isArray(all) || all.length !== 31) {
+      throw new Error(`SogniTools.all expected 31 tools, got ${all.length}`);
     }
-    for (const name of ['image_to_3d', 'remove_background', 'segment_image']) {
+    for (const name of ['image_to_3d', 'remove_background', 'segment_image', 'segment_video']) {
       if (!all.some((tool) => tool.function.name === name)) {
         throw new Error(`SogniTools.all must include the ${name} contract`);
       }
