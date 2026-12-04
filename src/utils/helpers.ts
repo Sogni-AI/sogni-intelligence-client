@@ -309,6 +309,10 @@ export function validateClientConfig(config: SogniClientConfig): void {
     throw new SogniValidationError('multiInstance must be a boolean');
   }
 
+  if (config.savedUploads !== undefined && typeof config.savedUploads !== 'boolean') {
+    throw new SogniValidationError('savedUploads must be a boolean');
+  }
+
   if (config.allowInsecureTLS !== undefined && typeof config.allowInsecureTLS !== 'boolean') {
     throw new SogniValidationError('allowInsecureTLS must be a boolean');
   }
@@ -362,6 +366,10 @@ export function validateProjectConfig(config: ProjectConfig): void {
     if (typeof config.guidance !== 'number' || config.guidance < 0 || config.guidance > 30) {
       throw new SogniValidationError('Guidance must be between 0 and 30');
     }
+  }
+
+  if (config.savedUploads !== undefined && typeof config.savedUploads !== 'boolean') {
+    throw new SogniValidationError('savedUploads must be a boolean');
   }
 
   if (isImageProjectConfig(config)) {
