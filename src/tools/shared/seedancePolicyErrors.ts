@@ -186,7 +186,7 @@ function seedanceAudioDurationLimitFromText(text: string): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-/** Every JSON object written out in `text`, outermost first (the socket embeds BytePlus bodies after its own prefix). */
+/** Every JSON object written out in `text`, outermost first (the socket embeds upstream error bodies after its own prefix). */
 function jsonObjectsIn(text: string): unknown[] {
   const objects: unknown[] = [];
   for (let start = text.indexOf('{'); start >= 0; start = text.indexOf('{', start + 1)) {
@@ -227,16 +227,16 @@ function invalidParameterMessageIn(value: unknown): string | null {
   return null;
 }
 
-/** Longest provider reason shown, as in Sogni Web; BytePlus's run to about 200 characters. */
+/** Longest provider reason shown, as in Sogni Web; Seedance error messages run to about 200 characters. */
 const SEEDANCE_VENDOR_REASON_MAX_LENGTH = 300;
 
 /**
- * BytePlus's reason for refusing a Seedance input: the `message` of the error
+ * Seedance's reason for refusing an input: the `message` of the error
  * object whose `code` is InvalidParameter or InvalidParameter.* (the artist's
  * input, such as an image's aspect ratio or a task type), from a submit's
  * `400 {"error":{…}}` body or a failed task's response. Every other code, such
- * as AccessDenied or AccountOverdue, describes Sogni's own account with
- * BytePlus, and a message outside such an object has no code to vouch for it;
+ * as AccessDenied or AccountOverdue, describes Sogni's own hosted service
+ * account, and a message outside such an object has no code to vouch for it;
  * neither is ever shown. Request ids and links are dropped. Sogni Web applies
  * the same gate (errorMessages.ts, seedanceInputRefusalReason).
  */
@@ -272,7 +272,7 @@ const SEEDANCE_FRAME_REFERENCE_CONFLICT_PATTERN =
 // sogni-socket rejects any request that combines first/last-frame parameter
 // images with reference media (audio, video, or extra image references)
 // pre-flight. The dispatcher does not silently adapt — the prompt format
-// differs between the two BytePlus modes, so collapsing one into the other
+// differs between the two Seedance image modes, so collapsing one into the other
 // would leave the prompt mismatched with the dispatch and degrade results.
 // The socket's rejection text already names both modes and the recommended
 // next steps, so we treat it as the canonical user-facing explanation.

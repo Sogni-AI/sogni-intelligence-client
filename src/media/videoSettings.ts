@@ -955,7 +955,7 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
     supportsAudioToggle: false,
     supportsNegativePrompt: false,
   },
-  // Seedance 2.0 routes through Sogni Socket's vendor-job path to BytePlus.
+  // Seedance 2.0 routes through Sogni Socket's hosted model job path.
   // The socket re-derives ratio from width/height and duration from
   // frames/fps for vendor models, so we use permissive constraints here
   // (dimensionDivisor: 1, generous min/max). The mapped SDK model ID is

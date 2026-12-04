@@ -1,7 +1,7 @@
 /**
- * BytePlus's reason for a failed Seedance generation reaches the artist only
+ * Seedance's reason for a failed generation reaches the artist only
  * when its error object's code is InvalidParameter or InvalidParameter.* (the
- * artist's input). Other codes describe Sogni's own BytePlus account. Fixtures
+ * artist's input). Other codes describe Sogni's own hosted service account. Fixtures
  * match Sogni Web's (sogni-web 549f3b8c, errorMessages.test.ts).
  */
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import {
 
 const failure = (message: string) => seedanceTerminalGenerationFailurePayloadFromError(new Error(message));
 
-test('an aspect-ratio InvalidParameter shows BytePlus\'s reason without the request id', () => {
+test('an aspect-ratio InvalidParameter shows Seedance\'s reason without the request id', () => {
   const payload = failure(
     'Vendor job failed: Failed to submit Seedance task: 400 {"error":{"code":"InvalidParameter","message":"Error while downloading image, error: expected the aspect ratio to be between 0.39 and 2.50, but received image with 0.35 ratio. Request id: 021761234567890abcdef","param":"content[1]","type":"BadRequest"}}',
   );
@@ -39,7 +39,7 @@ test('a failed task\'s InvalidParameter.TaskTypeMismatch shows its message', () 
   assert.doesNotMatch(payload!.message, /cgt-|TaskTypeMismatch|status=/);
 });
 
-test('codes about Sogni\'s own BytePlus account, and messages with no code, stay generic', () => {
+test('codes about Sogni\'s own hosted service account, and messages with no code, stay generic', () => {
   for (const text of [
     'Vendor job failed: Failed to submit Seedance task: 403 {"error":{"code":"AccessDenied","message":"The request failed because you do not have access to the requested resource.","type":"Forbidden"}}',
     'Vendor job failed: Failed to submit Seedance task: 403 {"error":{"code":"AccountOverdueError","message":"The request failed because your account has an overdue balance.","type":"Forbidden"}}',

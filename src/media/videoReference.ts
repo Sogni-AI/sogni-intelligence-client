@@ -3,7 +3,7 @@ import { isSeedance25VideoModelId } from '../utils/seedanceModelIds.js';
 /** Seedance 2.0-family ceiling for a video-to-video source, and the default when no model is named. */
 export const SEEDANCE_V2V_REFERENCE_MAX_DURATION_SECONDS = 15;
 /**
- * Seedance 2.5 and Seedance 2.5 Uncensored accept 30 seconds of reference video (BytePlus refuses more
+ * Seedance 2.5 and Seedance 2.5 Uncensored accept 30 seconds of reference video (Seedance refuses more
  * than 30.2 s). Trimming their sources to the 2.0 ceiling silently halved 30-second edits.
  */
 export const SEEDANCE_25_V2V_REFERENCE_MAX_DURATION_SECONDS = 30;

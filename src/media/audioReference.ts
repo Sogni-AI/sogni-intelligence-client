@@ -30,7 +30,7 @@ export type ReferenceAudioTranscoder = (
 ) => Promise<ReferenceAudioTranscodeResult>;
 
 export const SEEDANCE_R2V_REFERENCE_AUDIO_MAX_DURATION_SECONDS = 15.2;
-/** Seedance 2.5 and 2.5 Uncensored accept 30 s of reference audio (BytePlus allows 30.2 s). */
+/** Seedance 2.5 and 2.5 Uncensored accept 30 s of reference audio (up to 30.2 s hard limit). */
 export const SEEDANCE_25_R2V_REFERENCE_AUDIO_MAX_DURATION_SECONDS = 30.2;
 
 /** The longest reference audio a Seedance model accepts; the 2.0 ceiling for any other id. */

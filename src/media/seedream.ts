@@ -1,4 +1,4 @@
-/** BytePlus Seedream image models for generation and reference edits. */
+/** ByteDance Seedream image models for generation and reference edits. */
 
 export const SEEDREAM_5_PRO_UNCENSORED_MODEL_ID = 'seedream-5-0-pro-uncensored';
 export const SEEDREAM_5_PRO_UNCENSORED_DISPLAY_NAME = 'Seedream 5.0 Pro Uncensored';
@@ -32,7 +32,7 @@ export const SEEDREAM_5_5_MAX_PIXELS = 8_294_400;
 export const SEEDREAM_DEFAULT_WIDTH = 1536;
 export const SEEDREAM_DEFAULT_HEIGHT = 1536;
 
-/** BytePlus's recommended Seedream 5.0 Pro sizes, lower price tier first. */
+/** ByteDance's recommended Seedream 5.0 Pro sizes, lower price tier first. */
 export const SEEDREAM_IMAGE_SIZES = Object.freeze([
   '1024x1024',
   '1152x864',
@@ -53,7 +53,7 @@ export const SEEDREAM_IMAGE_SIZES = Object.freeze([
   '3024x1296',
 ] as const);
 
-/** BytePlus's native Seedream 5.5 sizes (1K through 4K), lower price tier first. */
+/** ByteDance's native Seedream 5.5 sizes (1K through 4K), lower price tier first. */
 export const SEEDREAM_5_5_IMAGE_SIZES = Object.freeze([
   '1024x1024',
   '1152x864',
