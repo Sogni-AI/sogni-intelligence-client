@@ -211,6 +211,7 @@ interface InternalConfig {
   restEndpoint?: string;
   disableSocket?: boolean;
   multiInstance?: boolean;
+  savedUploads?: boolean;
   allowInsecureTLS?: boolean;
   autoConnect: boolean;
   onConnectionTakeover?: () => void;
@@ -265,6 +266,7 @@ export class SogniClientWrapper extends EventEmitter {
       restEndpoint: config.restEndpoint,
       disableSocket: config.disableSocket,
       multiInstance: config.multiInstance,
+      savedUploads: config.savedUploads,
       allowInsecureTLS: config.allowInsecureTLS,
       autoConnect: config.autoConnect !== false,
       onConnectionTakeover: config.onConnectionTakeover,
@@ -334,6 +336,7 @@ export class SogniClientWrapper extends EventEmitter {
         restEndpoint: this.config.restEndpoint,
         disableSocket: this.config.disableSocket,
         multiInstance: this.config.multiInstance,
+        savedUploads: this.config.savedUploads,
       } as Parameters<typeof SogniClient.createInstance>[0] & {
         appSource?: string;
         attribution?: SogniAttributionConfig;

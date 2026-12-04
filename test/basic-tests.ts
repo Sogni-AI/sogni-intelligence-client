@@ -2112,6 +2112,136 @@ async function runTests() {
     }
   })();
 
+  await test('Should validate and forward savedUploads in SogniClientWrapper and createProject', async () => {
+    validateClientConfig({ apiKey: 'test-api-key', savedUploads: false });
+    validateClientConfig({ apiKey: 'test-api-key', savedUploads: true });
+    throws(
+      () => validateClientConfig({ apiKey: 'test-api-key', savedUploads: 'false' as any }),
+      (err: unknown) => err instanceof SogniValidationError && /savedUploads must be a boolean/.test(err.message),
+    );
+    throws(
+      () => validateClientConfig({ apiKey: 'test-api-key', savedUploads: null as any }),
+      (err: unknown) => err instanceof SogniValidationError && /savedUploads must be a boolean/.test(err.message),
+    );
+    validateProjectConfig({
+      type: 'image',
+      modelId: 'flux1-schnell-fp8',
+      positivePrompt: 'test',
+      savedUploads: false,
+    });
+    throws(
+      () =>
+        validateProjectConfig({
+          type: 'image',
+          modelId: 'flux1-schnell-fp8',
+          positivePrompt: 'test',
+          savedUploads: 'false' as any,
+        }),
+      (err: unknown) => err instanceof SogniValidationError && /savedUploads must be a boolean/.test(err.message),
+    );
+    throws(
+      () =>
+        validateProjectConfig({
+          type: 'video',
+          modelId: 'ltx23-22b-fp8_i2v_distilled',
+          positivePrompt: 'test',
+          savedUploads: null as any,
+        }),
+      (err: unknown) => err instanceof SogniValidationError && /savedUploads must be a boolean/.test(err.message),
+    );
+
+    const capturedConfigs: Array<Record<string, unknown>> = [];
+    const capturedProjectParams: Array<Record<string, unknown>> = [];
+    const originalCreateInstance = SogniClient.createInstance;
+    const eventTarget = { on: () => undefined, off: () => undefined };
+    (SogniClient as any).createInstance = async (config: Record<string, unknown>) => {
+      capturedConfigs.push(config);
+      return {
+        projects: {
+          ...eventTarget,
+          waitForModels: async () => undefined,
+          create: async (params: Record<string, unknown>) => {
+            capturedProjectParams.push(params);
+            return {
+              id: 'proj-saved-uploads',
+              on: () => undefined,
+              off: () => undefined,
+              jobs: [],
+              waitForCompletion: async () => [],
+            };
+          },
+        },
+        chat: eventTarget,
+        dispose: () => undefined,
+      };
+    };
+
+    try {
+      const optOutClient = new SogniClientWrapper({
+        apiKey: 'test-api-key',
+        savedUploads: false,
+        autoConnect: false,
+      });
+      await optOutClient.connect();
+      if (capturedConfigs.length !== 1 || capturedConfigs[0].savedUploads !== false) {
+        throw new Error(`Expected savedUploads: false to be forwarded, got ${String(capturedConfigs[0]?.savedUploads)}`);
+      }
+      await optOutClient.createProject({
+        type: 'image',
+        modelId: 'flux1-schnell-fp8',
+        positivePrompt: 'plain upload',
+        savedUploads: true,
+        waitForCompletion: false,
+      });
+      await optOutClient.createProject({
+        type: 'image',
+        modelId: 'flux1-schnell-fp8',
+        positivePrompt: 'inherit client default',
+        waitForCompletion: false,
+      });
+      if (capturedProjectParams.length !== 2 || capturedProjectParams[0].savedUploads !== true) {
+        throw new Error(`Expected per-project savedUploads: true to be forwarded, got ${String(capturedProjectParams[0]?.savedUploads)}`);
+      }
+      if (capturedProjectParams[1].savedUploads !== undefined) {
+        throw new Error(`Expected omitted per-project savedUploads to stay undefined, got ${String(capturedProjectParams[1].savedUploads)}`);
+      }
+      await optOutClient.dispose();
+
+      const explicitTrueClient = new SogniClientWrapper({
+        apiKey: 'test-api-key',
+        savedUploads: true,
+        autoConnect: false,
+      });
+      await explicitTrueClient.connect();
+      if (capturedConfigs.length !== 2 || capturedConfigs[1].savedUploads !== true) {
+        throw new Error(`Expected savedUploads: true to be forwarded, got ${String(capturedConfigs[1]?.savedUploads)}`);
+      }
+      await explicitTrueClient.dispose();
+
+      const defaultClient = new SogniClientWrapper({
+        apiKey: 'test-api-key',
+        autoConnect: false,
+      });
+      await defaultClient.connect();
+      if (capturedConfigs.length !== 3 || capturedConfigs[2].savedUploads !== undefined) {
+        throw new Error(`Expected omitted savedUploads to stay undefined, got ${String(capturedConfigs[2]?.savedUploads)}`);
+      }
+      await defaultClient.createProject({
+        type: 'video',
+        modelId: 'ltx23-22b-fp8_i2v_distilled',
+        positivePrompt: 'video project opt out',
+        savedUploads: false,
+        waitForCompletion: false,
+      });
+      if (capturedProjectParams.length !== 3 || capturedProjectParams[2].savedUploads !== false) {
+        throw new Error(`Expected per-project video savedUploads: false to be forwarded, got ${String(capturedProjectParams[2]?.savedUploads)}`);
+      }
+      await defaultClient.dispose();
+    } finally {
+      (SogniClient as any).createInstance = originalCreateInstance;
+    }
+  })();
+
   // Test 8: Event emitter functionality
   await test('Should support event listeners', () => {
     const client = new SogniClientWrapper({

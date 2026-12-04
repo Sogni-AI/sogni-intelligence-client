@@ -208,6 +208,15 @@ interface BaseClientConfig {
   /** Browser-only shared WebSocket mode for cookie-auth multi-tab apps */
   multiInstance?: boolean;
 
+  /**
+   * Automatically save and reuse project media uploads when the account's plan
+   * supports saved uploads. Defaults to `true`. Set to `false` to bypass
+   * saved uploads and send project media through plain presigned uploads
+   * (recommended for multi-user server workers that do not need the saved
+   * uploads library). Can also be overridden per project via `savedUploads`.
+   */
+  savedUploads?: boolean;
+
   /** Allow insecure TLS (e.g., testnet with self-signed certs) */
   allowInsecureTLS?: boolean;
 
