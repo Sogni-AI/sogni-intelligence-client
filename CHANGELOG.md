@@ -1,3 +1,10 @@
+# [4.43.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.42.0...v4.43.0) (2026-12-04)
+
+
+### Features
+
+* **client:** forward savedUploads option in SogniClientWrapper ([cea3f33](https://github.com/Sogni-AI/sogni-intelligence-client/commit/cea3f33e7797a928171acdb171de19b702e64f04))
+
 # [4.42.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.41.1...v4.42.0) (2026-12-04)
 
 
