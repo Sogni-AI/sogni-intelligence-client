@@ -1,3 +1,15 @@
+# [4.45.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.44.0...v4.45.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump @sogni-ai/sogni-client to 5.100.0 ([e0a27fd](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e0a27fdfb5e8d6c5fc15af2600a49f6755c15b02))
+
+
+### Features
+
+* **contracts:** allow opaque single-image Ming Image 0.2 Design edits ([8bc05ab](https://github.com/Sogni-AI/sogni-intelligence-client/commit/8bc05ab54653496f1ab866944ac418abf78471e5))
+
 # [4.44.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.43.0...v4.44.0) (2026-12-04)
 
 
