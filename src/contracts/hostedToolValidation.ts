@@ -549,6 +549,28 @@ function hasMingImageInput(args: Record<string, unknown>): boolean {
   ].some(value => Array.isArray(value) ? value.length > 0 : value != null);
 }
 
+function hasUnsupportedMingEditInput(args: Record<string, unknown>): boolean {
+  return [
+    args.startingImage, args.starting_image_strength,
+    args.controlNet, args.mask_image_url, args.markup_image_url,
+  ].some(value => Array.isArray(value) ? value.length > 0 : value != null);
+}
+
+function mingEditReferenceCount(args: Record<string, unknown>): number {
+  const fields = [
+    args.sourceImageIndex, args.sourceImageIndices, args.sourceImageUrl, args.source_image_url,
+    args.referenceImageIndex, args.referenceImageIndices, args.referenceImage, args.referenceImages,
+    args.referenceImageUrl, args.referenceImageUrls, args.reference_image_url, args.reference_image_urls,
+    args.contextImages, args.contextImageIndices, args.contextImageUrls,
+  ];
+  let count = 0;
+  for (const value of fields) {
+    if (Array.isArray(value)) count += value.length;
+    else if (value != null) count += 1;
+  }
+  return count;
+}
+
 function hasInvalidMingSize({ width, height, aspectRatio }: Record<string, unknown>): boolean {
   if ((width !== undefined || height !== undefined) && !isMingImageSize(width, height)) return true;
   // A pixel request can also arrive in aspectRatio. Recognize zero, negative and
@@ -655,8 +677,25 @@ export function validateAndNormalizeHostedToolArguments(
 
   if ((toolName === 'generate_image' || toolName === 'edit_image') && isMingImageModel(input.model)) {
     // Inspect the original image references even when the hosted schema strips unknown fields.
-    if (toolName === 'edit_image' || hasMingImageInput(input)) {
-      context.errors.push('Ming Image 0.2 Design takes text only.');
+    if (toolName === 'generate_image' && hasMingImageInput(input)) {
+      context.errors.push(
+        'Ming Image 0.2 Design generate_image takes text only; use edit_image with 1 reference image to edit.',
+      );
+    }
+    if (toolName === 'edit_image') {
+      if (hasUnsupportedMingEditInput(input)) {
+        context.errors.push(
+          'Ming Image 0.2 Design does not support startingImage, controlNet, masks, or markup.',
+        );
+      }
+      if (mingEditReferenceCount(input) > 1) {
+        context.errors.push('Ming Image 0.2 Design accepts at most 1 non-empty context image.');
+      }
+      if (input.transparentBackground === true || input.transparent_background === true) {
+        context.errors.push(
+          'Ming Image 0.2 Design edits are opaque; transparent background is text to image only',
+        );
+      }
     }
     // Read schema-coerced values, and the original ones a stripping schema dropped.
     const mingOptions = { ...input, ...cleanedRecord };
@@ -667,7 +706,13 @@ export function validateAndNormalizeHostedToolArguments(
     }
     if (cleanedRecord.transparentBackground === false) delete cleanedRecord.transparentBackground;
     const format = cleanedRecord.outputFormat ?? input.output_format;
-    if (cleanedRecord.transparentBackground === true && format !== undefined && format !== 'png' && format !== 'webp') {
+    if (
+      toolName === 'generate_image'
+      && cleanedRecord.transparentBackground === true
+      && format !== undefined
+      && format !== 'png'
+      && format !== 'webp'
+    ) {
       context.errors.push('Transparent background needs PNG or WebP output');
     }
   }

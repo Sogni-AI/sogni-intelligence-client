@@ -6,7 +6,10 @@ import { getBuiltinImageModelDefaults } from '../src/public-skill-runtime/index.
 import { editImageDefinition, generateImageDefinition } from '../src/tools/index.js';
 
 const sizeError = 'Ming Image 0.2 Design needs both sides aligned to 16, 512 to 1536 pixels each and at most 1,048,576 pixels.';
-const imageError = 'Ming Image 0.2 Design takes text only.';
+const imageError = 'Ming Image 0.2 Design generate_image takes text only; use edit_image with 1 reference image to edit.';
+const opaqueEditError = 'Ming Image 0.2 Design edits are opaque; transparent background is text to image only';
+const maxContextError = 'Ming Image 0.2 Design accepts at most 1 non-empty context image.';
+const unsupportedEditError = 'Ming Image 0.2 Design does not support startingImage, controlNet, masks, or markup.';
 const imageTools = [generateImageDefinition, editImageDefinition] as HostedToolDefinition[];
 
 function validate(fields: Record<string, unknown>, model = MING_IMAGE_KEY, stripUnknownProperties = false) {
@@ -67,9 +70,31 @@ test('Ming rejects image inputs before schema cleanup can discard them', () => {
       assert.deepEqual(validate(fields, MING_IMAGE_MODEL_ID, strip).errors, [imageError], JSON.stringify(fields));
     }
     assert.deepEqual(validate({ contextImages: [], referenceImageIndices: [] }, MING_IMAGE_KEY, strip).errors, []);
+    // edit_image allows 1 reference image, rejects 2+, rejects transparentBackground, and rejects masks/startingImage.
+    assert.deepEqual(
+      validateAndNormalizeHostedToolArguments(imageTools, 'edit_image',
+        { model: MING_IMAGE_KEY, prompt: 'A label', sourceImageIndex: 0 }, { stripUnknownProperties: strip }).errors,
+      [],
+    );
+    assert.deepEqual(
+      validateAndNormalizeHostedToolArguments(imageTools, 'edit_image',
+        { model: MING_IMAGE_MODEL_ID, prompt: 'A label', sourceImageIndex: 0, referenceImageIndices: [1] },
+        { stripUnknownProperties: strip }).errors,
+      [maxContextError],
+    );
+    assert.deepEqual(
+      validateAndNormalizeHostedToolArguments(imageTools, 'edit_image',
+        { model: MING_IMAGE_KEY, prompt: 'A label', sourceImageIndex: 0, transparentBackground: true },
+        { stripUnknownProperties: strip }).errors,
+      [opaqueEditError],
+    );
+    assert.deepEqual(
+      validateAndNormalizeHostedToolArguments(imageTools, 'edit_image',
+        { model: MING_IMAGE_KEY, prompt: 'A label', sourceImageIndex: 0, mask_image_url: 'mask.png' },
+        { stripUnknownProperties: strip }).errors,
+      [unsupportedEditError],
+    );
   }
-  assert.deepEqual(validateAndNormalizeHostedToolArguments(imageTools, 'edit_image',
-    { model: MING_IMAGE_KEY, prompt: 'A label', sourceImageIndex: 0 }).errors, [imageError]);
   assert.deepEqual(validate({ sourceImageIndex: 0 }, 'z-turbo').errors, []);
 });
 
