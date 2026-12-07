@@ -34,9 +34,25 @@ for (const file of manifestFiles) {
       const tool = manifest.tools?.find((candidate) => candidate?.function?.name === toolName);
       const model = tool?.function?.parameters?.properties?.videoModel;
       if (!model) continue;
-      model.enum = [...new Set([
+      const values = [...new Set([
         ...(Array.isArray(model.enum) ? model.enum : []),
         'wan3.0-spicy-video',
+      ])];
+      const happywanSelectors = ['happywan', 'happywan-prime'].filter((id) => !values.includes(id));
+      if (happywanSelectors.length > 0) {
+        const afterWan3 = values.indexOf('wan3.0-spicy-video');
+        values.splice(afterWan3 === -1 ? values.length : afterWan3 + 1, 0, ...happywanSelectors);
+      }
+      model.enum = values;
+    }
+    for (const toolName of ['video_to_video', 'extend_video']) {
+      const tool = manifest.tools?.find((candidate) => candidate?.function?.name === toolName);
+      const model = tool?.function?.parameters?.properties?.videoModel;
+      if (!model) continue;
+      model.enum = [...new Set([
+        ...(Array.isArray(model.enum) ? model.enum : []),
+        'happywan',
+        'happywan-prime',
       ])];
     }
     // FastH3 Reference (minimax-h3-fastvideo-omni-int8_r2v_turbo) gives the

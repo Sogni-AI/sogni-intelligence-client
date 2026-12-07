@@ -46,6 +46,7 @@ export type PromptLimitFamily =
   | 'chroma'
   | 'minimax-h3'
   | 'wan3'
+  | 'happywan'
   | 'gpt-image'
   | 'happyhorse'
   | 'seedance'
@@ -160,6 +161,12 @@ const LIMITS: Record<PromptLimitFamily, Omit<GenerationPromptLimits, 'family'>> 
     instruction:
       'LENGTH LIMIT: Wan 3 accepts at most 20,000 characters; keep the prompt under 17,000 characters. Never cut a prompt to fit; rewrite it shorter.',
   },
+  happywan: {
+    modelName: 'HappyWan',
+    prompt: { unit: 'characters', max: 25000 },
+    instruction:
+      'LENGTH LIMIT: HappyWan accepts at most 25,000 characters; keep the prompt under 21,000 characters. Never cut a prompt to fit; rewrite it shorter.',
+  },
   'gpt-image': {
     modelName: 'GPT Image',
     prompt: { unit: 'characters', max: 32000 },
@@ -211,6 +218,7 @@ function normalizeModelId(modelId: string): string {
 
 const FAMILY_PATTERNS: ReadonlyArray<readonly [PromptLimitFamily, RegExp]> = [
   ['wan3', /^wan3(?:-0)?(?:-|$)/],
+  ['happywan', /^happy-?wan(?:-|$)/],
   ['wan2.2', /^(?:wan22|wan-2-2|wan-v2-2)(?:-|$)|^wan-s2v$/],
   ['minimax-h3', /^minimax-h3(?:-|$)/],
   ['minimax-music3', /^(?:minimax-music-?3|music3)(?:-|$)/],
@@ -465,7 +473,7 @@ export function promptLengthAdvisory(
 
 /** Tool-schema guidance for video `prompt` fields (the LLM writes these directly). */
 export const VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE =
-  'PROMPT LENGTH LIMITS (an over-limit request is refused, never cut): MiniMax H3 at most 7,000 characters; Wan 3 at most 20,000; Wan 2.2 at most 4,096 tokens (about 3,000 English words) for the prompt and for negativePrompt. Seedance keeps the most detail under 1,000 English words or 500 Chinese characters. Stay well under these; condense wording instead of dropping required content.';
+  'PROMPT LENGTH LIMITS (an over-limit request is refused, never cut): MiniMax H3 at most 7,000 characters; Wan 3 at most 20,000; HappyWan at most 25,000; Wan 2.2 at most 4,096 tokens (about 3,000 English words) for the prompt and for negativePrompt. Seedance keeps the most detail under 1,000 English words or 500 Chinese characters. Stay well under these; condense wording instead of dropping required content.';
 
 /** Tool-schema guidance for music `prompt` and `lyrics` fields. */
 export const MUSIC_TEXT_LENGTH_LIMITS_GUIDANCE =

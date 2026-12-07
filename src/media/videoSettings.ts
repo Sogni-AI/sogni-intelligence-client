@@ -48,7 +48,9 @@ export type VideoModelId =
   | "happyhorse-1.1-i2v"
   | "happyhorse-1.1-r2v"
   | "wan3.0-video"
-  | "wan3.0-spicy-video";
+  | "wan3.0-spicy-video"
+  | "happywan"
+  | "happywan-prime";
 export type VideoQualityTier = "fast" | "hq" | "pro";
 export type Ltx23Workflow = "t2v" | "i2v" | "a2v" | "ia2v";
 export type Ltx25Workflow = "t2v" | "i2v" | "a2v" | "ia2v" | "v2v";
@@ -1085,6 +1087,47 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
     supportsSmartDuration: false,
     supportsPromptExtend: true,
   },
+  // Alibaba HappyWan & HappyWan Prime (2026-12): unified multimodal video
+  // models at fixed 24 fps, 2-45s, 480p/720p/1080p, native audio toggle,
+  // mp4/mov output, returnLastFrame, and reference/edit/extend modes.
+  happywan: {
+    model: "happywan",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 432,
+    maxDimension: 2206,
+    frameBase: 1,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    nativeAudio: true,
+    supportsAudioToggle: true,
+    supportsAdaptiveRatio: true,
+    supportsSmartDuration: false,
+    supportsPromptExtend: false,
+    supportsWatermark: false,
+    supportsDocumentReference: false,
+    supportsWebpageReference: false,
+  },
+  "happywan-prime": {
+    model: "happywan-prime",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 432,
+    maxDimension: 2206,
+    frameBase: 1,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    nativeAudio: true,
+    supportsAudioToggle: true,
+    supportsAdaptiveRatio: true,
+    supportsSmartDuration: false,
+    supportsPromptExtend: false,
+    supportsWatermark: false,
+    supportsDocumentReference: false,
+    supportsWebpageReference: false,
+  },
 };
 
 /**
@@ -1353,6 +1396,231 @@ export const WAN3_REFERENCE_LIMITS = Object.freeze({
 });
 
 // ============================================================================
+// HappyWan & HappyWan Prime capability contract (canonical source of truth)
+// ============================================================================
+export const HAPPYWAN_VIDEO_MODEL_ID = "happywan" as const;
+export const HAPPYWAN_PRIME_VIDEO_MODEL_ID = "happywan-prime" as const;
+export type HappywanModelId = typeof HAPPYWAN_VIDEO_MODEL_ID | typeof HAPPYWAN_PRIME_VIDEO_MODEL_ID;
+export type HappywanResolution = "480p" | "720p" | "1080p";
+export type HappywanAspectRatio = "adaptive" | "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16";
+export type HappywanFixedAspectRatio = Exclude<HappywanAspectRatio, "adaptive">;
+export type HappywanOutputFormat = "mp4" | "mov";
+export type HappywanReferenceTaskType = "reference" | "edit" | "extend";
+
+export const HAPPYWAN_MODEL_IDS: readonly HappywanModelId[] = Object.freeze([
+  HAPPYWAN_VIDEO_MODEL_ID,
+  HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+]);
+
+export const HAPPYWAN_RESOLUTIONS: readonly HappywanResolution[] = Object.freeze([
+  "480p",
+  "720p",
+  "1080p",
+]);
+
+export const HAPPYWAN_SUPPORTED_RATIOS: readonly HappywanAspectRatio[] = Object.freeze([
+  "adaptive",
+  "21:9",
+  "16:9",
+  "4:3",
+  "1:1",
+  "3:4",
+  "9:16",
+]);
+
+export const HAPPYWAN_OUTPUT_FORMATS: readonly HappywanOutputFormat[] = Object.freeze([
+  "mp4",
+  "mov",
+]);
+
+export const HAPPYWAN_REFERENCE_TASK_TYPES: readonly HappywanReferenceTaskType[] = Object.freeze([
+  "reference",
+  "edit",
+  "extend",
+]);
+
+export const HAPPYWAN_REFERENCE_LIMITS = Object.freeze({
+  firstFrames: 1,
+  lastFrames: 1,
+  images: 50,
+  videos: 10,
+  audios: 10,
+  files: 0,
+  links: 0,
+  totalAssets: 70,
+});
+
+export interface HappywanDimensions {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Exact Alibaba constant-area pixel dimensions for HappyWan / HappyWan Prime. */
+export const HAPPYWAN_DIMENSIONS: Readonly<
+  Record<HappywanResolution, Readonly<Record<HappywanFixedAspectRatio, HappywanDimensions>>>
+> = Object.freeze({
+  "480p": Object.freeze({
+    "16:9": Object.freeze({ width: 854, height: 480 }),
+    "4:3": Object.freeze({ width: 752, height: 560 }),
+    "1:1": Object.freeze({ width: 640, height: 640 }),
+    "3:4": Object.freeze({ width: 560, height: 752 }),
+    "9:16": Object.freeze({ width: 480, height: 854 }),
+    "21:9": Object.freeze({ width: 992, height: 432 }),
+  }),
+  "720p": Object.freeze({
+    "16:9": Object.freeze({ width: 1280, height: 720 }),
+    "4:3": Object.freeze({ width: 1112, height: 834 }),
+    "1:1": Object.freeze({ width: 960, height: 960 }),
+    "3:4": Object.freeze({ width: 834, height: 1112 }),
+    "9:16": Object.freeze({ width: 720, height: 1280 }),
+    "21:9": Object.freeze({ width: 1470, height: 630 }),
+  }),
+  "1080p": Object.freeze({
+    "16:9": Object.freeze({ width: 1920, height: 1080 }),
+    "4:3": Object.freeze({ width: 1664, height: 1248 }),
+    "1:1": Object.freeze({ width: 1440, height: 1440 }),
+    "3:4": Object.freeze({ width: 1248, height: 1664 }),
+    "9:16": Object.freeze({ width: 1080, height: 1920 }),
+    "21:9": Object.freeze({ width: 2206, height: 946 }),
+  }),
+});
+
+/** Area midpoint thresholds matching Alibaba constant-area resolution tiers. */
+export const HAPPYWAN_RESOLUTION_AREA_THRESHOLDS = Object.freeze({
+  max480pPixels: 675_072,
+  max720pPixels: 1_500_504,
+});
+
+/** Derive the HappyWan resolution tier from requested pixel dimensions. */
+export function resolveHappywanResolution(
+  width?: number | null,
+  height?: number | null,
+): HappywanResolution {
+  if (
+    typeof width !== "number" ||
+    typeof height !== "number" ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return "1080p";
+  }
+  const pixels = width * height;
+  if (pixels < HAPPYWAN_RESOLUTION_AREA_THRESHOLDS.max480pPixels) return "480p";
+  if (pixels < HAPPYWAN_RESOLUTION_AREA_THRESHOLDS.max720pPixels) return "720p";
+  return "1080p";
+}
+
+export interface HappywanModelSettings {
+  readonly model: HappywanModelId;
+  readonly displayName: "HappyWan" | "HappyWan Prime";
+  readonly tier: "standard" | "prime";
+  readonly fps: 24;
+  readonly minDuration: 2;
+  readonly maxDuration: 45;
+  readonly defaultDuration: 5;
+  readonly maxPromptCharacters: 25_000;
+  readonly resolutions: readonly HappywanResolution[];
+  readonly supportedRatios: readonly HappywanAspectRatio[];
+  readonly outputFormats: readonly HappywanOutputFormat[];
+  readonly referenceTaskTypes: readonly HappywanReferenceTaskType[];
+  readonly nativeAudio: true;
+  readonly supportsAudioToggle: true;
+  readonly supportsReturnLastFrame: true;
+  readonly maxReferenceImages: 50;
+  readonly maxReferenceVideos: 10;
+  readonly maxReferenceAudios: 10;
+  readonly maxReferenceFiles: 0;
+  readonly maxReferenceLinks: 0;
+  readonly maxTotalReferences: 70;
+  readonly premium: true;
+}
+
+export const HAPPYWAN_VIDEO_MODELS: Readonly<Record<HappywanModelId, HappywanModelSettings>> =
+  Object.freeze({
+    happywan: Object.freeze({
+      model: HAPPYWAN_VIDEO_MODEL_ID,
+      displayName: "HappyWan",
+      tier: "standard",
+      fps: 24,
+      minDuration: 2,
+      maxDuration: 45,
+      defaultDuration: 5,
+      maxPromptCharacters: 25_000,
+      resolutions: HAPPYWAN_RESOLUTIONS,
+      supportedRatios: HAPPYWAN_SUPPORTED_RATIOS,
+      outputFormats: HAPPYWAN_OUTPUT_FORMATS,
+      referenceTaskTypes: HAPPYWAN_REFERENCE_TASK_TYPES,
+      nativeAudio: true,
+      supportsAudioToggle: true,
+      supportsReturnLastFrame: true,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceFiles: 0,
+      maxReferenceLinks: 0,
+      maxTotalReferences: 70,
+      premium: true,
+    }),
+    "happywan-prime": Object.freeze({
+      model: HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+      displayName: "HappyWan Prime",
+      tier: "prime",
+      fps: 24,
+      minDuration: 2,
+      maxDuration: 45,
+      defaultDuration: 5,
+      maxPromptCharacters: 25_000,
+      resolutions: HAPPYWAN_RESOLUTIONS,
+      supportedRatios: HAPPYWAN_SUPPORTED_RATIOS,
+      outputFormats: HAPPYWAN_OUTPUT_FORMATS,
+      referenceTaskTypes: HAPPYWAN_REFERENCE_TASK_TYPES,
+      nativeAudio: true,
+      supportsAudioToggle: true,
+      supportsReturnLastFrame: true,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceFiles: 0,
+      maxReferenceLinks: 0,
+      maxTotalReferences: 70,
+      premium: true,
+    }),
+  });
+
+const HAPPYWAN_MODEL_ALIASES: Readonly<Record<string, HappywanModelId>> = Object.freeze({
+  happywan: HAPPYWAN_VIDEO_MODEL_ID,
+  "happy-wan": HAPPYWAN_VIDEO_MODEL_ID,
+  "happywan-1-0": HAPPYWAN_VIDEO_MODEL_ID,
+  "happywan-video": HAPPYWAN_VIDEO_MODEL_ID,
+  "happywan-standard": HAPPYWAN_VIDEO_MODEL_ID,
+  "happywan-prime": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+  "happy-wan-prime": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+  "happywan-fast": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+  "happywan-1-0-prime": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+});
+
+export function resolveHappywanVideoModelId(
+  modelId: string | null | undefined,
+): HappywanModelId | null {
+  if (typeof modelId !== "string" || !modelId.trim()) return null;
+  const normalized = modelId.trim().toLowerCase().replace(/[\s_.]+/g, "-").replace(/-+/g, "-");
+  return HAPPYWAN_MODEL_ALIASES[normalized] ?? null;
+}
+
+export function isHappywanVideoModelId(modelId: string | null | undefined): boolean {
+  return resolveHappywanVideoModelId(modelId) !== null;
+}
+
+export function getHappywanModelSettings(
+  modelId: string | null | undefined,
+): HappywanModelSettings | null {
+  const resolved = resolveHappywanVideoModelId(modelId);
+  return resolved ? HAPPYWAN_VIDEO_MODELS[resolved] : null;
+}
+
+// ============================================================================
 // HappyHorse 1.1 capability contract (canonical source of truth)
 // ============================================================================
 //
@@ -1578,6 +1846,31 @@ export function calculateVideoDimensions(
     const ratio = parsed.ratioW / parsed.ratioH;
     effectiveW = Math.sqrt(srcArea * ratio);
     effectiveH = srcArea / effectiveW;
+  }
+
+  // HappyWan / HappyWan Prime use Alibaba's constant-area pixel buckets per
+  // resolution tier (480p/720p/1080p) and fixed ratio so square/4:3/21:9
+  // requests do not downgrade across area thresholds (e.g. 1:1 1080p -> 1440x1440).
+  if (parsed?.type !== "exact" && isHappywanVideoModelId(modelId)) {
+    const tier: HappywanResolution = targetResolution !== undefined
+      ? (targetResolution >= 1080 ? "1080p" : targetResolution >= 720 ? "720p" : "480p")
+      : resolveHappywanResolution(effectiveW, effectiveH);
+    const fixedRatios: readonly HappywanFixedAspectRatio[] = [
+      "21:9", "16:9", "4:3", "1:1", "3:4", "9:16",
+    ];
+    const requestedAspect = effectiveW > 0 && effectiveH > 0 ? effectiveW / effectiveH : 16 / 9;
+    let nearestRatio: HappywanFixedAspectRatio = "16:9";
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const candidate of fixedRatios) {
+      const [rw, rh] = candidate.split(":").map(Number);
+      const distance = Math.abs(Math.log(requestedAspect / (rw / rh)));
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        nearestRatio = candidate;
+      }
+    }
+    const bucket = HAPPYWAN_DIMENSIONS[tier][nearestRatio];
+    return { width: bucket.width, height: bucket.height };
   }
 
   // Resolution tier logic: snap shorter side to a fixed tier (e.g. LTX 2.3:

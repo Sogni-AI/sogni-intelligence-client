@@ -1,7 +1,7 @@
 export const VENDOR_MODEL_PREMIUM_REQUIRED_ERROR = 'vendor_model_premium_required';
 
 export const VENDOR_MODEL_PREMIUM_REQUIRED_MESSAGE =
-  'Third-party vendor models (GPT Image, Seedance, Seedream, and Wan 3) require Premium Spark Points on this account; Free Spark can\'t be used. Buy Spark or choose a Sogni-native model.';
+  'Third-party vendor models (GPT Image, Seedance, Seedream, Wan 3, and HappyWan) require Premium Spark Points on this account; Free Spark can\'t be used. Buy Spark or choose a Sogni-native model.';
 
 export interface VendorModelPremiumRequiredPayload {
   error: typeof VENDOR_MODEL_PREMIUM_REQUIRED_ERROR;
@@ -89,6 +89,8 @@ export function textRequiresVendorModelPremiumSpark(text: string): boolean {
     lowerText.includes('seedance') ||
     lowerText.includes('seedream') ||
     lowerText.includes('happyhorse') ||
+    lowerText.includes('happywan') ||
+    lowerText.includes('happy wan') ||
     lowerText.includes('wan3') ||
     lowerText.includes('happy horse') ||
     lowerText.includes('third-party vendor model') ||

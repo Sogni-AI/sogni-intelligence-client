@@ -352,6 +352,8 @@ export interface ImageProjectConfig extends
 export interface VideoProjectConfig extends
   Omit<SogniVideoProjectParams, 'modelId' | 'negativePrompt' | 'stylePrompt'>,
   BaseProjectConfig {
+  /** HappyWan reference task mode (`'reference' | 'edit' | 'extend'`). Omit for T2V/I2V/FLF. */
+  referenceTaskType?: 'reference' | 'edit' | 'extend';
 }
 
 /**
@@ -430,6 +432,12 @@ export interface VideoCostEstimateParams
    * Models whose pricing does not use this metadata ignore it.
    */
   referenceImageCount?: number;
+
+  /**
+   * HappyWan loose-reference operation mode ('reference' | 'edit' | 'extend').
+   * Forwarded for accurate cost estimation (e.g. edit billing).
+   */
+  referenceTaskType?: 'reference' | 'edit' | 'extend';
 
   /** Token type for estimate */
   tokenType?: TokenType;

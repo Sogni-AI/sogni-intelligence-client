@@ -43,6 +43,7 @@ import {
 } from './seedanceModelIds.js';
 import {
   isRegisteredHappyHorseVideoModelId,
+  isRegisteredHappywanVideoModelId,
   isRegisteredLtxVideoModelId,
   isRegisteredLooseReferenceVideoModelId,
   isRegisteredMiniMaxH3VideoModelId,
@@ -108,6 +109,10 @@ export function isHappyHorseVideoModel(modelId: string): boolean {
   return isRegisteredHappyHorseVideoModelId(modelId);
 }
 
+export function isHappywanVideoModel(modelId: string): boolean {
+  return isRegisteredHappywanVideoModelId(modelId);
+}
+
 export function isMiniMaxH3VideoModel(modelId: string): boolean {
   return isRegisteredMiniMaxH3VideoModelId(modelId);
 }
@@ -167,6 +172,11 @@ export function getVideoDimensionRules(modelId?: string): VideoDimensionRules {
       // tier from the canvas area, so the legacy 1536 clamp turned every 1080p
       // request into 1536x864, which prices and renders as 720p.
       return { minDimension: 480, maxDimension: 1920, dimensionMultiple: 1 };
+    }
+    if (isHappywanVideoModel(modelId)) {
+      // HappyWan & HappyWan Prime take exact Alibaba constant-area 480p/720p/1080p
+      // buckets from 992x432 (480p 21:9) up to 2206x946 (1080p 21:9), no divisor.
+      return { minDimension: 432, maxDimension: 2206, dimensionMultiple: 1 };
     }
     if (isSeedanceVideoModel(modelId)) {
       // The Seedance vendor path validates its own named resolutions (up to
@@ -393,7 +403,8 @@ export function validateProjectConfig(config: ProjectConfig): void {
     const minDimension = isVideoSelection ? 1 : 256;
     const maxDimension = isVideoSelection ? 2560
       : isRelayVsrModelId(config.modelId) ? RELAYVSR_MAX_OUTPUT.longEdge
-      : config.modelId === VIDEO_UPSCALE_MODEL_ID ? VIDEO_UPSCALE_MAX_OUTPUT.longEdge : 2048;
+      : config.modelId === VIDEO_UPSCALE_MODEL_ID ? VIDEO_UPSCALE_MAX_OUTPUT.longEdge
+      : isHappywanVideoModel(config.modelId) ? 2206 : 2048;
     if (config.width !== undefined) {
       if (typeof config.width !== 'number' || config.width < minDimension || config.width > maxDimension
         || (isVideoSelection && !Number.isSafeInteger(config.width))) {
@@ -483,8 +494,13 @@ export function validateProjectConfig(config: ProjectConfig): void {
       return normalizedValues as string[];
     };
 
-    if (config.outputFormat && config.outputFormat !== 'mp4') {
-      throw new SogniValidationError('Video output format must be "mp4"');
+    const allowsMovOutput = isHappywanVideoModel(config.modelId) || isSeedance25VideoModel(config.modelId);
+    if (config.outputFormat && config.outputFormat !== 'mp4' && !(allowsMovOutput && config.outputFormat === 'mov')) {
+      throw new SogniValidationError(
+        allowsMovOutput
+          ? 'Video output format must be "mp4" or "mov"'
+          : 'Video output format must be "mp4"',
+      );
     }
 
     if (config.frames !== undefined) {
@@ -626,6 +642,61 @@ export function validateProjectConfig(config: ProjectConfig): void {
       }
       if (audioAssetCount > 0) {
         throw new SogniValidationError('HappyHorse does not support reference audios; audio is generated natively');
+      }
+    }
+
+    if (isHappywanVideoModel(config.modelId)) {
+      if (config.fps !== undefined && config.fps !== 24) {
+        throw new SogniValidationError('HappyWan video models require fps to be 24');
+      }
+
+      if (config.duration !== undefined) {
+        if (typeof config.duration !== 'number' || config.duration < 2 || config.duration > 45) {
+          throw new SogniValidationError('HappyWan video duration must be between 2 and 45 seconds');
+        }
+      }
+
+      if (
+        config.referenceTaskType !== undefined &&
+        !['reference', 'edit', 'extend'].includes(config.referenceTaskType)
+      ) {
+        throw new SogniValidationError('HappyWan referenceTaskType must be "reference", "edit", or "extend"');
+      }
+
+      const hasFrameAnchor = Boolean(config.referenceImage || config.referenceImageEnd);
+      const looseImageCount = referenceImageUrls.length;
+      const videoAssetCount = (config.referenceVideo ? 1 : 0) + referenceVideoUrls.length;
+      const audioAssetCount =
+        (config.referenceAudio ? 1 : 0) +
+        (config.referenceAudioIdentity ? 1 : 0) +
+        referenceAudioUrls.length;
+
+      if (hasFrameAnchor && (looseImageCount > 0 || videoAssetCount > 0 || audioAssetCount > 0)) {
+        throw new SogniValidationError(
+          'HappyWan first/last-frame anchors cannot be combined with loose image, video, or audio references',
+        );
+      }
+      if (hasFrameAnchor && config.referenceTaskType !== undefined) {
+        throw new SogniValidationError(
+          'HappyWan referenceTaskType cannot be combined with first/last-frame anchors',
+        );
+      }
+      if ((config.referenceTaskType === 'edit' || config.referenceTaskType === 'extend') && videoAssetCount < 1) {
+        throw new SogniValidationError(
+          `HappyWan referenceTaskType="${config.referenceTaskType}" requires at least one reference video`,
+        );
+      }
+      if (looseImageCount > 50) {
+        throw new SogniValidationError('HappyWan supports at most 50 reference images per request');
+      }
+      if (videoAssetCount > 10) {
+        throw new SogniValidationError('HappyWan supports at most 10 reference videos per request');
+      }
+      if (audioAssetCount > 10) {
+        throw new SogniValidationError('HappyWan supports at most 10 reference audios per request');
+      }
+      if (looseImageCount + videoAssetCount + audioAssetCount > 70) {
+        throw new SogniValidationError('HappyWan supports at most 70 total references per request');
       }
     }
   }

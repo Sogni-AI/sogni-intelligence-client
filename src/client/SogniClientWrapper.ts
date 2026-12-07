@@ -84,6 +84,7 @@ import {
   getMaxContextImages,
   getVideoDimensionRules,
   isHappyHorseVideoModel,
+  isHappywanVideoModel,
   isLtxVideoModel,
   isLooseReferenceVideoModel,
   isMiniMaxH3VideoModel,
@@ -811,9 +812,10 @@ export class SogniClientWrapper extends EventEmitter {
         ? params.frames
         : this.calculateVideoFrames(params.modelId, duration, fps);
 
-    const { modelId, ...estimateParams } = params;
+    const { modelId, referenceTaskType, ...estimateParams } = params;
     return this.client!.projects.estimateVideoCost({
       ...estimateParams,
+      ...(referenceTaskType ? { referenceTaskType } : {}),
       tokenType,
       model: modelId,
       width: params.width,
@@ -823,7 +825,7 @@ export class SogniClientWrapper extends EventEmitter {
       fps,
       steps: params.steps,
       numberOfMedia,
-    });
+    } as Parameters<SogniClient['projects']['estimateVideoCost']>[0]);
   }
 
   /**
@@ -1206,6 +1208,7 @@ export class SogniClientWrapper extends EventEmitter {
     // references are already ignored by this binary-media path; the explicit
     // model guard covers H3 and direct HappyHorse r2v callers that use a Buffer.
     const referenceImagesDefineCanvas = config.seedanceTaskType !== 'reference'
+      && !config.referenceTaskType
       && !isLooseReferenceVideoModel(config.modelId);
     const hasReferenceImage = referenceImagesDefineCanvas
       && this.isProcessableMedia(config.referenceImage);
@@ -1263,7 +1266,7 @@ export class SogniClientWrapper extends EventEmitter {
     // network bills and renders as 480p, and a 16:9 still in an 848x480 box became
     // 848x477, below the 480px the SDK accepted. The box takes the frame's shape
     // at the requested area instead, so the requested band holds.
-    if (baseBuffer && width && height && isSeedanceVideoModel(config.modelId)) {
+    if (baseBuffer && width && height && (isSeedanceVideoModel(config.modelId) || this.isHappywanModel(config.modelId))) {
       const meta = await this.getImageMetadata(baseBuffer);
       if (meta?.width && meta?.height) {
         const area = width * height;
@@ -1684,7 +1687,7 @@ export class SogniClientWrapper extends EventEmitter {
     if (modelId === 'moss_image_sft_int8_convrot' || modelId === 'moss_image_sft_int8_convrot_steppe_2x') {
       return { steps: 50, guidance: 3.0 };
     }
-    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId)) {
+    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
       return { fps: 24 };
     }
 
@@ -1738,7 +1741,14 @@ export class SogniClientWrapper extends EventEmitter {
     return isRegisteredWan3VideoModelId(modelId);
   }
 
+  private isHappywanModel(modelId: string): boolean {
+    return isHappywanVideoModel(modelId);
+  }
+
   private getVideoDurationBounds(modelId: string): { min: number; max: number } {
+    if (this.isHappywanModel(modelId)) {
+      return { min: 2, max: 45 };
+    }
     if (this.isWan3Model(modelId)) {
       return { min: 2, max: 30 };
     }
@@ -1767,7 +1777,7 @@ export class SogniClientWrapper extends EventEmitter {
     if (this.isWan3Model(modelId)) {
       return 30;
     }
-    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId)) {
+    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
       return 24;
     }
     return fps;
@@ -1781,12 +1791,14 @@ export class SogniClientWrapper extends EventEmitter {
       return 30;
     }
 
-    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId)) {
+    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
       if (fps !== undefined && fps !== 24) {
         throw new SogniValidationError(
-          this.isHappyHorseModel(modelId)
-            ? 'HappyHorse video models require fps to be 24'
-            : 'Seedance video models require fps to be 24',
+          this.isHappywanModel(modelId)
+            ? 'HappyWan video models require fps to be 24'
+            : this.isHappyHorseModel(modelId)
+              ? 'HappyHorse video models require fps to be 24'
+              : 'Seedance video models require fps to be 24',
         );
       }
       return 24;
@@ -1808,7 +1820,7 @@ export class SogniClientWrapper extends EventEmitter {
       return Math.round(duration * 30) + 1;
     }
 
-    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId)) {
+    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
       return Math.round(duration * 24) + 1;
     }
 

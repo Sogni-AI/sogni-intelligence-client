@@ -142,6 +142,7 @@ import { runToolsSharedTests } from './tools-shared-tests';
 import { runSeedanceReferencesTests } from './seedance-references-tests';
 import { runHappyHorseReferencesTests } from './happyhorse-references-tests';
 import { runWan3VideoTests } from './wan3-video-tests';
+import { runHappywanVideoTests } from './happywan-video-tests';
 import { runWorkflowExecutorTests } from './workflow-executor-tests';
 import { runCostApprovalTests } from './cost-approval-tests';
 import { runSpeechSettingsTests } from './speech-settings-tests';
@@ -6550,6 +6551,11 @@ async function runTests() {
   const wan3Results = runWan3VideoTests();
   testsPassed += wan3Results.passed;
   testsFailed += wan3Results.failed;
+
+  // HappyWan & HappyWan Prime routing, capability, reference, and validation tests
+  const happywanResults = runHappywanVideoTests();
+  testsPassed += happywanResults.passed;
+  testsFailed += happywanResults.failed;
 
   // Workflow executor — per-slot retry-callback primitive
   const executorResults = await runWorkflowExecutorTests();

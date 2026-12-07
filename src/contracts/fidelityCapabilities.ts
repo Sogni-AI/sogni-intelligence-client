@@ -122,6 +122,29 @@ function declare(capabilities: Omit<FidelityCapabilities, 'maxTotal'> & { maxTot
 
 const WAN3_ENHANCED = new Set(['wan3-enhanced', 'wan3.0-enhanced', 'wan3-spicy', 'wan3.0-spicy', 'wan3.0-spicy-video']);
 
+function happywan(model: string): FidelityCapabilities {
+  const normalized = model.trim().toLowerCase().replace(/[\s_.]+/g, '-');
+  const prime = normalized.includes('prime') || normalized.includes('fast');
+  return declare({
+    ...NONE,
+    family: 'happywan',
+    displayName: prime ? 'HappyWan Prime' : 'HappyWan',
+    operation: 'video',
+    kinds: {
+      image: { roles: ['first_frame', 'last_frame', 'reference'], max: 50, label: 'Image {n}' },
+      video: { roles: ['reference', 'source_video'], max: 10, label: 'Video {n}' },
+      audio: { roles: ['reference'], max: 10, label: 'Audio {n}' },
+    },
+    maxTotal: 70,
+    labelledRoles: ['reference'],
+    anchorsExcludeReferences: true,
+    lastFrameNeedsFirst: false,
+    negativeField: false,
+    output: 'native-script',
+    maxPromptCharacters: 25_000,
+  });
+}
+
 function wan3(model: string): FidelityCapabilities {
   // Enhanced (Spicy) conditions on an end frame alone and takes no document or link context.
   const enhanced = WAN3_ENHANCED.has(model.trim().toLowerCase());
@@ -272,6 +295,7 @@ export function resolveFidelityCapabilities(model: string, operation: FidelityOp
   if (operation !== 'video') return image(model, operation);
   switch (resolveRegisteredVideoModelFamily(model)) {
     case 'wan3': return wan3(model);
+    case 'happywan': return happywan(model);
     case 'seedance': return seedance(model);
     case 'minimax-h3': return minimaxH3(model);
     case 'happyhorse-1.1': return happyhorse(model);

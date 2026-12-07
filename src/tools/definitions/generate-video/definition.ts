@@ -103,15 +103,21 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            "Video duration in seconds. Default: 5. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
+            "Video duration in seconds. Default: 5. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
           minimum: 2,
-          maximum: 30,
+          maximum: 45,
         },
         ratio: {
           type: "string",
-          enum: ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
+          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
           description:
-            'Wan 3 only. Output ratio. Use "adaptive" to derive the shape from input/context media. Omit for automatic behavior.',
+            'Wan 3 and HappyWan only. Output ratio. Use "adaptive" to derive the shape from input/context media (21:9 is supported by HappyWan/HappyWan Prime). Omit for automatic behavior.',
+        },
+        referenceTaskType: {
+          type: "string",
+          enum: ["reference", "edit", "extend"],
+          description:
+            'HappyWan / HappyWan Prime only. Selects how loose references are applied: "reference" (default when loose references are passed), "edit" (modify Video 1 at its native duration), or "extend" (continue from the end of Video 1 for duration 2-45s). Omit for text-to-video and first/last-frame requests; "edit" and "extend" require at least one reference video.',
         },
         referenceFileUrl: {
           type: "string",
@@ -126,7 +132,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt. Do not set for MiniMax H3 or Seedance.\n\nWan 3 has no negativePrompt request field; do not set this for wan3.0-video.",
+            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt. Do not set for MiniMax H3 or Seedance.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, or happywan-prime.",
         },
         outputFormat: {
           "type": "string",
@@ -134,11 +140,11 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "mp4",
             "mov"
           ],
-          "description": "Video container. Defaults to mp4. MOV is supported only by Seedance 2.5; choose it when the user requests MOV for editing."
+          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
         },
         returnLastFrame: {
           "type": "boolean",
-          "description": "Seedance 2.5 only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+          "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
         },
         videoModel: {
           type: "string",
@@ -164,6 +170,8 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "minimax-h3-fasth3-r2v-turbo-2stage",
             "wan3.0-video",
             "wan3.0-spicy-video",
+            "happywan",
+            "happywan-prime",
           ],
           description:
             '"ltx25" (default): LTX 2.5 with native audio; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflow. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. ' +
@@ -174,12 +182,12 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             ' H3 SOURCE AUDIO: every H3 R2V call with reference video or audio requires sourceAudioPolicy. A specific/original/trending song is immutable: use reuse_exact, author audio reuse plus fully_copy with explicit choreography times, never substitute/recompose/remix or add a copyright-avoidance mutation, and stream-copy/remux the source signal into the final deliverable. H3 reference videos must themselves be exactly 24fps; normalize other rates without changing duration/audio timing before submission. Use reference_only only when the user explicitly wants newly generated audio guided by the source; use replace only when they explicitly authorize different audio. Ref2VA remains loose visual conditioning and cannot promise edit-level beat synchronization. ' +
             SEEDANCE_TOOL_MULTIMODAL_REFERENCE_GUIDANCE +
             ' ' +
-            ' "wan3.0-video" is regular Wan 3: one canonical premium-vendor model for text, first/last frames, loose multimodal references, audio-driven generation, and document/web context. It renders 2-30s at fixed 30 fps with optional native audio, prompt expansion control, 480p/720p/1080p, and adaptive/16:9/4:3/1:1/3:4/9:16 ratios. It accepts up to 10 images, 5 videos, 5 audios, one file, or one webpage. "wan3.0-spicy-video" is MuleRouter w3.0-video with the same duration, audio, prompt expansion, resolution, ratio, and media-reference limits, but without document/web context. For both, frame-anchor and loose-reference modes are mutually exclusive; do not send negativePrompt, and treat video references as loose conditioning rather than source-video edit or extension.',
+            ' "wan3.0-video" is regular Wan 3: one canonical premium-vendor model for text, first/last frames, loose multimodal references, audio-driven generation, and document/web context. It renders 2-30s at fixed 30 fps with optional native audio, prompt expansion control, 480p/720p/1080p, and adaptive/16:9/4:3/1:1/3:4/9:16 ratios. It accepts up to 10 images, 5 videos, 5 audios, one file, or one webpage. "wan3.0-spicy-video" is MuleRouter w3.0-video with the same duration, audio, prompt expansion, resolution, ratio, and media-reference limits, but without document/web context. For both, frame-anchor and loose-reference modes are mutually exclusive; do not send negativePrompt, and treat video references as loose conditioning rather than source-video edit or extension. "happywan" (HappyWan Standard) and "happywan-prime" (HappyWan Prime, faster) are Alibaba unified multimodal video models: 2-45s at fixed 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16 ratios, optional native audio toggle, mp4/mov output, optional returnLastFrame export, and up to 50 images, 10 videos (<=45s total), and 10 audios (<=45s total), capped at 70 assets total (no document/web links). Name references as Image 1, Video 1, Audio 1. Supports referenceTaskType="reference"|"edit"|"extend" and accepts regular human faces without a likeness consent agreement.',
         },
         generateAudio: {
           type: "boolean",
           description:
-            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX, MiniMax H3, and Seedance; not supported by WAN 2.2.\n\nWan 3 supports this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
+            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX, MiniMax H3, and Seedance; not supported by WAN 2.2.\n\nWan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
         },
         sourceAudioPolicy: {
           type: "string",
@@ -191,7 +199,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
           type: "array",
           items: { type: "number" },
           description:
-            "Seedance or MiniMax H3 r2v image references. Use negative indices for uploaded images and non-negative indices for generated image results. Seedance uses @Image tags. H3 Ref2VA requires at least one visual reference—an image or video—and uses the official <Subject N>/<Picture N> semantics; these are loose references, not locked first frames. Wan 3 loose images use Image 1, Image 2, and so on, with up to 10 images.",
+            "Seedance or MiniMax H3 r2v image references. Use negative indices for uploaded images and non-negative indices for generated image results. Seedance uses @Image tags. H3 Ref2VA requires at least one visual reference—an image or video—and uses the official <Subject N>/<Picture N> semantics; these are loose references, not locked first frames. Wan 3 loose images use Image 1, Image 2, and so on, with up to 10 images (up to 50 images on HappyWan / HappyWan Prime).",
         },
         referenceVideoCompression: {
           type: "string",
@@ -203,13 +211,13 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
           type: "array",
           items: { type: "number" },
           description:
-            'Seedance or MiniMax H3 r2v loose video references. Use negative indices for uploaded videos and non-negative indices for generated video results. Seedance uses @Video tags; H3 uses <Video 1>, <Video 2>, and so on in selection order. A video may be the only H3 Ref2VA visual reference. Do not use this for source-video transforms; use video_to_video instead. Wan 3 loose videos use Video 1, Video 2, and so on, with up to 5 videos.',
+            'Seedance or MiniMax H3 r2v loose video references. Use negative indices for uploaded videos and non-negative indices for generated video results. Seedance uses @Video tags; H3 uses <Video 1>, <Video 2>, and so on in selection order. A video may be the only H3 Ref2VA visual reference. Do not use this for source-video transforms; use video_to_video instead. Wan 3 loose videos use Video 1, Video 2, and so on, with up to 5 videos (up to 10 videos, <=45s total, on HappyWan / HappyWan Prime).',
         },
         referenceAudioIndices: {
           type: "array",
           items: { type: "number" },
           description:
-            'Seedance or MiniMax H3 r2v loose audio references. Use negative indices for uploaded audio files and non-negative indices for generated audio results. Seedance uses @Audio tags; H3 uses <Audio 1>, <Audio 2>, and so on in selection order. H3 Ref2VA audio may accompany an image or video, but audio alone is invalid. Wan 3 loose audios use Audio 1, Audio 2, and so on, with up to 5 audios.',
+            'Seedance or MiniMax H3 r2v loose audio references. Use negative indices for uploaded audio files and non-negative indices for generated audio results. Seedance uses @Audio tags; H3 uses <Audio 1>, <Audio 2>, and so on in selection order. H3 Ref2VA audio may accompany an image or video, but audio alone is invalid. Wan 3 loose audios use Audio 1, Audio 2, and so on, with up to 5 audios (up to 10 audios, <=45s total, on HappyWan / HappyWan Prime).',
         },
         keyframes: {
           type: "array",

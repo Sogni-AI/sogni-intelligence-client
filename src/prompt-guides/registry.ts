@@ -24,6 +24,7 @@ import type {
 } from './types.js';
 import { WAN_PROMPT_GUIDES } from './wan.js';
 import { WAN3_PROMPT_GUIDES } from './wan3.js';
+import { HAPPYWAN_PROMPT_GUIDES } from './happywan.js';
 
 /**
  * Every model family's prompt rules, keyed by family and mode: the rules Sogni's own prompt writer
@@ -37,9 +38,10 @@ export const MODEL_PROMPT_GUIDES: ModelPromptGuideRegistry = Object.freeze({
   ...WAN3_PROMPT_GUIDES,
   ...MINIMAX_PROMPT_GUIDES,
   ...IMAGE_PROMPT_GUIDES,
+  ...HAPPYWAN_PROMPT_GUIDES,
 });
 
-/** Wan 3 and MiniMax H3 call first-and-last-frame video "flf2v". */
+/** Wan 3, HappyWan, and MiniMax H3 call first-and-last-frame video "flf2v". */
 const VIDEO_MODE_SYNONYMS: Readonly<Partial<Record<string, ModelPromptGuideMode>>> = { flf2v: 'flf' };
 
 function videoGuideFamily(modelId: string): VideoPromptGuideFamily | null {
@@ -56,6 +58,8 @@ function videoGuideFamily(modelId: string): VideoPromptGuideFamily | null {
       return 'wan-2.2';
     case 'wan3':
       return 'wan-3';
+    case 'happywan':
+      return 'happywan';
     case 'minimax-h3':
       return 'minimax-h3';
     default:
