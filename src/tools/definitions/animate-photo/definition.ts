@@ -41,7 +41,7 @@ const H3_LORA_SELECTORS = [
 ] as const;
 
 const WAN3_VIDEO_MODEL_GUIDANCE =
-  '"wan3.0-video" is regular Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, first/last frames, and loose multimodal references. Frame-anchor and loose-reference modes are mutually exclusive. Enhanced has no document/web context. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes.';
+  '"wan3.0-video" is regular Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, first/last frames, and loose multimodal references. Frame-anchor and loose-reference modes are mutually exclusive. Enhanced has no document/web context. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes. "happywan" (HappyWan Standard) and "happywan-prime" (HappyWan Prime, faster) support first-frame and first+last-frame generation at 2-45s, fixed 24 fps, 480p/720p/1080p, native audio toggle, mp4/mov output, optional returnLastFrame export, and regular human faces without a likeness agreement.';
 
 export const definition: ToolDefinition = {
   type: "function",
@@ -113,6 +113,8 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "minimax-h3-fasth3-flf2v-turbo-2stage",
             "wan3.0-video",
             "wan3.0-spicy-video",
+            "happywan",
+            "happywan-prime",
           ],
           description:
             '"ltx25" (default): LTX 2.5 I2V or first/last-frame video with native audio; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflow. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. ' +
@@ -122,22 +124,31 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 has no negativePrompt request field; do not set this for wan3.0-video.",
+            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, or happywan-prime.",
         },
         generateAudio: {
           type: "boolean",
           description:
-            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX and MiniMax H3; ignored by audio-less WAN.\n\nWan 3 supports this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
+            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX and MiniMax H3; ignored by audio-less WAN.\n\nWan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
         },
         duration: {
           type: "number",
           description:
-            'Video duration in seconds. Default: 5. Use when the user explicitly requests a specific length (e.g., "make a 10 second video"). Per-model maximum: ltx25 and ltx23 = 20s, wan22 = 10s (clips longer than this are invalid), wan3.0-video = 30s with a 2s minimum, minimax-h3 = 15.08s with a 5.17s minimum because H3 renders 124-362 frames on a 17-frame grid at a fixed 24 fps. For totals beyond the per-model cap, batch multiple clips via sourceImageIndices instead of requesting a single oversized clip.',
+            'Video duration in seconds. Default: 5. Use when the user explicitly requests a specific length (e.g., "make a 10 second video"). Per-model maximum: ltx25 and ltx23 = 20s, wan22 = 10s (clips longer than this are invalid), wan3.0-video = 30s with a 2s minimum, happywan and happywan-prime = 45s with a 2s minimum at fixed 24 fps, minimax-h3 = 15.08s with a 5.17s minimum because H3 renders 124-362 frames on a 17-frame grid at a fixed 24 fps. For totals beyond the per-model cap, batch multiple clips via sourceImageIndices instead of requesting a single oversized clip.',
         },
         ratio: {
           type: "string",
-          enum: ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
-          description: 'Wan 3 only. Use "adaptive" to preserve the source frame shape.',
+          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+          description: 'Wan 3 and HappyWan only. Use "adaptive" to preserve the source frame shape (21:9 is supported by HappyWan).',
+        },
+        outputFormat: {
+          type: "string",
+          enum: ["mp4", "mov"],
+          description: "Video container. Defaults to mp4. MOV is supported by HappyWan / HappyWan Prime.",
+        },
+        returnLastFrame: {
+          type: "boolean",
+          description: "HappyWan / HappyWan Prime only. Set true to export a separate JPEG of the final frame alongside the video.",
         },
         targetResolution: {
           type: "number",
@@ -237,6 +248,6 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
 };
 
 definition.function.description +=
-  ' Wan 3 first-frame and first+last-frame generation is supported with videoModel="wan3.0-video".';
+  ' Wan 3 first-frame and first+last-frame generation is supported with videoModel="wan3.0-video"; HappyWan and HappyWan Prime first-frame and first+last-frame generation is supported with videoModel="happywan" or "happywan-prime".';
 
 definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE}`;

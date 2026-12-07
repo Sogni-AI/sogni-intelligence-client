@@ -58,6 +58,24 @@ export type {
   Wan3ReferenceLimitKind,
   Wan3ReferenceCounts,
 } from './shared/wan3References.js';
+export {
+  HAPPYWAN_LOOSE_REFERENCE_LIMITS,
+  HAPPYWAN_REFERENCE_DURATION_LIMITS,
+  HAPPYWAN_REFERENCE_TASK_TYPES,
+  HappywanReferenceDurationError,
+  HappywanReferenceLimitError,
+  HappywanReferenceTaskTypeError,
+  normalizeHappywanReferenceTaskType,
+  resolveHappywanReferenceTaskType,
+  validateHappywanReferenceCounts,
+  validateHappywanReferenceDurations,
+} from './shared/happywanReferences.js';
+export type {
+  HappywanReferenceCounts,
+  HappywanReferenceLimitKind,
+  HappywanReferenceLimits,
+  HappywanReferenceTaskType,
+} from './shared/happywanReferences.js';
 // HappyHorse 1.1 LLM tool guidance — re-exported from the `./tools` subpath so
 // consumers composing the generate_video manifest can pick it up alongside the
 // Seedance markers. Authored in contracts/toolPromptMarkers.ts.

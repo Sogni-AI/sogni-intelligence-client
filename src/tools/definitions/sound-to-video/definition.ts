@@ -49,7 +49,7 @@ const MINIMAX_H3_AUDIO_GUIDE_SELECTORS = [
 ] as const;
 
 const WAN3_VIDEO_MODEL_GUIDANCE =
-  '"wan3.0-video" is Alibaba Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, and up to 10 image/5 video/5 audio references. Enhanced has no document/web context. Frame anchors cannot be mixed with loose references. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes.';
+  '"wan3.0-video" is Alibaba Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, and up to 10 image/5 video/5 audio references. Enhanced has no document/web context. Frame anchors cannot be mixed with loose references. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes. "happywan" (HappyWan Standard) and "happywan-prime" (HappyWan Prime) support 2-45s at 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16 ratios, mp4/mov output, optional returnLastFrame, and up to 50 images, 10 videos, and 10 audios (<=45s total per modality, 70 total, no document/web links).';
 
 export const definition: ToolDefinition = {
   type: "function",
@@ -97,7 +97,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX 2.5/LTX 2.3/WAN only. The LTX A2V and IA2V workflows accept this separate negative prompt. Use it only when the user explicitly asks to set one. Do not set for Seedance.\n\nWan 3 has no negativePrompt request field; do not set this for wan3.0-video.\n\n" +
+            "Advanced LTX 2.5/LTX 2.3/WAN only. The LTX A2V and IA2V workflows accept this separate negative prompt. Use it only when the user explicitly asks to set one. Do not set for Seedance.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, or happywan-prime.\n\n" +
             MINIMAX_H3_AUDIO_GUIDE_NEGATIVE_PROMPT_DESCRIPTION,
         },
         audioSourceIndex: {
@@ -140,15 +140,15 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. " +
+            "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. " +
             MINIMAX_H3_AUDIO_GUIDE_DURATION_DESCRIPTION,
           minimum: 2,
-          maximum: 30,
+          maximum: 45,
         },
         ratio: {
           type: "string",
-          enum: ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
-          description: 'Wan 3 only. Output ratio; "adaptive" derives it from the input.',
+          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+          description: 'Wan 3 and HappyWan only. Output ratio; "adaptive" derives it from the input (21:9 is supported by HappyWan).',
         },
         referenceFileUrl: {
           type: "string",
@@ -166,15 +166,15 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "mp4",
             "mov"
           ],
-          "description": "Video container. Defaults to mp4. MOV is supported only by Seedance 2.5; choose it when the user requests MOV for editing."
+          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
         },
         returnLastFrame: {
           "type": "boolean",
-          "description": "Seedance 2.5 only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+          "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
         },
         videoModel: {
           type: "string",
-          enum: ["wan-s2v", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "ltx25-ia2v", "ltx25-a2v", "ltx23-ia2v", "ltx23-a2v", "wan3.0-video", "wan3.0-spicy-video", ...MINIMAX_H3_AUDIO_GUIDE_SELECTORS],
+          enum: ["wan-s2v", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "ltx25-ia2v", "ltx25-a2v", "ltx23-ia2v", "ltx23-a2v", "wan3.0-video", "wan3.0-spicy-video", "happywan", "happywan-prime", ...MINIMAX_H3_AUDIO_GUIDE_SELECTORS],
           description:
             '"ltx25-ia2v" (default with image) and "ltx25-a2v" (default without image): LTX 2.5 image+audio and audio-only modes; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflows. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates official ComfyUI Dev recipes. ' +
             'Video model. "ltx23-ia2v" (rollback with image): LTX 2.3 image+audio to video, audio-reactive with a reference image; Fast/HQ use the distilled 8-step worker and Default Media Quality Pro uses the non-distilled dev worker. "ltx23-a2v" (rollback without image): LTX 2.3 audio-only to video, no image needed, creates video purely from text prompt + audio with the same quality-tier routing. "wan-s2v": WAN 2.2 sound-to-video, best for lip-sync with a face image, fast 4-step. "seedance2": full Seedance 2.0 audio-reference video, 4-15s. "seedance2-mini": Seedance 2.0 Mini, 720p cap, fastest/lower-cost Seedance option. Seedance quality is selected only by this model value: pick "seedance2-mini" for faster/lower-cost drafts or explicit Mini requests, and pick "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. Do not infer the Seedance model from Default Media Quality Fast/HQ/Pro. "seedance2-5": newest Seedance 2.5: 480p/720p/1080p/4K, 4-30s per clip at fixed 24 fps, native audio and first-and-last-frame conditioning. Larger reference budget: 30 images, 10 videos, 10 audios, 50 files total within those per-modality caps. Choose it when asked for 2.5, for one continuous clip over 15s (up to 30s in one call instead of split and stitched clips), or for a first-and-last-frame transition. ' +

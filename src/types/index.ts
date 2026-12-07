@@ -352,6 +352,8 @@ export interface ImageProjectConfig extends
 export interface VideoProjectConfig extends
   Omit<SogniVideoProjectParams, 'modelId' | 'negativePrompt' | 'stylePrompt'>,
   BaseProjectConfig {
+  /** HappyWan reference task mode (`'reference' | 'edit' | 'extend'`). Omit for T2V/I2V/FLF. */
+  referenceTaskType?: 'reference' | 'edit' | 'extend';
 }
 
 /**

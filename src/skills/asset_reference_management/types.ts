@@ -8,7 +8,7 @@
  *   user_label  — human-readable name the user / LLM use in conversation
  *   model_ref   — the literal token a given model expects in its prompt
  *                 (Seedance "@Image1", GPT-Image-2 "Image 1",
- *                  HappyHorse "[Image 1]", Wan 3 "Image 1",
+ *                  HappyHorse "[Image 1]", Wan 3 / HappyWan "Image 1",
  *                  context-conditioned
  *                  "context_image_0", etc.)
  *
@@ -54,6 +54,7 @@ export type KnownAssetModelId =
   | 'seedance'
   | 'happyhorse'
   | 'wan3'
+  | 'happywan'
   | 'ltx23'
   | 'ltx25'
   | 'gpt-image-2'

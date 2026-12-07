@@ -19,7 +19,8 @@ export type RegisteredVideoModelFamily =
   | 'wan22'
   | 'minimax-h3'
   | 'happyhorse-1.1'
-  | 'wan3';
+  | 'wan3'
+  | 'happywan';
 
 function normalizeVideoModelId(value: string): string {
   return value
@@ -167,6 +168,17 @@ const WAN3_MODEL_IDS = normalizedSet([
   'wan3.0-spicy',
   'wan3.0-spicy-video',
 ]);
+const HAPPYWAN_MODEL_IDS = normalizedSet([
+  'happywan',
+  'happy-wan',
+  'happywan-1.0',
+  'happywan-video',
+  'happywan-standard',
+  'happywan-prime',
+  'happy-wan-prime',
+  'happywan-fast',
+  'happywan-1.0-prime',
+]);
 
 export function resolveRegisteredVideoModelFamily(
   value: string | null | undefined,
@@ -181,6 +193,7 @@ export function resolveRegisteredVideoModelFamily(
   if (MINIMAX_H3_MODEL_IDS.has(modelId)) return 'minimax-h3';
   if (HAPPYHORSE_11_MODEL_IDS.has(modelId)) return 'happyhorse-1.1';
   if (WAN3_MODEL_IDS.has(modelId)) return 'wan3';
+  if (HAPPYWAN_MODEL_IDS.has(modelId)) return 'happywan';
   return null;
 }
 
@@ -208,6 +221,10 @@ export function isRegisteredHappyHorseVideoModelId(value: string | null | undefi
 
 export function isRegisteredWan3VideoModelId(value: string | null | undefined): boolean {
   return resolveRegisteredVideoModelFamily(value) === 'wan3';
+}
+
+export function isRegisteredHappywanVideoModelId(value: string | null | undefined): boolean {
+  return resolveRegisteredVideoModelFamily(value) === 'happywan';
 }
 
 export { isSeedanceVideoModelId };

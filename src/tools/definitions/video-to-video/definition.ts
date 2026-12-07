@@ -94,7 +94,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced non-Seedance only. Use this field only when the user explicitly asks to set a separate negative prompt. For ordinary avoid/no/don't constraints on LTX 2.3 or WAN 2.2, translate them into affirmative production constraints inside prompt instead; do not move them here. Do not set when controlMode is seedance-v2v or videoModel is seedance2/seedance2-mini/seedance2-mini-uncensored/seedance2-5/seedance2-5-uncensored.",
+            "Advanced non-Seedance only. Use this field only when the user explicitly asks to set a separate negative prompt. For ordinary avoid/no/don't constraints on LTX 2.3 or WAN 2.2, translate them into affirmative production constraints inside prompt instead; do not move them here. Do not set when controlMode is seedance-v2v or videoModel is seedance2/seedance2-mini/seedance2-mini-uncensored/seedance2-5/seedance2-5-uncensored/happywan/happywan-prime.",
         },
         outputFormat: {
           "type": "string",
@@ -102,17 +102,17 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "mp4",
             "mov"
           ],
-          "description": "Video container. Defaults to mp4. MOV is supported only by Seedance 2.5; choose it when the user requests MOV for editing."
+          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
         },
         returnLastFrame: {
           "type": "boolean",
-          "description": "Seedance 2.5 only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+          "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
         },
         videoModel: {
           type: "string",
-          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "minimax-h3-control"],
+          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "minimax-h3-control", "happywan", "happywan-prime"],
           description:
-            'Model selector for this video-to-video request. Usually omit: non-Seedance controls default to "ltx25-v2v"; use "ltx23-v2v" only for rollback. Select "minimax-h3-control" for MiniMax H3 Control (included in Unlimited; 5.17-15.08s at 480p/768p with synchronized stereo sound; supports depth, canny, hed, mlsd, pose, and masked inpaint with optional look reference image, still maskImageIndex, moving maskVideoIndex, or prepared controlVideoIndex; omit negativePrompt). LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode="seedance-v2v", Seedance quality is selected only by model: use "seedance2-mini" for faster/lower-cost drafts and use "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. "seedance2-5" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. ' +
+            'Model selector for this video-to-video request. Usually omit: non-Seedance controls default to "ltx25-v2v"; use "ltx23-v2v" only for rollback. Select "minimax-h3-control" for MiniMax H3 Control (included in Unlimited; 5.17-15.08s at 480p/768p with synchronized stereo sound; supports depth, canny, hed, mlsd, pose, and masked inpaint with optional look reference image, still maskImageIndex, moving maskVideoIndex, or prepared controlVideoIndex; omit negativePrompt). Select "happywan" or "happywan-prime" for Alibaba HappyWan native video edit (referenceTaskType="edit", adaptive ratio, 480p/720p/1080p, 24 fps, native audio toggle, mp4/mov, returnLastFrame; omit negativePrompt). LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode="seedance-v2v", Seedance quality is selected only by model: use "seedance2-mini" for faster/lower-cost drafts and use "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. "seedance2-5" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. ' +
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION,
@@ -152,9 +152,9 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            'Output video duration in seconds. Per-model range: WAN 2.2/LTX modes = 2-20s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. If omitted, the tool matches the uploaded source video duration when available (capped to the selected model range); otherwise it falls back to 10s for WAN Animate Move/Replace and 5s for LTX/Seedance modes. For long stitched/bulk WAN Animate Move/Replace work with no explicit per-clip length, prefer about 10s clips rather than 5s chunks. Only pass this when the user explicitly requests a different length.',
+            'Output video duration in seconds. Per-model range: WAN 2.2/LTX modes = 2-20s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s; HappyWan / HappyWan Prime = 2-45s (native edit matches source length). If omitted, the tool matches the uploaded source video duration when available (capped to the selected model range); otherwise it falls back to 10s for WAN Animate Move/Replace and 5s for LTX/Seedance modes. For long stitched/bulk WAN Animate Move/Replace work with no explicit per-clip length, prefer about 10s clips rather than 5s chunks. Only pass this when the user explicitly requests a different length.',
           minimum: 2,
-          maximum: 30,
+          maximum: 45,
         },
         numberOfVariations: {
           type: "number",

@@ -199,6 +199,7 @@ const MODEL_REF_FORMATS: Record<KnownAssetModelId, ModelRefFormat> = {
   seedance: SEEDANCE_FORMAT,
   happyhorse: HAPPYHORSE_FORMAT,
   wan3: WAN3_FORMAT,
+  happywan: WAN3_FORMAT,
   'gpt-image-2': GPT_IMAGE_2_FORMAT,
   ltx23: CONTEXT_FORMAT,
   ltx25: CONTEXT_FORMAT,
@@ -257,6 +258,9 @@ export function getModelRefFormatResolution(modelId: string): ModelRefFormatReso
   }
   if (videoFamily === 'wan3') {
     return { format: WAN3_FORMAT, model_id: 'wan3', fell_back: false };
+  }
+  if (videoFamily === 'happywan') {
+    return { format: WAN3_FORMAT, model_id: 'happywan', fell_back: false };
   }
   if (videoFamily === 'minimax-h3') {
     return { format: MINIMAX_H3_FORMAT, model_id: 'minimax-h3', fell_back: false };

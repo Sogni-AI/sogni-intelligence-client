@@ -130,6 +130,8 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'minimax-h3-fasth3-r2v-turbo-2stage', displayName: 'MiniMax H3 FastH3 Two-Stage (Reference to Video)' },
     { key: 'wan3.0-video', displayName: 'Wan 3' },
     { key: 'wan3.0-spicy-video', displayName: 'Wan 3.0 Enhanced' },
+    { key: 'happywan', displayName: 'HappyWan' },
+    { key: 'happywan-prime', displayName: 'HappyWan Prime' },
   ],
   animate_photo: [
     { key: 'ltx25', displayName: 'LTX 2.5 22B' },
@@ -145,6 +147,8 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'minimax-h3-fasth3-flf2v-turbo-2stage', displayName: 'MiniMax H3 FastH3 Two-Stage (First + Last Frame)' },
     { key: 'wan3.0-video', displayName: 'Wan 3' },
     { key: 'wan3.0-spicy-video', displayName: 'Wan 3.0 Enhanced' },
+    { key: 'happywan', displayName: 'HappyWan' },
+    { key: 'happywan-prime', displayName: 'HappyWan Prime' },
   ],
   sound_to_video: [
     { key: 'wan-s2v', displayName: 'WAN 2.2 S2V' },
@@ -161,6 +165,8 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'ltx23-a2v', displayName: 'LTX 2.3 Audio Only' },
     { key: 'wan3.0-video', displayName: 'Wan 3 Image/Audio' },
     { key: 'wan3.0-spicy-video', displayName: 'Wan 3.0 Enhanced Image/Audio' },
+    { key: 'happywan', displayName: 'HappyWan' },
+    { key: 'happywan-prime', displayName: 'HappyWan Prime' },
     { key: 'minimax-h3-fasth3-ia2v-turbo', displayName: 'MiniMax H3 FastH3 Turbo (Image + Audio to Video)' },
     { key: 'minimax-h3-fasth3-ia2v-turbo-2stage', displayName: 'MiniMax H3 FastH3 Two-Stage (Image + Audio to Video)' },
     { key: 'minimax-h3-fasth3-flfa2v-turbo', displayName: 'MiniMax H3 FastH3 Turbo (First/Last Frame + Audio to Video)' },
@@ -180,6 +186,8 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'seedance2-5-flash-uncensored', displayName: 'Seedance 2.5 Flash Uncensored' },
     { key: 'seedance2-5-uncensored', displayName: 'Seedance 2.5 Uncensored' },
     { key: 'minimax-h3-control', displayName: 'MiniMax H3 Control' },
+    { key: 'happywan', displayName: 'HappyWan' },
+    { key: 'happywan-prime', displayName: 'HappyWan Prime' },
   ],
   // MiniMax Music 3 first: it is the default music model.
   generate_music: [
