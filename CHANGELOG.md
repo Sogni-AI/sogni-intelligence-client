@@ -1,3 +1,17 @@
+# [4.46.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.45.1...v4.46.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** bump @sogni-ai/sogni-client to 5.103.0 and protocol to alpha.71 ([cd0922a](https://github.com/Sogni-AI/sogni-intelligence-client/commit/cd0922abc78b6b06c5aac5e9ce651e17c816461f))
+* **video:** harden HappyWan dimensions, estimates, storyboard, and prompts ([d1ee7fd](https://github.com/Sogni-AI/sogni-intelligence-client/commit/d1ee7fdcb272ea2c37548e2b65819e1b661e749c))
+
+
+### Features
+
+* **video:** add Alibaba HappyWan and HappyWan Prime model support ([eabc762](https://github.com/Sogni-AI/sogni-intelligence-client/commit/eabc762b9e031bbc3b77165c2a583e739725dc77))
+* **video:** recommend Wan 3 Uncensored for explicit HappyWan requests ([c866d52](https://github.com/Sogni-AI/sogni-intelligence-client/commit/c866d52e0586f7511e4f9efe27333ff1c94c2c1d))
+
 ## [4.45.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.45.0...v4.45.1) (2026-12-07)
 
 
