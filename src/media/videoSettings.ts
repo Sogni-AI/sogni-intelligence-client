@@ -1848,6 +1848,31 @@ export function calculateVideoDimensions(
     effectiveH = srcArea / effectiveW;
   }
 
+  // HappyWan / HappyWan Prime use Alibaba's constant-area pixel buckets per
+  // resolution tier (480p/720p/1080p) and fixed ratio so square/4:3/21:9
+  // requests do not downgrade across area thresholds (e.g. 1:1 1080p -> 1440x1440).
+  if (parsed?.type !== "exact" && isHappywanVideoModelId(modelId)) {
+    const tier: HappywanResolution = targetResolution !== undefined
+      ? (targetResolution >= 1080 ? "1080p" : targetResolution >= 720 ? "720p" : "480p")
+      : resolveHappywanResolution(effectiveW, effectiveH);
+    const fixedRatios: readonly HappywanFixedAspectRatio[] = [
+      "21:9", "16:9", "4:3", "1:1", "3:4", "9:16",
+    ];
+    const requestedAspect = effectiveW > 0 && effectiveH > 0 ? effectiveW / effectiveH : 16 / 9;
+    let nearestRatio: HappywanFixedAspectRatio = "16:9";
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const candidate of fixedRatios) {
+      const [rw, rh] = candidate.split(":").map(Number);
+      const distance = Math.abs(Math.log(requestedAspect / (rw / rh)));
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        nearestRatio = candidate;
+      }
+    }
+    const bucket = HAPPYWAN_DIMENSIONS[tier][nearestRatio];
+    return { width: bucket.width, height: bucket.height };
+  }
+
   // Resolution tier logic: snap shorter side to a fixed tier (e.g. LTX 2.3:
   // 1088/768, MiniMax H3: 768, H3 two-stage: 768/544/384). Explicit supported tiers use this same
   // path so their canonical landscape/portrait dimensions remain exact.

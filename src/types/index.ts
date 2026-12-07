@@ -433,6 +433,12 @@ export interface VideoCostEstimateParams
    */
   referenceImageCount?: number;
 
+  /**
+   * HappyWan loose-reference operation mode ('reference' | 'edit' | 'extend').
+   * Forwarded for accurate cost estimation (e.g. edit billing).
+   */
+  referenceTaskType?: 'reference' | 'edit' | 'extend';
+
   /** Token type for estimate */
   tokenType?: TokenType;
 }

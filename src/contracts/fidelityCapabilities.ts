@@ -138,7 +138,7 @@ function happywan(model: string): FidelityCapabilities {
     maxTotal: 70,
     labelledRoles: ['reference'],
     anchorsExcludeReferences: true,
-    lastFrameNeedsFirst: true,
+    lastFrameNeedsFirst: false,
     negativeField: false,
     output: 'native-script',
     maxPromptCharacters: 25_000,

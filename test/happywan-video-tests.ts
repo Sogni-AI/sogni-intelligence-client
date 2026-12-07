@@ -6,6 +6,7 @@ import {
   HAPPYWAN_SUPPORTED_RATIOS,
   HAPPYWAN_VIDEO_MODEL_ID,
   HAPPYWAN_VIDEO_MODELS,
+  calculateVideoDimensions,
   getHappywanModelSettings,
   getVideoModelConfig,
   isHappywanVideoModelId,
@@ -15,11 +16,14 @@ import {
 import {
   HAPPYWAN_PRIME_WORKFLOW_MODEL,
   HAPPYWAN_WORKFLOW_MODEL,
+  compileForModel,
   formatModelRef,
   getBuiltinVideoModelConfig,
+  inferDefaultVideoSteps,
   isHappywanModel,
   isHappywanModelSelection,
   resolveVideoModelAlias,
+  storyboardAdapterRegistry,
 } from '../src/public-skill-runtime/index.js';
 import { getModelRefFormatResolution } from '../src/skills/asset_reference_management/modelRefRegistry.js';
 import { MODELS_BY_TOOL } from '../src/tools/shared/modelRegistry.js';
@@ -210,12 +214,73 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
     true,
   );
   const fidelity = resolveFidelityCapabilities('happywan-prime', 'video');
-  expect('fidelity capabilities family and maxTotal', [fidelity.family, fidelity.displayName, fidelity.maxTotal, fidelity.maxPromptCharacters], [
+  expect('fidelity capabilities family, lastFrameNeedsFirst, and maxTotal', [fidelity.family, fidelity.displayName, fidelity.lastFrameNeedsFirst, fidelity.maxTotal, fidelity.maxPromptCharacters], [
     'happywan',
     'HappyWan Prime',
+    false,
     70,
     25_000,
   ]);
+
+  // Constant-area calculateVideoDimensions buckets (prevents 1:1 1080p->720p & 720p->480p downgrades)
+  expect('calculateVideoDimensions 1:1 1080p -> 1440x1440', calculateVideoDimensions(1024, 1024, 1080, 'happywan', '1:1'), { width: 1440, height: 1440 });
+  expect('calculateVideoDimensions 1:1 720p -> 960x960', calculateVideoDimensions(1024, 1024, 720, 'happywan', '1:1'), { width: 960, height: 960 });
+  expect('calculateVideoDimensions 1:1 480p -> 640x640', calculateVideoDimensions(1024, 1024, 480, 'happywan-prime', '1:1'), { width: 640, height: 640 });
+  expect('calculateVideoDimensions 21:9 1080p -> 2206x946', calculateVideoDimensions(1920, 1080, 1080, 'happywan', '21:9'), { width: 2206, height: 946 });
+  expect('calculateVideoDimensions 4:3 1080p -> 1664x1248', calculateVideoDimensions(1920, 1080, 1080, 'happywan-prime', '4:3'), { width: 1664, height: 1248 });
+  expect('calculateVideoDimensions 9:16 720p -> 720x1280', calculateVideoDimensions(1080, 1920, 720, 'happywan', '9:16'), { width: 720, height: 1280 });
+  expect('calculateVideoDimensions explicit exact size bypasses bucket', calculateVideoDimensions(1280, 720, undefined, 'happywan', '1000x1000'), { width: 1000, height: 1000 });
+
+  // Vendor step-free models return undefined from inferDefaultVideoSteps
+  expect('inferDefaultVideoSteps happywan is undefined', inferDefaultVideoSteps('happywan'), undefined);
+  expect('inferDefaultVideoSteps happywan-prime is undefined', inferDefaultVideoSteps('happywan-prime'), undefined);
+  expect('inferDefaultVideoSteps wan3.0-video is undefined', inferDefaultVideoSteps('wan3.0-video'), undefined);
+
+  // Public storyboard adapter registration
+  expect('storyboardAdapterRegistry resolves happywan', storyboardAdapterRegistry.getAdapter('happywan')?.modelId, 'happywan');
+  expect('storyboardAdapterRegistry resolves happywan-prime', storyboardAdapterRegistry.getAdapter('happywan-prime')?.modelId, 'happywan');
+  const demoScene = {
+    id: 's1',
+    index: 1,
+    title: 'Opening',
+    durationSec: 12,
+    purpose: 'Hook',
+    visual: 'Rainy street',
+    action: 'Courier sprints',
+    camera: 'Low tracking shot',
+    lighting: 'Neon reflections',
+    dialogue: '',
+    voiceoverLines: [],
+    audioSfx: [],
+    music: '',
+    referenceUsage: [],
+    textInImage: [],
+    visibleText: [],
+    mustAvoid: [],
+  };
+  const compiled = compileForModel('happywan-prime', {
+    title: 'Demo',
+    durationSec: 12,
+    outputAspectRatio: '21:9',
+    frameAspectRatio: '21:9',
+    targetVideoAspectRatio: '21:9',
+    creativeBrief: {
+      concept: 'Neon city',
+      visualQualityBar: 'cinematic',
+      mustInclude: [],
+      mustAvoid: [],
+      brandRules: [],
+    },
+    references: [],
+    voiceover: { fullScript: '', lines: [] },
+    scenes: [demoScene],
+    transitions: [],
+    audio: { musicArc: '', globalSfxPalette: [] },
+  } as unknown as Parameters<typeof compileForModel>[1], {
+    stage: 'scene_clip',
+    scene: demoScene as unknown as Parameters<typeof compileForModel>[2]['scene'],
+  });
+  expect('compileForModel happywan-prime args', [compiled.args.videoModel, compiled.args.duration, compiled.args.aspectRatio], ['happywan-prime', 12, '21:9']);
 
   // Tool registry & definitions
   for (const toolName of ['generate_video', 'animate_photo', 'sound_to_video', 'video_to_video']) {

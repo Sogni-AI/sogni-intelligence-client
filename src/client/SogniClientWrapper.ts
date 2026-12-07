@@ -812,9 +812,10 @@ export class SogniClientWrapper extends EventEmitter {
         ? params.frames
         : this.calculateVideoFrames(params.modelId, duration, fps);
 
-    const { modelId, ...estimateParams } = params;
+    const { modelId, referenceTaskType, ...estimateParams } = params;
     return this.client!.projects.estimateVideoCost({
       ...estimateParams,
+      ...(referenceTaskType ? { referenceTaskType } : {}),
       tokenType,
       model: modelId,
       width: params.width,
@@ -824,7 +825,7 @@ export class SogniClientWrapper extends EventEmitter {
       fps,
       steps: params.steps,
       numberOfMedia,
-    });
+    } as Parameters<SogniClient['projects']['estimateVideoCost']>[0]);
   }
 
   /**

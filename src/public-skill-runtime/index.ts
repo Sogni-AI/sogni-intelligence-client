@@ -1764,6 +1764,60 @@ const PUBLIC_WAN_ADAPTER: PublicStoryboardAdapter = {
   },
 };
 
+const PUBLIC_HAPPYWAN_ADAPTER: PublicStoryboardAdapter = {
+  modelId: 'happywan',
+  name: 'HappyWan',
+  supportedStages: ['storyboard_image', 'scene_clip'],
+  compile(storyboard, input) {
+    const requested = input.options?.requestedModelId;
+    const normalizedRequested = typeof requested === 'string'
+      ? requested.trim().toLowerCase().replace(/[\s_]+/g, '-')
+      : '';
+    const videoModel = normalizedRequested === 'happywan-prime'
+      || normalizedRequested === 'happy-wan-prime'
+      || normalizedRequested === 'happywan-fast'
+      || normalizedRequested === 'happywan-1.0-prime'
+      ? HAPPYWAN_PRIME_WORKFLOW_MODEL
+      : HAPPYWAN_WORKFLOW_MODEL;
+    const aspectRatio = ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'].includes(storyboard.targetVideoAspectRatio)
+      ? storyboard.targetVideoAspectRatio
+      : '16:9';
+    if (input.stage === 'storyboard_image') {
+      return {
+        stage: 'storyboard_image',
+        prompt: compileStoryboardImagePromptFromProject(storyboard),
+        args: {
+          videoModel,
+          aspectRatio,
+          skipPromptProcessing: true,
+          expandPrompt: false,
+        },
+      };
+    }
+    if (input.stage === 'scene_clip') {
+      const scene = requireStoryboardScene('HAPPYWAN_ADAPTER', input);
+      const referenceTag = input.primaryReferenceTag ?? formatModelRef('happywan', 1, 'image');
+      return {
+        stage: 'scene_clip',
+        prompt: compileSeedanceSceneClipPromptFromProject(storyboard, scene, referenceTag),
+        args: {
+          videoModel,
+          duration: Math.max(2, Math.min(45, Math.round(scene.durationSec ?? 5))),
+          aspectRatio,
+          sourceImageIndex: 0,
+          frameRole: 'start',
+          skipPromptProcessing: true,
+          expandPrompt: false,
+        },
+      };
+    }
+    throw new StoryboardAdapterUnsupportedStageError('happywan', input.stage);
+  },
+  getSystemPromptGuidance() {
+    return 'HAPPYWAN STORYBOARD VIDEO: Use exact model id "happywan" or "happywan-prime". Supports 2-45s at fixed 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16, native audio toggle, mp4/mov, returnLastFrame, first/last/last-only frames, and bare Image 1 / Video 1 / Audio 1 loose references (including storyboard grids and untextured 3D renders).';
+  },
+};
+
 const PUBLIC_STORYBOARD_ADAPTERS = [
   PUBLIC_SEEDANCE_ADAPTER,
   PUBLIC_GPT_IMAGE_2_ADAPTER,
@@ -1772,6 +1826,7 @@ const PUBLIC_STORYBOARD_ADAPTERS = [
   PUBLIC_LTX25_ADAPTER,
   PUBLIC_LTX23_ADAPTER,
   PUBLIC_WAN_ADAPTER,
+  PUBLIC_HAPPYWAN_ADAPTER,
 ];
 
 export function composeAdapterPromptGuidance(adapters: ReadonlyArray<PublicStoryboardAdapter> = PUBLIC_STORYBOARD_ADAPTERS): string {
@@ -1840,6 +1895,7 @@ export const storyboardAdapterRegistry: StoryboardAdapterRegistryLike = {
     if (videoFamily === 'ltx25') return PUBLIC_LTX25_ADAPTER;
     if (videoFamily === 'ltx23' || videoFamily === 'ltx2') return PUBLIC_LTX23_ADAPTER;
     if (videoFamily === 'wan22') return PUBLIC_WAN_ADAPTER;
+    if (videoFamily === 'happywan') return PUBLIC_HAPPYWAN_ADAPTER;
     return null;
   },
   list() {
@@ -9526,7 +9582,7 @@ export function buildStoryboardVideoHostedToolSequenceInput(
 
 export function inferDefaultVideoSteps(modelId: string | null | undefined): number | undefined {
   const id = (modelId || '').toLowerCase();
-  if (isSeedanceModel(id)) return undefined;
+  if (isSeedanceModel(id) || isHappywanModel(id) || isWan3Model(id)) return undefined;
   if (isLtx2Model(id) && id.includes('distilled')) return 8;
   if (id.includes('lightx2v')) return 4;
   // FastH3 Reference ends in _turbo but is its own 8-step checkpoint.
