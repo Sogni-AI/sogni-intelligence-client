@@ -110,6 +110,8 @@ test('getModelPromptGuide resolves model ids and aliases with Sogni\'s resolvers
     ['wan3-enhanced', 'r2v', 'wan-3 r2v'],
     ['happywan', undefined, 'happywan t2v'],
     ['happywan-prime', 'r2v', 'happywan r2v'],
+    ['happywan-uncensored', undefined, 'happywan t2v'],
+    ['happywan-prime-uncensored', 'r2v', 'happywan r2v'],
     ['happywan-fast', 'v2v', 'happywan v2v'],
     ['happywan', 'extend', 'happywan extend'],
     ['minimax-h3', undefined, 'minimax-h3 t2v'],

@@ -124,11 +124,15 @@ const WAN3_ENHANCED = new Set(['wan3-enhanced', 'wan3.0-enhanced', 'wan3-spicy',
 
 function happywan(model: string): FidelityCapabilities {
   const normalized = model.trim().toLowerCase().replace(/[\s_.]+/g, '-');
-  const prime = normalized.includes('prime') || normalized.includes('fast');
+  const prime = normalized.includes('prime') || normalized.includes('fast') || normalized.includes('turbo');
+  const uncensored = normalized.includes('uncensored') || normalized.includes('spicy');
+  const displayName = prime
+    ? (uncensored ? 'HappyWan Prime Uncensored' : 'HappyWan Prime')
+    : (uncensored ? 'HappyWan Uncensored' : 'HappyWan');
   return declare({
     ...NONE,
     family: 'happywan',
-    displayName: prime ? 'HappyWan Prime' : 'HappyWan',
+    displayName,
     operation: 'video',
     kinds: {
       image: { roles: ['first_frame', 'last_frame', 'reference'], max: 50, label: 'Image {n}' },

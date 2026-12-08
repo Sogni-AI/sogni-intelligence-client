@@ -1237,7 +1237,7 @@ export const VIDEO_GENERATION_SKILL: SkillManifest = {
     'Every regular Seedance model (seedance2-5, seedance2, seedance2-mini) takes photos and clips of real people once the account has accepted that same one-time likeness agreement, and never requires it otherwise. When one of them refuses an input because it may contain a real person, first offer the agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.',
     'Seedance 2.0 Mini Uncensored uses selector seedance2-mini-uncensored (Sogni model id seedance-2-0-mini-uncensored): the same modes, 480p/720p, 4-15 seconds at 24 fps and reference limits as seedance2-mini. Use it only when the user asks for Seedance 2.0 Mini Uncensored, Seedance Mini Uncensored, or Seedance Mini Spicy, and never swap it for seedance2-mini or seedance2-5-uncensored. It shares the Seedance 2.5 Uncensored likeness and consent agreement, so error 4103 means the account has not accepted it: tell the user to accept it in the Sogni app and do not retry.',
     'Wan 3.0 Enhanced uses exact Sogni model id wan3.0-spicy-video (MuleRouter provider id w3.0-video): 2-30 seconds at 30 fps, 480p/720p/1080p, native audio, prompt expansion, adaptive/fixed ratios, and up to 10 image/5 video/5 audio references. First/last-frame mode and loose-reference mode are mutually exclusive. It has no document/web context, negative prompt, source-video edit, or extend mode.',
-    'HappyWan (happywan) and HappyWan Prime (happywan-prime) are Alibaba unified multimodal video models: 2-45 seconds at fixed 24 fps, 480p/720p/1080p, ratios adaptive/21:9/16:9/4:3/1:1/3:4/9:16, native audio toggle, mp4/mov output, optional returnLastFrame export, and up to 50 images, 10 videos (<=45s total), and 10 audios (<=45s total), capped at 70 total references (no document/web context). First/last-frame anchors and loose references are mutually exclusive. Supports native reference, edit, and extend task types and accepts real human faces without a likeness agreement.',
+    'HappyWan (happywan), HappyWan Prime (happywan-prime), HappyWan Uncensored (happywan-uncensored, only when requested), and HappyWan Prime Uncensored (happywan-prime-uncensored, only when requested) are unified multimodal video models: 2-45 seconds at fixed 24 fps, 480p/720p/1080p, ratios adaptive/21:9/16:9/4:3/1:1/3:4/9:16, native audio toggle, mp4/mov output, optional returnLastFrame export, and up to 50 images, 10 videos (<=45s total), and 10 audios (<=45s total), capped at 70 total references (no document/web context). First/last-frame anchors and loose references are mutually exclusive. Supports native reference, edit, and extend task types and accepts real human faces without a likeness agreement. Never swap uncensored selectors in for happywan or happywan-prime unless requested.',
     'For unspecified MiniMax Reference to Video, follow the session routing when supplied. Otherwise use Balanced (minimax-h3-r2v-balanced; minimax-h3-r2v-balanced-2stage for two-stage, 1080p or 2K). Honor explicit model choices.',
     'MiniMax H3 two-stage: 1080p and 2K H3 delivery is its own selector, not an option. minimax-h3-fasth3-t2v-turbo-2stage on generate_video (animate_photo carries minimax-h3-fasth3-i2v-turbo-2stage and minimax-h3-fasth3-flf2v-turbo-2stage) renders the FastH3 canvas, then the worker enlarges it 2x and refines it, so the clip is delivered at twice the canvas with the same length and audio. targetResolution names the delivered class: 1080 renders a 544px short-edge canvas (960x544 becomes 1920x1088) for 10 Spark per second, 1440 or omitted renders the 768p canvas for 2K (1344x768 becomes 2688x1536) for 16 Spark per second, and 720 renders a 384px canvas (672x384 becomes 1344x768) for the regular FastH3 price of 4 Spark per second. Choose it when the user asks for 1080p, 1440p or 2K H3 output, for two-stage output, or for the sharpest/best H3 quality, and send the same prompt contract, durations and LoRAs as the matching FastH3 selector; keep ordinary 768p FastH3 output on the regular FastH3 selector at targetResolution 768. Reference-to-video has its own two-stage selectors on generate_video: minimax-h3-r2v-2stage (Standard, 20 steps) and minimax-h3-r2v-balanced-2stage (Balanced, 8 steps) take exactly the references, prompt contract, durations and LoRAs of minimax-h3-r2v and minimax-h3-r2v-balanced, deliver twice the canvas, and read targetResolution the same way; each bills its tier\'s rate plus the two-stage surcharge of the delivered class. Keep the one-stage R2V selectors for ordinary 768p output. FastH3 Reference is the FastH3 tier\'s reference-to-video: minimax-h3-fasth3-r2v-turbo takes the same references, prompt contract, durations, catalog LoRAs and Personal LoRAs as minimax-h3-r2v, and minimax-h3-fasth3-r2v-turbo-2stage is its two-stage form, read the same way.',
     `${MINIMAX_H3_KEYFRAMES_GUIDANCE} On generate_video only the MiniMax H3 reference-to-video selectors take keyframes, never text-to-video; the keyframe images are not references and do not go in referenceImageIndices.`,
@@ -1773,12 +1773,13 @@ const PUBLIC_HAPPYWAN_ADAPTER: PublicStoryboardAdapter = {
     const normalizedRequested = typeof requested === 'string'
       ? requested.trim().toLowerCase().replace(/[\s_]+/g, '-')
       : '';
-    const videoModel = normalizedRequested === 'happywan-prime'
-      || normalizedRequested === 'happy-wan-prime'
-      || normalizedRequested === 'happywan-fast'
-      || normalizedRequested === 'happywan-1.0-prime'
-      ? HAPPYWAN_PRIME_WORKFLOW_MODEL
-      : HAPPYWAN_WORKFLOW_MODEL;
+    const resolvedAlias = normalizedRequested ? VIDEO_MODEL_ALIASES[normalizedRequested] : undefined;
+    const videoModel =
+      resolvedAlias === HAPPYWAN_PRIME_WORKFLOW_MODEL ||
+      resolvedAlias === HAPPYWAN_UNCENSORED_WORKFLOW_MODEL ||
+      resolvedAlias === HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL
+        ? resolvedAlias
+        : HAPPYWAN_WORKFLOW_MODEL;
     const aspectRatio = ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'].includes(storyboard.targetVideoAspectRatio)
       ? storyboard.targetVideoAspectRatio
       : '16:9';
@@ -1814,7 +1815,7 @@ const PUBLIC_HAPPYWAN_ADAPTER: PublicStoryboardAdapter = {
     throw new StoryboardAdapterUnsupportedStageError('happywan', input.stage);
   },
   getSystemPromptGuidance() {
-    return 'HAPPYWAN STORYBOARD VIDEO: Use exact model id "happywan" or "happywan-prime". Supports 2-45s at fixed 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16, native audio toggle, mp4/mov, returnLastFrame, first/last/last-only frames, and bare Image 1 / Video 1 / Audio 1 loose references (including storyboard grids and untextured 3D renders).';
+    return 'HAPPYWAN STORYBOARD VIDEO: Use exact model id "happywan", "happywan-prime", "happywan-uncensored" (only when requested), or "happywan-prime-uncensored" (only when requested). Supports 2-45s at fixed 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16, native audio toggle, mp4/mov, returnLastFrame, first/last/last-only frames, and bare Image 1 / Video 1 / Audio 1 loose references (including storyboard grids and untextured 3D renders).';
   },
 };
 
@@ -2090,9 +2091,11 @@ export const HAPPYHORSE_WORKFLOW_MODELS = Object.freeze({
 export const WAN3_WORKFLOW_MODEL = 'wan3.0-video';
 export const WAN3_ENHANCED_WORKFLOW_MODEL = 'wan3.0-spicy-video';
 
-// HappyWan & HappyWan Prime: Alibaba unified multimodal video models (24 fps, 2-45s).
+// HappyWan, HappyWan Prime, and Uncensored variants: unified multimodal video models (24 fps, 2-45s).
 export const HAPPYWAN_WORKFLOW_MODEL = 'happywan';
 export const HAPPYWAN_PRIME_WORKFLOW_MODEL = 'happywan-prime';
+export const HAPPYWAN_UNCENSORED_WORKFLOW_MODEL = 'happywan-uncensored';
+export const HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL = 'happywan-prime-uncensored';
 
 export const VIDEO_MODEL_REGISTRY = Object.freeze({
   [LTX23_WORKFLOW_MODELS.t2v]: {
@@ -2430,6 +2433,34 @@ export const VIDEO_MODEL_REGISTRY = Object.freeze({
     minFrames: 49,
     maxFrames: 1081,
     supportsNativeAudio: true
+  },
+  [HAPPYWAN_UNCENSORED_WORKFLOW_MODEL]: {
+    workflow: 't2v',
+    family: 'happywan',
+    defaultWidth: 1920,
+    defaultHeight: 1080,
+    minDimension: 432,
+    maxDimension: 2206,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    supportsNativeAudio: true
+  },
+  [HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL]: {
+    workflow: 't2v',
+    family: 'happywan',
+    defaultWidth: 1920,
+    defaultHeight: 1080,
+    minDimension: 432,
+    maxDimension: 2206,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    supportsNativeAudio: true
   }
 } satisfies Record<string, SkillVideoModelConfig>);
 
@@ -2583,7 +2614,19 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'happywan-prime': HAPPYWAN_PRIME_WORKFLOW_MODEL,
   'happy-wan-prime': HAPPYWAN_PRIME_WORKFLOW_MODEL,
   'happywan-fast': HAPPYWAN_PRIME_WORKFLOW_MODEL,
-  'happywan-1.0-prime': HAPPYWAN_PRIME_WORKFLOW_MODEL
+  'happywan-1.0-prime': HAPPYWAN_PRIME_WORKFLOW_MODEL,
+  'happywan-uncensored': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happy-wan-uncensored': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-1.0-uncensored': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-spicy': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-video-uncensored': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-standard-uncensored': HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-prime-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  'happy-wan-prime-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-fast-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-turbo-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-1.0-prime-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  'happywan-prime-spicy': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL
 } satisfies Record<string, string>);
 
 export const QUALITY_TIERS = Object.freeze({

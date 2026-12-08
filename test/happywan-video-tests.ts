@@ -1,20 +1,25 @@
 import {
   HAPPYWAN_DIMENSIONS,
+  HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
   HAPPYWAN_PRIME_VIDEO_MODEL_ID,
   HAPPYWAN_REFERENCE_LIMITS,
   HAPPYWAN_RESOLUTIONS,
   HAPPYWAN_SUPPORTED_RATIOS,
+  HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
   HAPPYWAN_VIDEO_MODEL_ID,
   HAPPYWAN_VIDEO_MODELS,
   calculateVideoDimensions,
   getHappywanModelSettings,
   getVideoModelConfig,
+  isHappywanUncensoredVideoModelId,
   isHappywanVideoModelId,
   resolveHappywanResolution,
   resolveHappywanVideoModelId,
 } from '../src/media/videoSettings.js';
 import {
+  HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
   HAPPYWAN_PRIME_WORKFLOW_MODEL,
+  HAPPYWAN_UNCENSORED_WORKFLOW_MODEL,
   HAPPYWAN_WORKFLOW_MODEL,
   compileForModel,
   formatModelRef,
@@ -32,6 +37,9 @@ import { definition as animatePhotoDefinition } from '../src/tools/definitions/a
 import { definition as soundToVideoDefinition } from '../src/tools/definitions/sound-to-video/definition.js';
 import { definition as videoToVideoDefinition } from '../src/tools/definitions/video-to-video/definition.js';
 import { definition as extendVideoDefinition } from '../src/tools/definitions/extend-video/definition.js';
+import { definition as replaceVideoSegmentDefinition } from '../src/tools/definitions/replace-video-segment/definition.js';
+import { HAPPYWAN_PROMPT_GUIDES } from '../src/prompt-guides/happywan.js';
+import { PROMPT_CONTRACTS } from '../src/contracts/data/promptContracts.js';
 import {
   HAPPYWAN_LOOSE_REFERENCE_LIMITS,
   HAPPYWAN_REFERENCE_DURATION_LIMITS,
@@ -65,8 +73,12 @@ function expect(name: string, actual: unknown, expected: unknown): void {
 export function runHappywanVideoTests(): { passed: number; failed: number } {
   expect('canonical standard model id', HAPPYWAN_VIDEO_MODEL_ID, 'happywan');
   expect('canonical prime model id', HAPPYWAN_PRIME_VIDEO_MODEL_ID, 'happywan-prime');
+  expect('canonical uncensored model id', HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID, 'happywan-uncensored');
+  expect('canonical prime uncensored model id', HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID, 'happywan-prime-uncensored');
   expect('runtime standard model id', HAPPYWAN_WORKFLOW_MODEL, 'happywan');
   expect('runtime prime model id', HAPPYWAN_PRIME_WORKFLOW_MODEL, 'happywan-prime');
+  expect('runtime uncensored model id', HAPPYWAN_UNCENSORED_WORKFLOW_MODEL, 'happywan-uncensored');
+  expect('runtime prime uncensored model id', HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL, 'happywan-prime-uncensored');
 
   // Alias resolution
   expect('happy-wan alias', resolveVideoModelAlias('happy-wan'), 'happywan');
@@ -74,11 +86,23 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
   expect('happywan-standard alias', resolveVideoModelAlias('happywan-standard'), 'happywan');
   expect('happywan-fast alias', resolveVideoModelAlias('happywan-fast'), 'happywan-prime');
   expect('happy-wan-prime alias', resolveVideoModelAlias('happy-wan-prime'), 'happywan-prime');
+  expect('happywan-uncensored alias', resolveVideoModelAlias('happywan-uncensored'), 'happywan-uncensored');
+  expect('happywan-spicy alias', resolveVideoModelAlias('happywan-spicy'), 'happywan-uncensored');
+  expect('happy-wan-uncensored alias', resolveVideoModelAlias('happy-wan-uncensored'), 'happywan-uncensored');
+  expect('happywan-prime-uncensored alias', resolveVideoModelAlias('happywan-prime-uncensored'), 'happywan-prime-uncensored');
+  expect('happywan-prime-spicy alias', resolveVideoModelAlias('happywan-prime-spicy'), 'happywan-prime-uncensored');
+  expect('happywan-turbo-uncensored alias', resolveVideoModelAlias('happywan-turbo-uncensored'), 'happywan-prime-uncensored');
   expect('isHappywanModel', isHappywanModel('happywan-prime'), true);
+  expect('isHappywanModel uncensored', isHappywanModel('happywan-uncensored'), true);
+  expect('isHappywanModel prime uncensored', isHappywanModel('happywan-prime-uncensored'), true);
   expect('isHappywanModelSelection', isHappywanModelSelection('happywan-fast'), true);
   expect('isHappywanVideoModel helper', isHappywanVideoModel('happywan'), true);
+  expect('isHappywanVideoModel helper uncensored', isHappywanVideoModel('happywan-uncensored'), true);
   expect('isHappywanVideoModelId', isHappywanVideoModelId('happywan-prime'), true);
+  expect('isHappywanUncensoredVideoModelId true', isHappywanUncensoredVideoModelId('happywan-spicy'), true);
+  expect('isHappywanUncensoredVideoModelId false', isHappywanUncensoredVideoModelId('happywan'), false);
   expect('resolveHappywanVideoModelId', resolveHappywanVideoModelId('happywan-fast'), 'happywan-prime');
+  expect('resolveHappywanVideoModelId uncensored', resolveHappywanVideoModelId('happywan-prime-spicy'), 'happywan-prime-uncensored');
 
   // Runtime & media settings
   const runtime = getBuiltinVideoModelConfig('happywan-prime');
@@ -95,7 +119,12 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
   const primeSettings = getHappywanModelSettings('happywan-prime');
   expect('prime settings tier', primeSettings?.tier, 'prime');
   expect('prime settings duration', [primeSettings?.minDuration, primeSettings?.maxDuration], [2, 45]);
-  expect('catalog keys', Object.keys(HAPPYWAN_VIDEO_MODELS), ['happywan', 'happywan-prime']);
+  expect('catalog keys', Object.keys(HAPPYWAN_VIDEO_MODELS), [
+    'happywan',
+    'happywan-prime',
+    'happywan-uncensored',
+    'happywan-prime-uncensored',
+  ]);
 
   // Dimensions & resolution buckets
   expect('resolutions', HAPPYWAN_RESOLUTIONS, ['480p', '720p', '1080p']);
@@ -221,6 +250,8 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
     70,
     25_000,
   ]);
+  expect('fidelity displayName uncensored', resolveFidelityCapabilities('happywan-uncensored', 'video').displayName, 'HappyWan Uncensored');
+  expect('fidelity displayName prime uncensored', resolveFidelityCapabilities('happywan-prime-uncensored', 'video').displayName, 'HappyWan Prime Uncensored');
 
   // Constant-area calculateVideoDimensions buckets (prevents 1:1 1080p->720p & 720p->480p downgrades)
   expect('calculateVideoDimensions 1:1 1080p -> 1440x1440', calculateVideoDimensions(1024, 1024, 1080, 'happywan', '1:1'), { width: 1440, height: 1440 });
@@ -285,9 +316,11 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
   // Tool registry & definitions
   for (const toolName of ['generate_video', 'animate_photo', 'sound_to_video', 'video_to_video']) {
     expect(
-      `${toolName} exposes happywan and happywan-prime`,
+      `${toolName} exposes all four happywan variants`,
       MODELS_BY_TOOL[toolName]?.some(option => option.key === 'happywan') &&
-        MODELS_BY_TOOL[toolName]?.some(option => option.key === 'happywan-prime'),
+        MODELS_BY_TOOL[toolName]?.some(option => option.key === 'happywan-prime') &&
+        MODELS_BY_TOOL[toolName]?.some(option => option.key === 'happywan-uncensored') &&
+        MODELS_BY_TOOL[toolName]?.some(option => option.key === 'happywan-prime-uncensored'),
       true,
     );
   }
@@ -297,15 +330,45 @@ export function runHappywanVideoTests(): { passed: number; failed: number } {
     soundToVideoDefinition,
     videoToVideoDefinition,
     extendVideoDefinition,
+    replaceVideoSegmentDefinition,
   ]) {
     const props = def.function.parameters.properties as Record<string, { enum?: string[] }>;
     const enumValues = props.videoModel?.enum ?? [];
     expect(
-      `${def.function.name} definition includes happywan and happywan-prime`,
-      enumValues.includes('happywan') && enumValues.includes('happywan-prime'),
+      `${def.function.name} definition includes all four happywan variants`,
+      enumValues.includes('happywan') &&
+        enumValues.includes('happywan-prime') &&
+        enumValues.includes('happywan-uncensored') &&
+        enumValues.includes('happywan-prime-uncensored'),
       true,
     );
   }
+
+  // Prompt guide & prompt contract recommend happywan-uncensored before wan3.0-spicy-video and never leak upstream vendor names
+  const happywanGuideNotes = HAPPYWAN_PROMPT_GUIDES.happywan.t2v.notes.join(' ');
+  expect(
+    'prompt guide recommends happywan-uncensored before wan3.0-spicy-video',
+    happywanGuideNotes.indexOf('happywan-uncensored') > -1 &&
+      happywanGuideNotes.indexOf('happywan-uncensored') < happywanGuideNotes.indexOf('wan3.0-spicy-video'),
+    true,
+  );
+  expect(
+    'prompt guide omits upstream vendor names',
+    !/MioRouter|mtree|Strawberry1\.0/i.test(happywanGuideNotes),
+    true,
+  );
+  const genContract = PROMPT_CONTRACTS.find(c => c.toolName === 'generate_video')?.baseDescription ?? '';
+  expect(
+    'generate_video prompt contract recommends happywan-uncensored before wan3.0-spicy-video',
+    genContract.indexOf('happywan-uncensored') > -1 &&
+      genContract.indexOf('happywan-uncensored') < genContract.indexOf('wan3.0-spicy-video'),
+    true,
+  );
+  expect(
+    'generate_video prompt contract omits upstream vendor names',
+    !/MioRouter|mtree|Strawberry1\.0/i.test(genContract),
+    true,
+  );
   const genProps = generateVideoDefinition.function.parameters.properties as Record<string, { enum?: string[] }>;
   expect('generate_video exposes referenceTaskType enum', genProps.referenceTaskType?.enum, ['reference', 'edit', 'extend']);
 

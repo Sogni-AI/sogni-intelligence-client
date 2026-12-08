@@ -38,22 +38,43 @@ for (const file of manifestFiles) {
         ...(Array.isArray(model.enum) ? model.enum : []),
         'wan3.0-spicy-video',
       ])];
-      const happywanSelectors = ['happywan', 'happywan-prime'].filter((id) => !values.includes(id));
+      const happywanSelectors = [
+        'happywan',
+        'happywan-prime',
+        'happywan-uncensored',
+        'happywan-prime-uncensored',
+      ].filter((id) => !values.includes(id));
       if (happywanSelectors.length > 0) {
+        const afterHappywan = values.indexOf('happywan-prime');
         const afterWan3 = values.indexOf('wan3.0-spicy-video');
-        values.splice(afterWan3 === -1 ? values.length : afterWan3 + 1, 0, ...happywanSelectors);
+        const anchor = afterHappywan !== -1 ? afterHappywan : afterWan3;
+        values.splice(anchor === -1 ? values.length : anchor + 1, 0, ...happywanSelectors);
       }
       model.enum = values;
     }
-    for (const toolName of ['video_to_video', 'extend_video']) {
+    for (const toolName of ['video_to_video', 'extend_video', 'replace_video_segment']) {
       const tool = manifest.tools?.find((candidate) => candidate?.function?.name === toolName);
       const model = tool?.function?.parameters?.properties?.videoModel;
       if (!model) continue;
-      model.enum = [...new Set([
-        ...(Array.isArray(model.enum) ? model.enum : []),
+      const values = [...(Array.isArray(model.enum) ? model.enum : [])];
+      const happywanSelectors = [
         'happywan',
         'happywan-prime',
-      ])];
+        'happywan-uncensored',
+        'happywan-prime-uncensored',
+      ].filter((id) => !values.includes(id));
+      if (happywanSelectors.length > 0) {
+        const afterHappywan = values.indexOf('happywan-prime');
+        const beforeH3Control = values.indexOf('minimax-h3-control');
+        const insertAt =
+          afterHappywan !== -1
+            ? afterHappywan + 1
+            : beforeH3Control !== -1
+              ? beforeH3Control
+              : values.length;
+        values.splice(insertAt, 0, ...happywanSelectors);
+      }
+      model.enum = values;
     }
     // FastH3 Reference (minimax-h3-fastvideo-omni-int8_r2v_turbo) gives the
     // FastH3 tier a reference-to-video selector. Until the pinned protocol

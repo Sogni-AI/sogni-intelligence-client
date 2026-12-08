@@ -41,7 +41,7 @@ const H3_LORA_SELECTORS = [
 ] as const;
 
 const WAN3_VIDEO_MODEL_GUIDANCE =
-  '"wan3.0-video" is regular Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, first/last frames, and loose multimodal references. Frame-anchor and loose-reference modes are mutually exclusive. Enhanced has no document/web context. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes. "happywan" (HappyWan Standard) and "happywan-prime" (HappyWan Prime, faster) support first-frame and first+last-frame generation at 2-45s, fixed 24 fps, 480p/720p/1080p, native audio toggle, mp4/mov output, optional returnLastFrame export, and regular human faces without a likeness agreement.';
+  '"wan3.0-video" is regular Wan 3 and "wan3.0-spicy-video" is MuleRouter w3.0-video. Both support 2-30s at 30 fps, optional native audio, prompt expansion, 480p/720p/1080p, adaptive/fixed ratios, first/last frames, and loose multimodal references. Frame-anchor and loose-reference modes are mutually exclusive. Enhanced has no document/web context. Do not send negativePrompt; video references are loose conditioning, not edit or extend modes. "happywan" (HappyWan Standard), "happywan-prime" (HappyWan Prime, faster), "happywan-uncensored" (HappyWan Uncensored, only when requested), and "happywan-prime-uncensored" (HappyWan Prime Uncensored, only when requested) support first-frame, last-frame-only, and first+last-frame generation at 2-45s, fixed 24 fps, 480p/720p/1080p, native audio toggle, mp4/mov output, optional returnLastFrame export, and regular human faces without a likeness agreement.';
 
 export const definition: ToolDefinition = {
   type: "function",
@@ -115,6 +115,8 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "wan3.0-spicy-video",
             "happywan",
             "happywan-prime",
+            "happywan-uncensored",
+            "happywan-prime-uncensored",
           ],
           description:
             '"ltx25" (default): LTX 2.5 I2V or first/last-frame video with native audio; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflow. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. ' +
@@ -124,7 +126,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, or happywan-prime.",
+            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, happywan-prime, happywan-uncensored, or happywan-prime-uncensored.",
         },
         generateAudio: {
           type: "boolean",
@@ -248,6 +250,6 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
 };
 
 definition.function.description +=
-  ' Wan 3 first-frame and first+last-frame generation is supported with videoModel="wan3.0-video"; HappyWan and HappyWan Prime first-frame and first+last-frame generation is supported with videoModel="happywan" or "happywan-prime".';
+  ' Wan 3 first-frame and first+last-frame generation is supported with videoModel="wan3.0-video"; HappyWan first-frame, last-frame-only, and first+last-frame generation is supported with videoModel="happywan", "happywan-prime", "happywan-uncensored" (only when requested), or "happywan-prime-uncensored" (only when requested).';
 
 definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE}`;

@@ -178,6 +178,18 @@ const HAPPYWAN_MODEL_IDS = normalizedSet([
   'happy-wan-prime',
   'happywan-fast',
   'happywan-1.0-prime',
+  'happywan-uncensored',
+  'happy-wan-uncensored',
+  'happywan-1.0-uncensored',
+  'happywan-spicy',
+  'happywan-video-uncensored',
+  'happywan-standard-uncensored',
+  'happywan-prime-uncensored',
+  'happy-wan-prime-uncensored',
+  'happywan-fast-uncensored',
+  'happywan-turbo-uncensored',
+  'happywan-1.0-prime-uncensored',
+  'happywan-prime-spicy',
 ]);
 
 export function resolveRegisteredVideoModelFamily(

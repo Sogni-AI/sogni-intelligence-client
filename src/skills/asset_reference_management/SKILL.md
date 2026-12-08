@@ -29,7 +29,7 @@ Keep a session-level manifest of every uploaded or generated asset and translate
 | `seedance` (incl. `seedance2`, `seedance2-mini`, `seedance2-5`, Uncensored variants) | `@Image1` | `@Video1` | `@Audio1` |
 | `minimax-h3` (MiniMax H3 reference-to-video, `minimax-h3-r2v*`) | `<Picture 1>` | `<Video 1>` | `<Audio 1>` |
 | `wan3` (`wan3.0-video`, `wan3.0-spicy-video`) | `Image 1` | `Video 1` | `Audio 1` |
-| `happywan` (`happywan`, `happywan-prime`) | `Image 1` | `Video 1` | `Audio 1` |
+| `happywan` (`happywan`, `happywan-prime`, `happywan-uncensored`, `happywan-prime-uncensored`) | `Image 1` | `Video 1` | `Audio 1` |
 | `happyhorse` (HappyHorse 1.1, images only) | `[Image 1]` | — | — |
 | `gpt-image-2`, legacy `flux` | `Image 1` | `Video 1` | `Audio 1` |
 | `flux3-klein` (FLUX 3 Image Klein, `flux-3-klein`) | `the first image`, `the second image`, … | — | — |

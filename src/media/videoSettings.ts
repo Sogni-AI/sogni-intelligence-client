@@ -50,7 +50,9 @@ export type VideoModelId =
   | "wan3.0-video"
   | "wan3.0-spicy-video"
   | "happywan"
-  | "happywan-prime";
+  | "happywan-prime"
+  | "happywan-uncensored"
+  | "happywan-prime-uncensored";
 export type VideoQualityTier = "fast" | "hq" | "pro";
 export type Ltx23Workflow = "t2v" | "i2v" | "a2v" | "ia2v";
 export type Ltx25Workflow = "t2v" | "i2v" | "a2v" | "ia2v" | "v2v";
@@ -1128,6 +1130,44 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
     supportsDocumentReference: false,
     supportsWebpageReference: false,
   },
+  "happywan-uncensored": {
+    model: "happywan-uncensored",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 432,
+    maxDimension: 2206,
+    frameBase: 1,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    nativeAudio: true,
+    supportsAudioToggle: true,
+    supportsAdaptiveRatio: true,
+    supportsSmartDuration: false,
+    supportsPromptExtend: false,
+    supportsWatermark: false,
+    supportsDocumentReference: false,
+    supportsWebpageReference: false,
+  },
+  "happywan-prime-uncensored": {
+    model: "happywan-prime-uncensored",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 432,
+    maxDimension: 2206,
+    frameBase: 1,
+    frameStep: 1,
+    minFrames: 49,
+    maxFrames: 1081,
+    nativeAudio: true,
+    supportsAudioToggle: true,
+    supportsAdaptiveRatio: true,
+    supportsSmartDuration: false,
+    supportsPromptExtend: false,
+    supportsWatermark: false,
+    supportsDocumentReference: false,
+    supportsWebpageReference: false,
+  },
 };
 
 /**
@@ -1400,7 +1440,13 @@ export const WAN3_REFERENCE_LIMITS = Object.freeze({
 // ============================================================================
 export const HAPPYWAN_VIDEO_MODEL_ID = "happywan" as const;
 export const HAPPYWAN_PRIME_VIDEO_MODEL_ID = "happywan-prime" as const;
-export type HappywanModelId = typeof HAPPYWAN_VIDEO_MODEL_ID | typeof HAPPYWAN_PRIME_VIDEO_MODEL_ID;
+export const HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID = "happywan-uncensored" as const;
+export const HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID = "happywan-prime-uncensored" as const;
+export type HappywanModelId =
+  | typeof HAPPYWAN_VIDEO_MODEL_ID
+  | typeof HAPPYWAN_PRIME_VIDEO_MODEL_ID
+  | typeof HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID
+  | typeof HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID;
 export type HappywanResolution = "480p" | "720p" | "1080p";
 export type HappywanAspectRatio = "adaptive" | "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16";
 export type HappywanFixedAspectRatio = Exclude<HappywanAspectRatio, "adaptive">;
@@ -1410,6 +1456,8 @@ export type HappywanReferenceTaskType = "reference" | "edit" | "extend";
 export const HAPPYWAN_MODEL_IDS: readonly HappywanModelId[] = Object.freeze([
   HAPPYWAN_VIDEO_MODEL_ID,
   HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+  HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
 ]);
 
 export const HAPPYWAN_RESOLUTIONS: readonly HappywanResolution[] = Object.freeze([
@@ -1514,8 +1562,13 @@ export function resolveHappywanResolution(
 
 export interface HappywanModelSettings {
   readonly model: HappywanModelId;
-  readonly displayName: "HappyWan" | "HappyWan Prime";
+  readonly displayName:
+    | "HappyWan"
+    | "HappyWan Prime"
+    | "HappyWan Uncensored"
+    | "HappyWan Prime Uncensored";
   readonly tier: "standard" | "prime";
+  readonly uncensored?: boolean;
   readonly fps: 24;
   readonly minDuration: 2;
   readonly maxDuration: 45;
@@ -1587,6 +1640,56 @@ export const HAPPYWAN_VIDEO_MODELS: Readonly<Record<HappywanModelId, HappywanMod
       maxTotalReferences: 70,
       premium: true,
     }),
+    "happywan-uncensored": Object.freeze({
+      model: HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+      displayName: "HappyWan Uncensored",
+      tier: "standard",
+      uncensored: true,
+      fps: 24,
+      minDuration: 2,
+      maxDuration: 45,
+      defaultDuration: 5,
+      maxPromptCharacters: 25_000,
+      resolutions: HAPPYWAN_RESOLUTIONS,
+      supportedRatios: HAPPYWAN_SUPPORTED_RATIOS,
+      outputFormats: HAPPYWAN_OUTPUT_FORMATS,
+      referenceTaskTypes: HAPPYWAN_REFERENCE_TASK_TYPES,
+      nativeAudio: true,
+      supportsAudioToggle: true,
+      supportsReturnLastFrame: true,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceFiles: 0,
+      maxReferenceLinks: 0,
+      maxTotalReferences: 70,
+      premium: true,
+    }),
+    "happywan-prime-uncensored": Object.freeze({
+      model: HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+      displayName: "HappyWan Prime Uncensored",
+      tier: "prime",
+      uncensored: true,
+      fps: 24,
+      minDuration: 2,
+      maxDuration: 45,
+      defaultDuration: 5,
+      maxPromptCharacters: 25_000,
+      resolutions: HAPPYWAN_RESOLUTIONS,
+      supportedRatios: HAPPYWAN_SUPPORTED_RATIOS,
+      outputFormats: HAPPYWAN_OUTPUT_FORMATS,
+      referenceTaskTypes: HAPPYWAN_REFERENCE_TASK_TYPES,
+      nativeAudio: true,
+      supportsAudioToggle: true,
+      supportsReturnLastFrame: true,
+      maxReferenceImages: 50,
+      maxReferenceVideos: 10,
+      maxReferenceAudios: 10,
+      maxReferenceFiles: 0,
+      maxReferenceLinks: 0,
+      maxTotalReferences: 70,
+      premium: true,
+    }),
   });
 
 const HAPPYWAN_MODEL_ALIASES: Readonly<Record<string, HappywanModelId>> = Object.freeze({
@@ -1599,6 +1702,18 @@ const HAPPYWAN_MODEL_ALIASES: Readonly<Record<string, HappywanModelId>> = Object
   "happy-wan-prime": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
   "happywan-fast": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
   "happywan-1-0-prime": HAPPYWAN_PRIME_VIDEO_MODEL_ID,
+  "happywan-uncensored": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happy-wan-uncensored": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-1-0-uncensored": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-spicy": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-video-uncensored": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-standard-uncensored": HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-prime-uncensored": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+  "happy-wan-prime-uncensored": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-fast-uncensored": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-turbo-uncensored": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-1-0-prime-uncensored": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
+  "happywan-prime-spicy": HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID,
 });
 
 export function resolveHappywanVideoModelId(
@@ -1611,6 +1726,14 @@ export function resolveHappywanVideoModelId(
 
 export function isHappywanVideoModelId(modelId: string | null | undefined): boolean {
   return resolveHappywanVideoModelId(modelId) !== null;
+}
+
+export function isHappywanUncensoredVideoModelId(modelId: string | null | undefined): boolean {
+  const resolved = resolveHappywanVideoModelId(modelId);
+  return (
+    resolved === HAPPYWAN_UNCENSORED_VIDEO_MODEL_ID ||
+    resolved === HAPPYWAN_PRIME_UNCENSORED_VIDEO_MODEL_ID
+  );
 }
 
 export function getHappywanModelSettings(

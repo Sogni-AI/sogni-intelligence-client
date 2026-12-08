@@ -35,6 +35,8 @@ test('model ids resolve to their prompt-limit family; uncapped models have none'
     ['happywan', 'happywan'],
     ['happywan-prime', 'happywan'],
     ['happy-wan-prime', 'happywan'],
+    ['happywan-uncensored', 'happywan'],
+    ['happywan-prime-uncensored', 'happywan'],
     ['minimax-h3-fl2va-fp8_t2v_turbo', 'minimax-h3'],
     ['minimax-h3-fasth3-t2v-turbo-2stage', 'minimax-h3'],
     ['happyhorse-1.1-r2v', 'happyhorse'],

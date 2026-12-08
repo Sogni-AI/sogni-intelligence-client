@@ -49,9 +49,9 @@ export const definition: ToolDefinition = {
         },
         videoModel: {
           type: 'string',
-          enum: ['auto', 'ltx25', 'ltx23', 'seedance2', 'seedance2-mini', 'seedance2-mini-uncensored', 'seedance2-5', 'seedance2-5-flash', 'seedance2-5-flash-uncensored', 'seedance2-5-uncensored', 'happywan', 'happywan-prime'],
+          enum: ['auto', 'ltx25', 'ltx23', 'seedance2', 'seedance2-mini', 'seedance2-mini-uncensored', 'seedance2-5', 'seedance2-5-flash', 'seedance2-5-flash-uncensored', 'seedance2-5-uncensored', 'happywan', 'happywan-prime', 'happywan-uncensored', 'happywan-prime-uncensored'],
           description:
-            'Which model to use for the new segment. Default: "auto" — preserve Seedance or HappyWan for matching base clips and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. "happywan" and "happywan-prime" use HappyWan native extend mode (referenceTaskType="extend", adaptive ratio, 2-45s at 24 fps). "seedance2-5-uncensored" is Seedance 2.5 Uncensored and "seedance2-mini-uncensored" is Seedance 2.0 Mini Uncensored (the same 480p/720p and 4-15s of new footage as "seedance2-mini"); use either only when the user asks for it. Override only when the user explicitly requests a different model.',
+            'Which model to use for the new segment. Default: "auto" — preserve Seedance or HappyWan for matching base clips and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. "happywan", "happywan-prime", "happywan-uncensored" (only when requested), and "happywan-prime-uncensored" (only when requested) use HappyWan native extend mode (referenceTaskType="extend", adaptive ratio, 2-45s at 24 fps). "seedance2-5-uncensored" is Seedance 2.5 Uncensored and "seedance2-mini-uncensored" is Seedance 2.0 Mini Uncensored (the same 480p/720p and 4-15s of new footage as "seedance2-mini"); use either only when the user asks for it. Override only when the user explicitly requests a different model.',
         },
         keepOriginalAudio: {
           type: 'boolean',
