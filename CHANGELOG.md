@@ -1,3 +1,15 @@
+# [4.47.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.46.0...v4.47.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** bump @sogni-ai/sogni-client to 5.104.0 ([033ff1d](https://github.com/Sogni-AI/sogni-intelligence-client/commit/033ff1dca8d0ba678c60fb50be33807a4741171a))
+
+
+### Features
+
+* **video:** add HappyWan Uncensored and Prime Uncensored support ([dd983ad](https://github.com/Sogni-AI/sogni-intelligence-client/commit/dd983adebcbf54c01990668c8a513899f2c5d65b))
+
 # [4.46.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.45.1...v4.46.0) (2026-12-07)
 
 
