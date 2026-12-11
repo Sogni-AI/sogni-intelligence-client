@@ -1,3 +1,10 @@
+## [4.47.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.47.0...v4.47.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **errors:** guard Seedance/HappyHorse error attribution and Ming edit limit ([dc32873](https://github.com/Sogni-AI/sogni-intelligence-client/commit/dc3287364cd709087c88c2139f67b67064d92b2e))
+
 # [4.47.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.46.0...v4.47.0) (2026-12-09)
 
 
