@@ -12,6 +12,7 @@ import {
   type ModelNotYetAvailablePayload,
   type VendorModelPremiumRequiredPayload,
 } from '../../media/index.js';
+import { isSeedanceVideoModelId } from '../../utils/seedanceModelIds.js';
 
 export const SEEDANCE_INPUT_IMAGE_PRIVACY_POLICY_CODE =
   'InputImageSensitiveContentDetected.PrivacyInformation';
@@ -304,12 +305,34 @@ function shapeSeedanceInvalidParameterMessage(
   };
 }
 
+const NON_SEEDANCE_VENDOR_MODEL_PATTERN =
+  /\b(?:happywan|happy[\s-]*wan|happyhorse|happy[\s-]*horse|wan[\s-]*3(?:\.0)?|seedream|openai|gpt[\s-]*image|seed[\s-]*(?:audio|tts))\b/i;
+const SEEDANCE_VENDOR_BRAND_PATTERN = /\b(?:seedance|byteplus|bytedance)\b/i;
+
 export function seedanceTerminalPolicyPayloadFromError(
   error: unknown,
+  options?: { modelId?: string },
 ): SeedanceTerminalPolicyPayload | null {
   if (error instanceof SeedanceTerminalPolicyError) return error.payload;
 
+  const normalizedModelId = options?.modelId?.trim();
+  if (
+    normalizedModelId
+    && normalizedModelId.toLowerCase() !== 'seedance'
+    && !isSeedanceVideoModelId(normalizedModelId)
+  ) {
+    return null;
+  }
+
   const text = collectErrorText(error);
+  if (
+    !normalizedModelId
+    && NON_SEEDANCE_VENDOR_MODEL_PATTERN.test(text)
+    && !SEEDANCE_VENDOR_BRAND_PATTERN.test(text)
+  ) {
+    return null;
+  }
+
   const hasVendorPrivacyCode = text.includes(SEEDANCE_INPUT_IMAGE_PRIVACY_POLICY_CODE);
   const hasRealPersonPrivacySignal = textHasSeedanceRealPersonPrivacySignal(text);
   const hasContentPolicySignal = textHasSeedanceContentPolicySignal(text);
@@ -345,13 +368,15 @@ export function seedanceTerminalPolicyPayloadFromError(
 
 export function seedanceTerminalPolicyErrorFromError(
   error: unknown,
+  options?: { modelId?: string },
 ): SeedanceTerminalPolicyError | null {
-  const payload = seedanceTerminalPolicyPayloadFromError(error);
+  const payload = seedanceTerminalPolicyPayloadFromError(error, options);
   return payload ? new SeedanceTerminalPolicyError(payload) : null;
 }
 
 export function seedanceTerminalGenerationFailurePayloadFromError(
   error: unknown,
+  options?: { modelId?: string },
 ):
   | SeedanceTerminalGenerationFailurePayload
   | VendorModelPremiumRequiredPayload
@@ -372,7 +397,23 @@ export function seedanceTerminalGenerationFailurePayloadFromError(
   const premiumPayload = vendorModelPremiumPayloadFromError(error);
   if (premiumPayload) return premiumPayload;
 
+  const normalizedModelId = options?.modelId?.trim();
+  if (
+    normalizedModelId
+    && normalizedModelId.toLowerCase() !== 'seedance'
+    && !isSeedanceVideoModelId(normalizedModelId)
+  ) {
+    return null;
+  }
+
   const text = collectErrorText(error);
+  if (
+    !normalizedModelId
+    && NON_SEEDANCE_VENDOR_MODEL_PATTERN.test(text)
+    && !SEEDANCE_VENDOR_BRAND_PATTERN.test(text)
+  ) {
+    return null;
+  }
   if (
     !/\bAll\s+\d+\s+(?:video generation|sound-to-video|video-to-video)\s+jobs failed\b/i.test(text)
     && !/\bVendor task\b[\s\S]{0,140}\bstatus=failed\b/i.test(text)

@@ -4,6 +4,7 @@ import { validateAndNormalizeHostedToolArguments, type HostedToolDefinition } fr
 import { MING_IMAGE_KEY, MING_IMAGE_MODEL_ID, mingImageSizeForAspect } from '../src/media/index.js';
 import { getBuiltinImageModelDefaults } from '../src/public-skill-runtime/index.js';
 import { editImageDefinition, generateImageDefinition } from '../src/tools/index.js';
+import { getMaxContextImages, supportsContextImages } from '../src/utils/helpers.js';
 
 const sizeError = 'Ming Image 0.2 Design needs both sides aligned to 16, 512 to 1536 pixels each and at most 1,048,576 pixels.';
 const imageError = 'Ming Image 0.2 Design generate_image takes text only; use edit_image with 1 reference image to edit.';
@@ -23,6 +24,8 @@ test('Ming runtime advertises the Socket canvas for both model names', () => {
     assert.ok(defaults);
     assert.deepEqual([defaults.minDimension, defaults.maxDimension, defaults.dimensionMultiple, defaults.maxPixels],
       [512, 1536, 16, 1_048_576]);
+    assert.equal(getMaxContextImages(model), 1);
+    assert.equal(supportsContextImages(model), true);
   }
 });
 

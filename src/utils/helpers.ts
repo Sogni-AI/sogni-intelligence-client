@@ -21,6 +21,7 @@ import {
   SogniValidationError,
 } from './errors.js';
 import { isGptImageModel } from '../media/gptImage.js';
+import { isMingImageModel } from '../media/mingImage.js';
 import { isSeedreamImageModel, SEEDREAM_MAX_REFERENCE_IMAGES } from '../media/seedream.js';
 import {
   RELAYVSR_MAX_OUTPUT,
@@ -210,6 +211,9 @@ export function getMaxContextImages(modelId: string): number {
   }
   if (isSeedreamImageModel(modelId)) {
     return SEEDREAM_MAX_REFERENCE_IMAGES;
+  }
+  if (isMingImageModel(modelId)) {
+    return 1;
   }
   if (
     modelId === 'krea2_identity_edit_v1_2' ||

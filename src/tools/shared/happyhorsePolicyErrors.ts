@@ -22,6 +22,7 @@ import {
   vendorModelPremiumPayloadFromError,
   type VendorModelPremiumRequiredPayload,
 } from '../../media/index.js';
+import { isRegisteredHappyHorseVideoModelId } from '../../utils/videoModelIds.js';
 
 export const HAPPYHORSE_PROVIDER_CONTENT_POLICY_MESSAGE =
   "HappyHorse's content check didn't pass this one, so no video came back this time. We can adjust the prompt or try a different look and give it another go.";
@@ -184,13 +185,34 @@ export function happyhorseTerminalPolicyErrorFromError(
   return payload ? new HappyHorseTerminalPolicyError(payload) : null;
 }
 
+const NON_HAPPYHORSE_VENDOR_MODEL_PATTERN =
+  /\b(?:happywan|happy[\s-]*wan|wan[\s-]*3(?:\.0)?|seedance|byteplus|bytedance)\b/i;
+const HAPPYHORSE_VENDOR_BRAND_PATTERN = /\b(?:happyhorse|happy[\s-]*horse)\b/i;
+
 export function happyhorseTerminalGenerationFailurePayloadFromError(
   error: unknown,
+  options?: { modelId?: string },
 ): HappyHorseTerminalGenerationFailurePayload | VendorModelPremiumRequiredPayload | null {
   const premiumPayload = vendorModelPremiumPayloadFromError(error);
   if (premiumPayload) return premiumPayload;
 
+  const normalizedModelId = options?.modelId?.trim();
+  if (
+    normalizedModelId
+    && normalizedModelId.toLowerCase() !== 'happyhorse'
+    && !isRegisteredHappyHorseVideoModelId(normalizedModelId)
+  ) {
+    return null;
+  }
+
   const text = collectErrorText(error);
+  if (
+    !normalizedModelId
+    && NON_HAPPYHORSE_VENDOR_MODEL_PATTERN.test(text)
+    && !HAPPYHORSE_VENDOR_BRAND_PATTERN.test(text)
+  ) {
+    return null;
+  }
   if (
     !/\bAll\s+\d+\s+(?:video generation|sound-to-video|video-to-video)\s+jobs failed\b/i.test(text)
     && !/\bVendor task\b[\s\S]{0,140}\bstatus=failed\b/i.test(text)

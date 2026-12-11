@@ -171,6 +171,22 @@ export function runHappyHorseReferencesTests(): { passed: number; failed: number
     happyhorseTerminalGenerationFailurePayloadFromError(new Error('ltx2 worker disconnected')),
     null,
   );
+  expect(
+    'non-happyhorse modelId → null on generic vendor failure',
+    happyhorseTerminalGenerationFailurePayloadFromError(
+      new Error('Vendor job failed: Vendor task [provider task] ended with status=FAILED: InvalidParameter — Could not process with this prompt.'),
+      { modelId: 'happywan' },
+    ),
+    null,
+  );
+  expect(
+    'happyhorse modelId → happyhorse_generation_failed on generic vendor failure',
+    happyhorseTerminalGenerationFailurePayloadFromError(
+      new Error('Vendor job failed: Vendor task [provider task] ended with status=FAILED: InvalidParameter — Could not process with this prompt.'),
+      { modelId: 'happyhorse-1.1-t2v' },
+    )?.error,
+    'happyhorse_generation_failed',
+  );
 
   // Content-policy detection only when HappyHorse is named
   const policy = happyhorseTerminalPolicyPayloadFromError(
