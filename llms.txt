@@ -1,0 +1,33 @@
+# @sogni-ai/sogni-intelligence-client
+
+> Public Node.js/TypeScript client for Sogni Intelligence — combines a wrapper over `@sogni-ai/sogni-client` with the public creative-agent contracts (`contracts`, `tools`, `workflows`, `chatRun`, `replay`, `openai-tools`, `prompt-guides`, `mcp`, `schemas`) so third-party agent loops stay shape-locked with `api.sogni.ai`.
+
+- Install: `npm install @sogni-ai/sogni-intelligence-client` (Node.js >= 18)
+- Repository: https://github.com/Sogni-AI/sogni-intelligence-client
+- npm: https://www.npmjs.com/package/@sogni-ai/sogni-intelligence-client
+
+## Documentation & Platform Indexes
+
+- [README](./README.md): Installation, quick start, subpath exports, and usage examples.
+- [Sogni Documentation Index (docs.sogni.ai/llms.txt)](https://docs.sogni.ai/llms.txt): Full Markdown documentation index for APIs, MCP, SDKs, models, and pricing.
+- [Sogni Intelligence Client Guide](https://docs.sogni.ai/sogni-sdk/intelligence-client/index.md): Official guide to contracts, hosted tools, and durable workflows.
+- [TypeScript SDK Reference (sdk-docs.sogni.ai/llms.txt)](https://sdk-docs.sogni.ai/llms.txt): Underlying `@sogni-ai/sogni-client` reference.
+- [Sogni Platform Overview (www.sogni.ai/llms.txt)](https://www.sogni.ai/llms.txt): Products, models, and SuperApps.
+
+## Package Subpaths
+
+- `@sogni-ai/sogni-intelligence-client`: `SogniClientWrapper`, helpers, and re-exports from `@sogni-ai/sogni-client`.
+- `@sogni-ai/sogni-intelligence-client/contracts`: Public contracts, default policies, prompt contracts, and schema registry.
+- `@sogni-ai/sogni-intelligence-client/tools`: Hosted creative tool definitions and argument validators.
+- `@sogni-ai/sogni-intelligence-client/workflows`: Durable creative workflow types, bindings, and `primitives` helpers.
+- `@sogni-ai/sogni-intelligence-client/chatRun`: Durable hosted chat run contracts, events, and cost-approval types.
+- `@sogni-ai/sogni-intelligence-client/openai-tools`: OpenAI-compatible JSON tool manifests (`generation-tools.json`, `composition-tools.json`, `app-tools.json`).
+- `@sogni-ai/sogni-intelligence-client/prompt-guides`: Per-model prompt guides (`getModelPromptGuide`, `renderModelPromptGuide`).
+- `@sogni-ai/sogni-intelligence-client/replay`: `RunRecord` types and credential/URL redaction utilities.
+- `@sogni-ai/sogni-intelligence-client/mcp`: Hosted MCP tool manifest and helpers.
+- `@sogni-ai/sogni-intelligence-client/schemas/*`: Raw JSON Schema artifacts for cross-language codegen.
+
+## Optional
+
+- [Examples](./examples/): Runnable TypeScript integration examples.
+- [Protocol Package (sogni-protocol)](https://github.com/Sogni-AI/sogni-protocol): Underlying language-neutral JSON Schemas, enums, and manifests.
