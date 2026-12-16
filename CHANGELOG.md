@@ -1,3 +1,10 @@
+# [4.48.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.47.1...v4.48.0) (2026-12-16)
+
+
+### Features
+
+* **image-edit:** add Krea 2 Edit V2 and Dark Beast Edit V2 support ([15a1e4b](https://github.com/Sogni-AI/sogni-intelligence-client/commit/15a1e4b89ae85ab829c3e3e1ea60b52444cdcea4))
+
 ## [4.47.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.47.0...v4.47.1) (2026-12-11)
 
 
