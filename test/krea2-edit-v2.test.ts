@@ -60,11 +60,11 @@ test('SogniClientWrapper.getRecommendedSettings returns steps=8 guidance=1 for a
   for (const id of V2_CANONICAL_IDS) {
     assert.deepEqual(getRecommended(id), { steps: 8, guidance: 1 }, id);
   }
-  // Legacy v1.2 keeps its existing fallback behavior untouched
+  // Active v1.2 keeps its existing fallback behavior untouched
   assert.deepEqual(getRecommended('krea2_identity_edit_v1_2'), { steps: 20, guidance: 7.5 });
 });
 
-test('imageEditRouting defaults identity edits to krea-identity-edit-v2 and preserves explicit V2 & legacy preferences', () => {
+test('imageEditRouting defaults identity edits to krea-identity-edit-v2 and preserves explicit V2 & v1.2 preferences', () => {
   assert.equal(DEFAULT_IDENTITY_EDIT_MODEL, 'krea-identity-edit-v2');
   for (const sel of V2_SELECTORS) {
     assert.ok(IMAGE_EDIT_MODEL_PREFERENCES.includes(sel), `missing preference ${sel}`);
@@ -120,7 +120,7 @@ test('imageEditRouting defaults identity edits to krea-identity-edit-v2 and pres
   }
 });
 
-test('public-skill-runtime exposes V2 defaults, aliases, legacy v1.2 preservation, and context_image_0 refs', () => {
+test('public-skill-runtime exposes V2 defaults, aliases, active v1.2 preservation, and context_image_0 refs', () => {
   for (const id of V2_CANONICAL_IDS) {
     const defaults = IMAGE_MODEL_DEFAULTS[id];
     assert.ok(defaults, `missing IMAGE_MODEL_DEFAULTS[${id}]`);
@@ -136,7 +136,7 @@ test('public-skill-runtime exposes V2 defaults, aliases, legacy v1.2 preservatio
     assert.equal(runtimeFormatModelRef(id, 2, 'image'), 'context_image_1');
   }
 
-  // Legacy v1.2 preserved at steps=10
+  // Active v1.2 preserved at steps=10
   assert.equal(IMAGE_MODEL_DEFAULTS.krea2_identity_edit_v1_2.steps, 10);
   assert.equal(IMAGE_MODEL_DEFAULTS.dark_beast_krea2_identity_edit_v1_2.steps, 10);
   assert.equal(IMAGE_MODEL_ALIASES['krea-identity-edit'], 'krea2_identity_edit_v1_2');
