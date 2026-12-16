@@ -66,7 +66,7 @@ export interface SkillVideoModelConfig {
 
 export interface SkillModelDefaults {
   workflow?: SkillVideoWorkflow;
-  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'krea2-identity-edit' | 'moss-image' | 'ming-image-design';
+  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
   defaultWidth?: number;
   defaultHeight?: number;
   minDimension?: number;
@@ -1215,7 +1215,7 @@ export const IMAGE_EDITING_SKILL: SkillManifest = {
   toolNames: ['edit_image', 'restore_photo', 'upscale_image', 'apply_style', 'change_angle', 'refine_result'],
   constraints: [
     'For persona image output, use edit_image with a reference photo rather than generate_image.',
-    'Krea 2 Identity Edit and Dark Beast Krea 2 Identity Edit use edit_image with 1-2 context images, context_image_N refs, 512-2048 px output, default steps=10, guidance=1, sampler=euler, and scheduler=simple.',
+    'Krea 2 Edit V2 (krea-identity-edit-v2, krea-general-edit-v2, dark-beast-krea2-identity-edit-v2, dark-beast-krea2-general-edit-v2) uses edit_image with 1-2 context images, context_image_N refs, 512-2048 px output, default steps=8 (range 8-12), guidance=1, sampler=euler, and scheduler=simple. Legacy v1.2 (krea-identity-edit, dark-beast-krea2-identity-edit) uses default steps=10.',
     'refine_result acts on a prior generation in the session; do not call it before any image has been produced or uploaded.',
     'Use upscale_image for promptless, deterministic enlargement that must preserve the exact image. Do not substitute restore_photo, refine_result, or edit_image when the user only wants more pixels.',
     SEEDREAM_SKILL_CONSTRAINT,
@@ -2723,6 +2723,54 @@ export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> 
     guidance: 3.0,
     sampler: 'euler',
     scheduler: 'sgm_uniform'
+  },
+  krea2_identity_edit_v2: {
+    family: 'krea2-edit-v2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
+  },
+  krea2_general_edit_v2: {
+    family: 'krea2-edit-v2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
+  },
+  dark_beast_krea2_identity_edit_v2: {
+    family: 'krea2-edit-v2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
+  },
+  dark_beast_krea2_general_edit_v2: {
+    family: 'krea2-edit-v2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
   }
 });
 
@@ -2744,7 +2792,19 @@ export const IMAGE_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'dark-beast-krea-2-identity-edit-lora': 'dark_beast_krea2_identity_edit_v1_2',
   'dark-beast-krea-2-identity-edit-lora-v1-2': 'dark_beast_krea2_identity_edit_v1_2',
   'ming-image-design': 'ming_image_02_design_int8_convrot',
-  'moss-steppe-2x': 'moss_image_sft_int8_convrot_steppe_2x'
+  'moss-steppe-2x': 'moss_image_sft_int8_convrot_steppe_2x',
+  'krea-identity-edit-v2': 'krea2_identity_edit_v2',
+  'krea-2-identity-edit-v2': 'krea2_identity_edit_v2',
+  'krea2-identity-edit-v2': 'krea2_identity_edit_v2',
+  'krea-general-edit-v2': 'krea2_general_edit_v2',
+  'krea-2-general-edit-v2': 'krea2_general_edit_v2',
+  'krea2-general-edit-v2': 'krea2_general_edit_v2',
+  'dark-beast-krea2-identity-edit-v2': 'dark_beast_krea2_identity_edit_v2',
+  'dark-beast-krea-2-identity-edit-v2': 'dark_beast_krea2_identity_edit_v2',
+  'dark-beast-krea-identity-edit-v2': 'dark_beast_krea2_identity_edit_v2',
+  'dark-beast-krea2-general-edit-v2': 'dark_beast_krea2_general_edit_v2',
+  'dark-beast-krea-2-general-edit-v2': 'dark_beast_krea2_general_edit_v2',
+  'dark-beast-krea-general-edit-v2': 'dark_beast_krea2_general_edit_v2'
 });
 
 export function isLtx2Model(modelId: string | null | undefined): boolean {

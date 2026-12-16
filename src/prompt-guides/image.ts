@@ -54,7 +54,24 @@ export const IMAGE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, ImagePromptGuid
   sd3: { generate: imageGuide('sd3', 'generate', 'Stable Diffusion 3', 'sd3', ['sd3']) },
   krea2: {
     generate: imageGuide('krea2', 'generate', 'Krea 2', 'krea2', ['krea-2', 'krea2-turbo', 'dark-beast-krea2']),
-    edit: imageGuide('krea2', 'edit', 'Krea 2 Identity Edit', 'krea2-edit', ['krea2-identity-edit', 'dark-beast-krea2-identity-edit']),
+    edit: imageGuide(
+      'krea2',
+      'edit',
+      'Krea 2 Edit',
+      'krea2-edit',
+      [
+        'krea-identity-edit-v2',
+        'krea-general-edit-v2',
+        'dark-beast-krea2-identity-edit-v2',
+        'dark-beast-krea2-general-edit-v2',
+        'krea2-identity-edit',
+        'dark-beast-krea2-identity-edit',
+      ],
+      [
+        'V2 models run 8 steps (8-12), guidance 1, euler/simple, 1-2 context images, 512-2048 px, no negative prompt.',
+        'Identity Edit V2 uses refBoost=2 for likeness/character preservation; General Edit V2 uses refBoost=4 for general instruction edits.',
+      ],
+    ),
   },
   'moss-image': { generate: imageGuide('moss-image', 'generate', 'MOSS-Image', 'moss-image', ['moss-image', 'moss-image-8step', 'moss-steppe-2x']) },
   'flux3-klein': {

@@ -33,6 +33,18 @@ const KREA_IDENTITY_EDIT_REFERENCE_MODEL_IDS = new Set([
   'dark-beast-krea2-identity-edit-v1-2',
   'dark-beast-krea-2-identity-edit-v1-2',
   'krea2-identity-edit-sogni-v0-3-alpha',
+  'krea-identity-edit-v2',
+  'krea-2-identity-edit-v2',
+  'krea2-identity-edit-v2',
+  'krea-general-edit-v2',
+  'krea-2-general-edit-v2',
+  'krea2-general-edit-v2',
+  'dark-beast-krea2-identity-edit-v2',
+  'dark-beast-krea-2-identity-edit-v2',
+  'dark-beast-krea-identity-edit-v2',
+  'dark-beast-krea2-general-edit-v2',
+  'dark-beast-krea-2-general-edit-v2',
+  'dark-beast-krea-general-edit-v2',
 ]);
 
 // FLUX 3 Image Klein names references by order ("the first image"), the way

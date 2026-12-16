@@ -245,10 +245,11 @@ const QWEN_EDIT_GUIDE = `Qwen Image Edit 2511 follows direct natural-language ed
 - For added or replaced visible text, quote the exact wording and specify its placement and treatment.
 - Prefer short, concrete instructions; use longer structured prose only for multi-element layouts or complex compositing.`;
 
-const KREA2_EDIT_GUIDE = `Krea 2 Identity Edit performs best with a concise delta instruction grounded in one or two ordered context images.
+const KREA2_EDIT_GUIDE = `Krea 2 Edit (V2 Identity Edit, V2 General Edit, Dark Beast Edit V2, and legacy v1.2 Identity Edit) performs best with a concise delta instruction grounded in one or two ordered context images (512-2048 px, V2 defaults: 8 steps [8-12], guidance 1, euler/simple, no negative prompt).
+- Choose Identity Edit V2 (refBoost=2) when likeness or character identity must stay locked while changing clothes, hair, pose, background, lighting, or style; choose General Edit V2 (refBoost=4) for general instruction edits (remove, recolor, relight, season, background swap, add objects, sign text, outfits, restyle, flat lays).
 - For one reference, state the requested change in 1-4 concrete sentences. Name only the details that change and the few details that must remain fixed; do not restate the full source image or dump a facial-feature inventory.
 - For two references, assign roles explicitly: context_image_0 is the base scene/image and context_image_1 is the person, outfit, pose, detail, or style reference.
-- End with a short preservation clause only when useful. Keep likeness, source composition, or untouched regions stable exactly when requested.
+- End with a short preservation clause only when useful. Keep likeness, source composition, or untouched regions stable exactly when requested. Do not send a negative prompt.
 - Longer structured prompts are appropriate only for character sheets, grids, editorial layouts, or exact visible text.`;
 
 // Adapted from the `i2i` system prompt of Black Forest Labs' upsampler and the
@@ -544,6 +545,18 @@ const KREA2_EDIT_MODEL_NAMES = new Set([
   "dark-beast-krea2-identity-edit-v1-2",
   "dark-beast-krea-2-identity-edit-v1-2",
   "krea2-identity-edit-sogni-v0-3-alpha",
+  "krea-identity-edit-v2",
+  "krea-2-identity-edit-v2",
+  "krea2-identity-edit-v2",
+  "krea-general-edit-v2",
+  "krea-2-general-edit-v2",
+  "krea2-general-edit-v2",
+  "dark-beast-krea2-identity-edit-v2",
+  "dark-beast-krea-2-identity-edit-v2",
+  "dark-beast-krea-identity-edit-v2",
+  "dark-beast-krea2-general-edit-v2",
+  "dark-beast-krea-2-general-edit-v2",
+  "dark-beast-krea-general-edit-v2",
 ]);
 
 const GPT_IMAGE_MODEL_NAMES = new Set([
@@ -701,6 +714,27 @@ export function resolveImagePromptAuthoringProfile(
     });
   }
   if (KREA2_EDIT_MODEL_NAMES.has(model)) {
+    const isDarkBeast = model.startsWith("dark-beast-");
+    const isGeneralV2 = model.includes("general-edit-v2");
+    const isIdentityV2 = model.includes("identity-edit-v2");
+    if (isGeneralV2) {
+      return imageProfile({
+        id: isDarkBeast ? "dark-beast-krea-2-general-edit-v2" : "krea-2-general-edit-v2",
+        modelTitle: isDarkBeast ? "Dark Beast Krea 2 General Edit V2" : "Krea 2 General Edit V2",
+        promptingType: "krea2-edit",
+        operation: "edit",
+        maxReferenceImages: 2,
+      });
+    }
+    if (isIdentityV2) {
+      return imageProfile({
+        id: isDarkBeast ? "dark-beast-krea-2-identity-edit-v2" : "krea-2-identity-edit-v2",
+        modelTitle: isDarkBeast ? "Dark Beast Krea 2 Identity Edit V2" : "Krea 2 Identity Edit V2",
+        promptingType: "krea2-edit",
+        operation: "edit",
+        maxReferenceImages: 2,
+      });
+    }
     return imageProfile({
       id: "krea-2-identity-edit",
       modelTitle: "Krea 2 Identity Edit",

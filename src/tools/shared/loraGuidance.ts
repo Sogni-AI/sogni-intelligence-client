@@ -65,8 +65,10 @@ export const LORA_STACKING_GUIDANCE =
 /** Every model id that accepts these LoRAs, named so the LLM can pick a compatible one. */
 export const KREA2_LORA_MODEL_IDS_SENTENCE =
   'The public Krea 2 catalog below is accepted by: krea2_turbo_fp8_scaled (text-to-image), ' +
-  'krea2_identity_edit_v1_2 and krea2_identity_edit_sogni_v0_3_alpha (identity edit), and the ' +
-  'dark_beast_krea2_fp8 / dark_beast_krea2_identity_edit_v1_2 community variants.';
+  'krea2_identity_edit_v2, krea2_general_edit_v2, krea2_identity_edit_v1_2 and ' +
+  'krea2_identity_edit_sogni_v0_3_alpha (edit), and the dark_beast_krea2_fp8 / ' +
+  'dark_beast_krea2_identity_edit_v2 / dark_beast_krea2_general_edit_v2 / ' +
+  'dark_beast_krea2_identity_edit_v1_2 community variants.';
 
 /**
  * The MiniMax H3 video LoRA catalog.

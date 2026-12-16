@@ -23,26 +23,45 @@ export const IMAGE_EDIT_MODEL_PREFERENCES = [
   'krea-identity-edit',
   'dark-beast-krea2-identity-edit',
   'flux-3-klein',
+  'krea-identity-edit-v2',
+  'krea-general-edit-v2',
+  'dark-beast-krea2-identity-edit-v2',
+  'dark-beast-krea2-general-edit-v2',
 ] as const;
 
 export type ImageEditModelPreference =
   (typeof IMAGE_EDIT_MODEL_PREFERENCES)[number];
 
 export const DEFAULT_IDENTITY_EDIT_MODEL: ImageEditModelPreference =
-  'krea-identity-edit';
+  'krea-identity-edit-v2';
 
 export const KREA_IDENTITY_EDIT_MODEL_IDS = [
   'krea2_identity_edit_v1_2',
   'dark_beast_krea2_identity_edit_v1_2',
+  'krea2_identity_edit_v2',
+  'krea2_general_edit_v2',
+  'dark_beast_krea2_identity_edit_v2',
+  'dark_beast_krea2_general_edit_v2',
 ] as const;
 
 const IMAGE_EDIT_MODEL_PREFERENCE_SET = new Set<string>(
   IMAGE_EDIT_MODEL_PREFERENCES,
 );
 
+const IMAGE_EDIT_MODEL_PREFERENCE_ALIASES: Readonly<Record<string, ImageEditModelPreference>> = {
+  'dark-beast-krea-identity-edit-v2': 'dark-beast-krea2-identity-edit-v2',
+  'dark-beast-krea-general-edit-v2': 'dark-beast-krea2-general-edit-v2',
+};
+
 const KREA_IDENTITY_EDIT_MODEL_SET = new Set<string>([
   'krea-identity-edit',
   'dark-beast-krea2-identity-edit',
+  'krea-identity-edit-v2',
+  'krea-general-edit-v2',
+  'dark-beast-krea2-identity-edit-v2',
+  'dark-beast-krea-identity-edit-v2',
+  'dark-beast-krea2-general-edit-v2',
+  'dark-beast-krea-general-edit-v2',
   ...KREA_IDENTITY_EDIT_MODEL_IDS,
 ]);
 
@@ -64,9 +83,10 @@ export function normalizeImageEditModelPreference(
 ): ImageEditModelPreference | null {
   if (typeof value !== 'string') return null;
   const normalized = value.trim();
-  return IMAGE_EDIT_MODEL_PREFERENCE_SET.has(normalized)
-    ? (normalized as ImageEditModelPreference)
-    : null;
+  if (IMAGE_EDIT_MODEL_PREFERENCE_SET.has(normalized)) {
+    return normalized as ImageEditModelPreference;
+  }
+  return IMAGE_EDIT_MODEL_PREFERENCE_ALIASES[normalized.toLowerCase()] ?? null;
 }
 
 /**
