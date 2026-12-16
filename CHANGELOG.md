@@ -1,3 +1,10 @@
+## [4.48.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.48.0...v4.48.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **krea2:** keep Krea 2 Identity Edit v1.2 as active sibling ([#36](https://github.com/Sogni-AI/sogni-intelligence-client/issues/36)) ([84092df](https://github.com/Sogni-AI/sogni-intelligence-client/commit/84092df60819ee8611e36f7850af8b2cd4dc461d))
+
 # [4.48.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.47.1...v4.48.0) (2026-12-16)
 
 
