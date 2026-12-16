@@ -94,6 +94,10 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'krea-identity-edit', displayName: 'Krea 2 Identity Edit LoRA v1.2' },
     { key: 'dark-beast-krea2-identity-edit', displayName: 'Dark Beast Krea 2 Identity Edit' },
     { key: 'flux-3-klein', displayName: 'FLUX 3 Image Klein' },
+    { key: 'krea-identity-edit-v2', displayName: 'Krea 2 Identity Edit V2' },
+    { key: 'krea-general-edit-v2', displayName: 'Krea 2 General Edit V2' },
+    { key: 'dark-beast-krea2-identity-edit-v2', displayName: 'Dark Beast Krea 2 Identity Edit V2' },
+    { key: 'dark-beast-krea2-general-edit-v2', displayName: 'Dark Beast Krea 2 General Edit V2' },
   ],
   restore_photo: QUALITY_TIER_MODELS,
   upscale_image: [

@@ -1678,6 +1678,14 @@ export class SogniClientWrapper extends EventEmitter {
    * Get recommended settings for a model
    */
   private getRecommendedSettings(modelId: string): ModelInfo['recommendedSettings'] {
+    if (
+      modelId === 'krea2_identity_edit_v2' ||
+      modelId === 'krea2_general_edit_v2' ||
+      modelId === 'dark_beast_krea2_identity_edit_v2' ||
+      modelId === 'dark_beast_krea2_general_edit_v2'
+    ) {
+      return { steps: 8, guidance: 1 };
+    }
     if (modelId === 'ming_image_02_design_int8_convrot') {
       return { steps: 12, guidance: 1 };
     }

@@ -33,7 +33,7 @@ Keep a session-level manifest of every uploaded or generated asset and translate
 | `happyhorse` (HappyHorse 1.1, images only) | `[Image 1]` | — | — |
 | `gpt-image-2`, legacy `flux` | `Image 1` | `Video 1` | `Audio 1` |
 | `flux3-klein` (FLUX 3 Image Klein, `flux-3-klein`) | `the first image`, `the second image`, … | — | — |
-| `ltx25`, `ltx23`, `wan`, `qwen-image-edit`, `krea-identity-edit` | `context_image_0` (0-indexed) | `context_video_0` | `context_audio_0` |
+| `ltx25`, `ltx23`, `wan`, `qwen-image-edit`, `krea-identity-edit`, `krea-identity-edit-v2`, `krea-general-edit-v2`, `dark-beast-krea2-identity-edit-v2`, `dark-beast-krea2-general-edit-v2` | `context_image_0` (0-indexed) | `context_video_0` | `context_audio_0` |
 
 Numbering is 1-based and per media type unless the row says otherwise. On MiniMax H3 the image tag is `Picture`, not `Image`, and a reference video's own soundtrack takes the next `<Audio N>` before standalone audio clips.
 

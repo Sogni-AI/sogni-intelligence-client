@@ -206,6 +206,8 @@ const MODEL_REF_FORMATS: Record<KnownAssetModelId, ModelRefFormat> = {
   wan: CONTEXT_FORMAT,
   'qwen-image-edit': CONTEXT_FORMAT,
   'krea-identity-edit': CONTEXT_FORMAT,
+  'krea-identity-edit-v2': CONTEXT_FORMAT,
+  'krea-general-edit-v2': CONTEXT_FORMAT,
   'flux3-klein': FLUX3_KLEIN_FORMAT,
   flux: GPT_IMAGE_2_FORMAT,
   'minimax-h3': MINIMAX_H3_FORMAT,
@@ -228,7 +230,12 @@ function resolveContextModelRefId(modelId: string): KnownAssetModelId | null {
   if (videoFamily === 'ltx23' || videoFamily === 'ltx2') return 'ltx23';
   const imageReferenceModelId = resolveRegisteredImageReferenceModelId(modelId);
   if (imageReferenceModelId === 'qwen-image-edit') return 'qwen-image-edit';
-  if (imageReferenceModelId === 'krea-identity-edit') return 'krea-identity-edit';
+  if (imageReferenceModelId === 'krea-identity-edit') {
+    const normalized = normalizeModelRefId(modelId);
+    if (normalized.includes('general-edit-v2')) return 'krea-general-edit-v2';
+    if (normalized.includes('identity-edit-v2')) return 'krea-identity-edit-v2';
+    return 'krea-identity-edit';
+  }
   return null;
 }
 

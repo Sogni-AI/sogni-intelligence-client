@@ -61,6 +61,8 @@ export type KnownAssetModelId =
   | 'wan'
   | 'qwen-image-edit'
   | 'krea-identity-edit'
+  | 'krea-identity-edit-v2'
+  | 'krea-general-edit-v2'
   | 'flux3-klein'
   | 'flux'
   | 'minimax-h3';

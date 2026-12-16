@@ -3037,8 +3037,8 @@ async function runTests() {
       imageEditProfile: 'identity_sensitive_portrait',
       fallbackModel: 'qwen',
     });
-    if (routed !== 'krea-identity-edit') {
-      throw new Error(`Expected Krea identity default, got ${String(routed)}`);
+    if (routed !== 'krea-identity-edit-v2') {
+      throw new Error(`Expected Krea identity V2 default, got ${String(routed)}`);
     }
 
     const explicit = resolveImageEditModelForProfile({
