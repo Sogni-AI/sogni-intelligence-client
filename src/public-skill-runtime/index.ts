@@ -1215,7 +1215,7 @@ export const IMAGE_EDITING_SKILL: SkillManifest = {
   toolNames: ['edit_image', 'restore_photo', 'upscale_image', 'apply_style', 'change_angle', 'refine_result'],
   constraints: [
     'For persona image output, use edit_image with a reference photo rather than generate_image.',
-    'Krea 2 Edit V2 (krea-identity-edit-v2, krea-general-edit-v2, dark-beast-krea2-identity-edit-v2, dark-beast-krea2-general-edit-v2) uses edit_image with 1-2 context images, context_image_N refs, 512-2048 px output, default steps=8 (range 8-12), guidance=1, sampler=euler, and scheduler=simple. Legacy v1.2 (krea-identity-edit, dark-beast-krea2-identity-edit) uses default steps=10.',
+    'Krea 2 Edit V2 (krea-identity-edit-v2, krea-general-edit-v2, dark-beast-krea2-identity-edit-v2, dark-beast-krea2-general-edit-v2) uses edit_image with 1-2 context images, context_image_N refs, 512-2048 px output, default steps=8 (range 8-12), guidance=1, sampler=euler, and scheduler=simple. Active sibling v1.2 (krea-identity-edit, dark-beast-krea2-identity-edit; default steps=10, refBoost=4) can still outperform V2 on directional relighting, tighter framing retention, and Dark Beast object-in-hand or removal edits.',
     'refine_result acts on a prior generation in the session; do not call it before any image has been produced or uploaded.',
     'Use upscale_image for promptless, deterministic enlargement that must preserve the exact image. Do not substitute restore_photo, refine_result, or edit_image when the user only wants more pixels.',
     SEEDREAM_SKILL_CONSTRAINT,

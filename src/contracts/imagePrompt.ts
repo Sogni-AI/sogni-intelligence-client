@@ -245,8 +245,9 @@ const QWEN_EDIT_GUIDE = `Qwen Image Edit 2511 follows direct natural-language ed
 - For added or replaced visible text, quote the exact wording and specify its placement and treatment.
 - Prefer short, concrete instructions; use longer structured prose only for multi-element layouts or complex compositing.`;
 
-const KREA2_EDIT_GUIDE = `Krea 2 Edit (V2 Identity Edit, V2 General Edit, Dark Beast Edit V2, and legacy v1.2 Identity Edit) performs best with a concise delta instruction grounded in one or two ordered context images (512-2048 px, V2 defaults: 8 steps [8-12], guidance 1, euler/simple, no negative prompt).
+const KREA2_EDIT_GUIDE = `Krea 2 Edit (V2 Identity Edit, V2 General Edit, Dark Beast Edit V2, and v1.2 Identity Edit) performs best with a concise delta instruction grounded in one or two ordered context images (512-2048 px, V2 defaults: 8 steps [8-12], guidance 1, euler/simple, no negative prompt; v1.2 defaults: 10 steps, refBoost=4).
 - Choose Identity Edit V2 (refBoost=2) when likeness or character identity must stay locked while changing clothes, hair, pose, background, lighting, or style; choose General Edit V2 (refBoost=4) for general instruction edits (remove, recolor, relight, season, background swap, add objects, sign text, outfits, restyle, flat lays).
+- Krea 2 Identity Edit v1.2 (krea-identity-edit / dark-beast-krea2-identity-edit) is an active sibling model, not legacy — prefer or retry with v1.2 when you need directional relighting, tighter original framing retention, or cleaner Dark Beast object-in-hand and object-removal edits.
 - For one reference, state the requested change in 1-4 concrete sentences. Name only the details that change and the few details that must remain fixed; do not restate the full source image or dump a facial-feature inventory.
 - For two references, assign roles explicitly: context_image_0 is the base scene/image and context_image_1 is the person, outfit, pose, detail, or style reference.
 - End with a short preservation clause only when useful. Keep likeness, source composition, or untouched regions stable exactly when requested. Do not send a negative prompt.
