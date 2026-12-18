@@ -103,7 +103,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            "Video duration in seconds. Default: 5. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
+            "Video duration in seconds. Default: 5. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 and 2.6 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
           minimum: 2,
           maximum: 45,
         },
@@ -140,11 +140,11 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "mp4",
             "mov"
           ],
-          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
         },
         returnLastFrame: {
           "type": "boolean",
-          "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+          "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
         },
         videoModel: {
           type: "string",
@@ -158,6 +158,10 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "seedance2-5",
             'seedance2-5-flash', 'seedance2-5-flash-uncensored',
             "seedance2-5-uncensored",
+            "seedance2-6",
+            "seedance2-6-flash",
+            "seedance2-6-flash-uncensored",
+            "seedance2-6-uncensored",
             "minimax-h3-t2v",
             "minimax-h3-t2v-turbo",
             "minimax-h3-fasth3-t2v-turbo",
@@ -181,6 +185,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION +
+            ' "seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 720p/1080p (no 480p/4K), 4-30s, 10/5/5/20 refs.' +
             ' H3 SOURCE AUDIO: every H3 R2V call with reference video or audio requires sourceAudioPolicy. A specific/original/trending song is immutable: use reuse_exact, author audio reuse plus fully_copy with explicit choreography times, never substitute/recompose/remix or add a copyright-avoidance mutation, and stream-copy/remux the source signal into the final deliverable. H3 reference videos must themselves be exactly 24fps; normalize other rates without changing duration/audio timing before submission. Use reference_only only when the user explicitly wants newly generated audio guided by the source; use replace only when they explicitly authorize different audio. Ref2VA remains loose visual conditioning and cannot promise edit-level beat synchronization. ' +
             SEEDANCE_TOOL_MULTIMODAL_REFERENCE_GUIDANCE +
             ' ' +
@@ -249,7 +254,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         targetResolution: {
           type: "number",
           description:
-            'Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact pixels or an output orientation. This is resolution only, not a Seedance quality tier: Seedance quality is selected by videoModel ("seedance2" vs "seedance2-mini" vs "seedance2-5"). Seedance 2.0 full supports 4K; Seedance Mini and Mini Uncensored support 480p/720p; Seedance 2.5 and Uncensored support 480p/720p/1080p/4K (targetResolution=2160). Wan 3 supports exactly 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selector "minimax-h3-fasth3-t2v-turbo-2stage" delivers twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. Never set 4K for H3. Do not set targetResolution from Default Media Quality Fast/HQ/Pro. If omitted for Seedance, Wan 3, or MiniMax H3, the host uses the selected model default. This preserves/inherits the current video shape instead of forcing landscape. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait", "720p landscape", "4K portrait", or "4K landscape", use exact width/height/aspectRatio instead.',
+            'Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact pixels or an output orientation. This is resolution only, not a Seedance quality tier: Seedance quality is selected by videoModel ("seedance2" vs "seedance2-mini" vs "seedance2-5"). Seedance 2.0 full supports 4K; Seedance Mini and Mini Uncensored support 480p/720p; Seedance 2.5 and Uncensored support 480p/720p/1080p/4K (targetResolution=2160). Seedance 2.6 and 2.6 Uncensored support 720p/1080p/4K (no 480p). Seedance 2.6 Flash and 2.6 Flash Uncensored support 720p/1080p (no 480p/4K). Wan 3 supports exactly 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selector "minimax-h3-fasth3-t2v-turbo-2stage" delivers twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. Never set 4K for H3. Do not set targetResolution from Default Media Quality Fast/HQ/Pro. If omitted for Seedance, Wan 3, or MiniMax H3, the host uses the selected model default. This preserves/inherits the current video shape instead of forcing landscape. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait", "720p landscape", "4K portrait", or "4K landscape", use exact width/height/aspectRatio instead.',
         },
         numberOfVariations: {
           type: "number",

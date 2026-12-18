@@ -89,6 +89,7 @@ import {
   isLooseReferenceVideoModel,
   isMiniMaxH3VideoModel,
   isSeedance25VideoModel,
+  isSeedance26VideoModel,
   isSeedanceVideoModel,
   isWanVideoModel,
 } from '../utils/helpers.js';
@@ -1761,8 +1762,8 @@ export class SogniClientWrapper extends EventEmitter {
       return { min: 2, max: 30 };
     }
     if (isSeedanceVideoModel(modelId)) {
-      // Seedance 2.5 renders up to 30s in a single call; the 2.0 family stops at 15s.
-      return { min: 4, max: isSeedance25VideoModel(modelId) ? 30 : 15 };
+      // Seedance 2.5 and 2.6 render up to 30s in a single call; the 2.0 family stops at 15s.
+      return { min: 4, max: isSeedance25VideoModel(modelId) || isSeedance26VideoModel(modelId) ? 30 : 15 };
     }
     if (this.isHappyHorseModel(modelId)) {
       return { min: 3, max: 15 };

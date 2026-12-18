@@ -164,6 +164,7 @@ export {
   isLtxVideoModel,
   isSeedanceVideoModel,
   isSeedance25VideoModel,
+  isSeedance26VideoModel,
   isHappyHorseVideoModel,
   isHappywanVideoModel,
   isMiniMaxH3VideoModel,
@@ -181,6 +182,8 @@ export type { VideoDimensionRules } from './utils/helpers.js';
 export {
   isSeedance25UncensoredVideoModelId,
   isSeedance25VideoModelId,
+  isSeedance26UncensoredVideoModelId,
+  isSeedance26VideoModelId,
   isSeedanceMiniUncensoredVideoModelId,
   isSeedanceMiniVideoModelId,
   isSeedanceVideoModelId,

@@ -1,4 +1,4 @@
-import { isSeedance25VideoModelId } from '../utils/seedanceModelIds.js';
+import { isSeedance25VideoModelId, isSeedance26VideoModelId } from '../utils/seedanceModelIds.js';
 
 export type ReferenceAudioFormat = 'mp3' | 'm4a' | 'wav' | 'flac' | 'ogg' | 'unknown';
 
@@ -35,7 +35,7 @@ export const SEEDANCE_25_R2V_REFERENCE_AUDIO_MAX_DURATION_SECONDS = 30.2;
 
 /** The longest reference audio a Seedance model accepts; the 2.0 ceiling for any other id. */
 export function getSeedanceReferenceAudioMaxDurationSeconds(modelId?: string | null): number {
-  return isSeedance25VideoModelId(modelId)
+  return isSeedance25VideoModelId(modelId) || isSeedance26VideoModelId(modelId)
     ? SEEDANCE_25_R2V_REFERENCE_AUDIO_MAX_DURATION_SECONDS
     : SEEDANCE_R2V_REFERENCE_AUDIO_MAX_DURATION_SECONDS;
 }

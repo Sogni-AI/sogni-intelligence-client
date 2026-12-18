@@ -102,15 +102,15 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "mp4",
             "mov"
           ],
-          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+          "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
         },
         returnLastFrame: {
           "type": "boolean",
-          "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+          "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
         },
         videoModel: {
           type: "string",
-          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "happywan", "happywan-prime", "happywan-uncensored", "happywan-prime-uncensored", "minimax-h3-control"],
+          enum: ["ltx25-v2v", "ltx23-v2v", "wan22-animate", "seedance2", "seedance2-mini", "seedance2-mini-uncensored", "seedance2-5", 'seedance2-5-flash', 'seedance2-5-flash-uncensored', "seedance2-5-uncensored", "seedance2-6", "seedance2-6-flash", "seedance2-6-flash-uncensored", "seedance2-6-uncensored", "happywan", "happywan-prime", "happywan-uncensored", "happywan-prime-uncensored", "minimax-h3-control"],
           description:
             'Model selector for this video-to-video request. Usually omit: non-Seedance controls default to "ltx25-v2v"; use "ltx23-v2v" only for rollback. Select "minimax-h3-control" for MiniMax H3 Control (included in Unlimited; 5.17-15.08s at 480p/768p with synchronized stereo sound; supports depth, canny, hed, mlsd, pose, and masked inpaint with optional look reference image, still maskImageIndex, moving maskVideoIndex, or prepared controlVideoIndex; omit negativePrompt). Select "happywan", "happywan-prime", "happywan-uncensored" (only when requested), or "happywan-prime-uncensored" (only when requested) for HappyWan native video edit (referenceTaskType="edit", adaptive ratio, 480p/720p/1080p, 24 fps, native audio toggle, mp4/mov, returnLastFrame; omit negativePrompt). LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode="seedance-v2v", Seedance quality is selected only by model: use "seedance2-mini" for faster/lower-cost drafts and use "seedance2" for full-quality Seedance or 1080p/4K when no model is selected. Keep explicit 2.5/Uncensored choices at 4K. "seedance2-5" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. ' +
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +

@@ -40,6 +40,7 @@ import {
 } from '../tools/shared/seedanceReferences.js';
 import {
   isSeedance25VideoModelId,
+  isSeedance26VideoModelId,
   isSeedanceVideoModelId,
 } from './seedanceModelIds.js';
 import {
@@ -104,6 +105,10 @@ export function isSeedanceVideoModel(modelId: string): boolean {
  */
 export function isSeedance25VideoModel(modelId: string): boolean {
   return isSeedance25VideoModelId(modelId);
+}
+
+export function isSeedance26VideoModel(modelId: string): boolean {
+  return isSeedance26VideoModelId(modelId);
 }
 
 export function isHappyHorseVideoModel(modelId: string): boolean {
@@ -502,7 +507,10 @@ export function validateProjectConfig(config: ProjectConfig): void {
       return normalizedValues as string[];
     };
 
-    const allowsMovOutput = isHappywanVideoModel(config.modelId) || isSeedance25VideoModel(config.modelId);
+    const allowsMovOutput =
+      isHappywanVideoModel(config.modelId) ||
+      isSeedance25VideoModel(config.modelId) ||
+      isSeedance26VideoModel(config.modelId);
     if (config.outputFormat && config.outputFormat !== 'mp4' && !(allowsMovOutput && config.outputFormat === 'mov')) {
       throw new SogniValidationError(
         allowsMovOutput
@@ -576,8 +584,8 @@ export function validateProjectConfig(config: ProjectConfig): void {
       // Seedance 2.5 renders 4-30s and accepts 30 images / 10 videos / 10 audios
       // (50 total); the 2.0 family renders 4-15s and accepts 9 / 3 / 3 (12 total).
       // Caps are read from the protocol catalog rather than re-hard-coded here.
-      const isSeedance25 = isSeedance25VideoModel(config.modelId);
-      const maxSeedanceDuration = isSeedance25 ? 30 : 15;
+      const isSeedanceLongClip = isSeedance25VideoModel(config.modelId) || isSeedance26VideoModel(config.modelId);
+      const maxSeedanceDuration = isSeedanceLongClip ? 30 : 15;
       const seedanceLimits = getSeedanceReferenceLimits(config.modelId);
 
       if (config.duration !== undefined) {

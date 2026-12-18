@@ -36,19 +36,29 @@ const catalog = seedanceReferenceLimitsCatalog as SeedanceReferenceLimitsCatalog
  */
 export const SEEDANCE_REFERENCE_LIMITS: SeedanceReferenceLimits = Object.freeze(catalog.limits);
 
+// Provisional Seedance 2.6 limits used until the pinned @sogni-ai/sogni-protocol
+// release publishes them in catalogs/seedance-reference-limits.json; once present
+// in `catalog.perModel`, the protocol catalog entries take precedence.
+const PROVISIONAL_SEEDANCE_26_LIMITS: Record<string, SeedanceReferenceLimits> = {
+  'seedance-2-6': { images: 30, videos: 10, audios: 10, assets: 50 },
+  'seedance-2-6-uncensored': { images: 30, videos: 10, audios: 10, assets: 50 },
+  'seedance-2-6-flash': { images: 10, videos: 5, audios: 5, assets: 20 },
+  'seedance-2-6-flash-uncensored': { images: 10, videos: 5, audios: 5, assets: 20 },
+};
+
 /**
  * Per-model caps, keyed by canonical Seedance model id. Sourced from the same
- * protocol catalog. Seedance 2.5 accepts 30 images / 10 videos / 10 audios with
- * 50 reference files total; the 2.0 family accepts 9 / 3 / 3 with 12 total.
+ * protocol catalog. Seedance 2.5 and 2.6 accept 30 images / 10 videos / 10
+ * audios with 50 reference files total; Flash variants accept 10 / 5 / 5 with
+ * 20 total; the 2.0 family accepts 9 / 3 / 3 with 12 total.
  */
 export const SEEDANCE_REFERENCE_LIMITS_BY_MODEL: Readonly<
   Record<string, SeedanceReferenceLimits>
 > = Object.freeze(
   Object.fromEntries(
-    Object.entries(catalog.perModel ?? {}).map(([modelId, limits]) => [
-      modelId,
-      Object.freeze({ ...limits }),
-    ]),
+    Object.entries({ ...PROVISIONAL_SEEDANCE_26_LIMITS, ...(catalog.perModel ?? {}) }).map(
+      ([modelId, limits]) => [modelId, Object.freeze({ ...limits })],
+    ),
   ),
 );
 

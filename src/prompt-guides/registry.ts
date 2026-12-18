@@ -6,7 +6,7 @@ import {
   resolveImageModelAlias,
   resolveVideoModelAlias,
 } from '../public-skill-runtime/index.js';
-import { isSeedance25VideoModelId, resolveSeedanceVideoModelId } from '../utils/seedanceModelIds.js';
+import { isSeedance25VideoModelId, isSeedance26VideoModelId, resolveSeedanceVideoModelId } from '../utils/seedanceModelIds.js';
 import {
   isRegisteredLooseReferenceVideoModelId,
   resolveRegisteredVideoModelFamily,
@@ -31,14 +31,22 @@ import { HAPPYWAN_PROMPT_GUIDES } from './happywan.js';
  * (creative-agent's shaper and Screenwriters, and the image prompt writer) gives its model for that
  * family and mode, so anyone writing a prompt for the model reads the same rules.
  */
+const {
+  'seedance-2.6': seedance26Guides,
+  'seedance-2.6-flash': seedance26FlashGuides,
+  ...SEEDANCE_LEGACY_PROMPT_GUIDES
+} = SEEDANCE_PROMPT_GUIDES;
+
 export const MODEL_PROMPT_GUIDES: ModelPromptGuideRegistry = Object.freeze({
-  ...SEEDANCE_PROMPT_GUIDES,
+  ...SEEDANCE_LEGACY_PROMPT_GUIDES,
   ...LTX_PROMPT_GUIDES,
   ...WAN_PROMPT_GUIDES,
   ...WAN3_PROMPT_GUIDES,
   ...MINIMAX_PROMPT_GUIDES,
   ...IMAGE_PROMPT_GUIDES,
   ...HAPPYWAN_PROMPT_GUIDES,
+  'seedance-2.6': seedance26Guides,
+  'seedance-2.6-flash': seedance26FlashGuides,
 });
 
 /** Wan 3, HappyWan, and MiniMax H3 call first-and-last-frame video "flf2v". */
@@ -46,9 +54,13 @@ const VIDEO_MODE_SYNONYMS: Readonly<Partial<Record<string, ModelPromptGuideMode>
 
 function videoGuideFamily(modelId: string): VideoPromptGuideFamily | null {
   switch (resolveRegisteredVideoModelFamily(modelId)) {
-    case 'seedance':
-      if (['seedance-2-5-flash', 'seedance-2-5-flash-uncensored'].includes(resolveSeedanceVideoModelId(modelId) ?? '')) return 'seedance-2.5-flash';
+    case 'seedance': {
+      const resolvedSeedance = resolveSeedanceVideoModelId(modelId) ?? '';
+      if (['seedance-2-6-flash', 'seedance-2-6-flash-uncensored'].includes(resolvedSeedance)) return 'seedance-2.6-flash';
+      if (isSeedance26VideoModelId(modelId)) return 'seedance-2.6';
+      if (['seedance-2-5-flash', 'seedance-2-5-flash-uncensored'].includes(resolvedSeedance)) return 'seedance-2.5-flash';
       return isSeedance25VideoModelId(modelId) ? 'seedance-2.5' : 'seedance-2.0';
+    }
     case 'ltx25':
       return 'ltx-2.5';
     case 'ltx23':
