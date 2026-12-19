@@ -18,7 +18,7 @@ import {
   resolveRegisteredVideoModelFamily,
 } from '../utils/videoModelIds.js';
 import { getSeedanceReferenceLimits } from '../tools/shared/seedanceReferences.js';
-import { isSeedance25VideoModelId, resolveSeedanceVideoModelId, SEEDANCE_VIDEO_MODEL_IDS } from '../utils/seedanceModelIds.js';
+import { isSeedance25VideoModelId, isSeedance26VideoModelId, resolveSeedanceVideoModelId, SEEDANCE_VIDEO_MODEL_IDS } from '../utils/seedanceModelIds.js';
 import { isMinimaxH3AudioGuideModelId } from '../media/videoSettings.js';
 import { MINIMAX_H3_MAX_KEYFRAMES, minimaxH3KeyframeWorkflow } from '../media/minimaxH3Keyframes.js';
 
@@ -179,11 +179,22 @@ function wan3(model: string): FidelityCapabilities {
 function seedance(model: string): FidelityCapabilities {
   const caps = getSeedanceReferenceLimits(model);
   const resolved = resolveSeedanceVideoModelId(model);
-  const flash = resolved === SEEDANCE_VIDEO_MODEL_IDS.v25Flash || resolved === SEEDANCE_VIDEO_MODEL_IDS.v25FlashUncensored;
+  const flash25 = resolved === SEEDANCE_VIDEO_MODEL_IDS.v25Flash || resolved === SEEDANCE_VIDEO_MODEL_IDS.v25FlashUncensored;
+  const flash26 = resolved === SEEDANCE_VIDEO_MODEL_IDS.v26Flash || resolved === SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored;
+  const is26 = isSeedance26VideoModelId(model);
+  const is25 = isSeedance25VideoModelId(model);
   return declare({
     ...NONE,
-    family: isSeedance25VideoModelId(model) ? 'seedance-2.5' : 'seedance-2.0',
-    displayName: flash ? 'Seedance 2.5 Flash' : isSeedance25VideoModelId(model) ? 'Seedance 2.5' : 'Seedance 2.0',
+    family: is26 ? 'seedance-2.6' : is25 ? 'seedance-2.5' : 'seedance-2.0',
+    displayName: flash26
+      ? 'Seedance 2.6 Flash'
+      : is26
+        ? 'Seedance 2.6'
+        : flash25
+          ? 'Seedance 2.5 Flash'
+          : is25
+            ? 'Seedance 2.5'
+            : 'Seedance 2.0',
     operation: 'video',
     kinds: {
       image: { roles: ['first_frame', 'last_frame', 'reference'], max: caps.images, label: '@Image{n}' },
@@ -193,7 +204,7 @@ function seedance(model: string): FidelityCapabilities {
     maxTotal: caps.assets,
     labelledRoles: ['reference'],
     anchorsExcludeReferences: true,
-    audioNeedsVisual: !isSeedance25VideoModelId(model),
+    audioNeedsVisual: !is25 && !is26,
     negativeField: false,
     output: 'native-script',
   });

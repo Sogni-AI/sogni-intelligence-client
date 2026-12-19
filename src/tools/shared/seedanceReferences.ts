@@ -32,14 +32,14 @@ const catalog = seedanceReferenceLimitsCatalog as SeedanceReferenceLimitsCatalog
  * Default caps. These are the Seedance 2.0-family numbers and remain the value
  * of this export for backwards compatibility. Prefer
  * `getSeedanceReferenceLimits(modelId)` — the caps are NOT uniform across the
- * family and applying these to Seedance 2.5 under-permits it by a wide margin.
+ * family and applying these to Seedance 2.5 or 2.6 under-permits it by a wide margin.
  */
 export const SEEDANCE_REFERENCE_LIMITS: SeedanceReferenceLimits = Object.freeze(catalog.limits);
 
 /**
  * Per-model caps, keyed by canonical Seedance model id. Sourced from the same
- * protocol catalog. Seedance 2.5 accepts 30 images / 10 videos / 10 audios with
- * 50 reference files total; the 2.0 family accepts 9 / 3 / 3 with 12 total.
+ * protocol catalog. Seedance 2.5 and 2.6 accept 30 images / 10 videos / 10 audios with
+ * 50 reference files total. Flash accepts 10 / 5 / 5 with 20 total. The 2.0 family accepts 9 / 3 / 3 with 12 total.
  */
 export const SEEDANCE_REFERENCE_LIMITS_BY_MODEL: Readonly<
   Record<string, SeedanceReferenceLimits>
@@ -111,7 +111,7 @@ export interface SeedanceReferenceCounts {
  *
  * `modelId` selects the per-model caps. It is optional only so existing
  * callers keep compiling; omitting it applies the conservative Seedance 2.0
- * numbers and will under-permit a Seedance 2.5 request, so pass it.
+ * numbers and will under-permit a Seedance 2.5 or 2.6 request, so pass it.
  */
 export function validateSeedanceReferenceCounts(
   counts: SeedanceReferenceCounts,

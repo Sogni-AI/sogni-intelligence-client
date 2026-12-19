@@ -57,7 +57,15 @@ export interface ModelConsentRequirement {
 const FLASH_CONSENT_REQUIRED_MESSAGE =
   'Seedance 2.5 Flash Uncensored requires a one-time likeness and consent agreement. Review and accept it in the Sogni app, then try again.';
 
+const SEEDANCE_26_UNCENSORED_CONSENT_REQUIRED_MESSAGE =
+  'Seedance 2.6 Uncensored requires a one-time likeness and consent agreement. Review and accept it in the Sogni app, then try again.';
+
+const SEEDANCE_26_FLASH_UNCENSORED_CONSENT_REQUIRED_MESSAGE =
+  'Seedance 2.6 Flash Uncensored requires a one-time likeness and consent agreement. Review and accept it in the Sogni app, then try again.';
+
 const REGULAR_IMAGE_CONSENT = {
+  'seedance-2-6-flash': 'Seedance 2.6 Flash requires the likeness agreement for image references.',
+  'seedance-2-6': 'Seedance 2.6 requires the likeness agreement for image references.',
   'seedance-2-5-flash': 'Seedance 2.5 Flash requires the likeness agreement for image references.',
   'seedance-2-5': 'Seedance 2.5 requires the likeness agreement for image references.',
   'seedance-2-0': 'Seedance 2.0 requires the likeness agreement for image references.',
@@ -71,6 +79,8 @@ export interface ModelConsentRequiredPayload {
     | (typeof REGULAR_IMAGE_CONSENT)[keyof typeof REGULAR_IMAGE_CONSENT]
     | typeof MODEL_CONSENT_REQUIRED_MESSAGE
     | typeof FLASH_CONSENT_REQUIRED_MESSAGE
+    | typeof SEEDANCE_26_UNCENSORED_CONSENT_REQUIRED_MESSAGE
+    | typeof SEEDANCE_26_FLASH_UNCENSORED_CONSENT_REQUIRED_MESSAGE
     | typeof SEEDANCE_MINI_UNCENSORED_CONSENT_REQUIRED_MESSAGE
     | typeof SEEDREAM_5_PRO_UNCENSORED_CONSENT_REQUIRED_MESSAGE
     | typeof SEEDREAM_5_5_UNCENSORED_CONSENT_REQUIRED_MESSAGE;
@@ -89,6 +99,8 @@ type ConsentRequiredModelId =
   | keyof typeof REGULAR_IMAGE_CONSENT
   | 'seedance-2-5-uncensored'
   | 'seedance-2-5-flash-uncensored'
+  | 'seedance-2-6-uncensored'
+  | 'seedance-2-6-flash-uncensored'
   | 'seedance-2-0-mini-uncensored'
   | typeof SEEDREAM_5_PRO_UNCENSORED_MODEL_ID
   | typeof SEEDREAM_5_5_UNCENSORED_MODEL_ID;
@@ -108,10 +120,18 @@ function consentRequiredModelIdFor(
   }
   if (consentRequired?.modelId) {
     if (consentRequired.modelId === 'seedance-2-5-flash-uncensored') return 'seedance-2-5-flash-uncensored';
+    if (consentRequired.modelId === 'seedance-2-6-uncensored') return 'seedance-2-6-uncensored';
+    if (consentRequired.modelId === 'seedance-2-6-flash-uncensored') return 'seedance-2-6-flash-uncensored';
     if (consentRequired.modelId === SEEDREAM_5_PRO_UNCENSORED_MODEL_ID ||
         consentRequired.modelId === SEEDREAM_5_5_UNCENSORED_MODEL_ID) return consentRequired.modelId;
     return isSeedanceMiniUncensoredVideoModelId(consentRequired.modelId)
       ? 'seedance-2-0-mini-uncensored' : 'seedance-2-5-uncensored';
+  }
+  if (/\b(?:Seedance 2\.6 Flash Uncensored|seedance-2-6-flash-uncensored) requires\b/i.test(text ?? '')) {
+    return 'seedance-2-6-flash-uncensored';
+  }
+  if (/\b(?:Seedance 2\.6 Uncensored|seedance-2-6-uncensored) requires\b/i.test(text ?? '')) {
+    return 'seedance-2-6-uncensored';
   }
   if (/\b(?:Seedream 5\.5 Uncensored|seedream-5-5-uncensored) requires\b/i.test(text ?? '')) {
     return SEEDREAM_5_5_UNCENSORED_MODEL_ID;
@@ -127,6 +147,8 @@ const CONSENT_REQUIRED_MESSAGE_BY_MODEL_ID: Record<ConsentRequiredModelId, Model
   ...REGULAR_IMAGE_CONSENT,
   'seedance-2-5-flash-uncensored': FLASH_CONSENT_REQUIRED_MESSAGE,
   'seedance-2-5-uncensored': MODEL_CONSENT_REQUIRED_MESSAGE,
+  'seedance-2-6-flash-uncensored': SEEDANCE_26_FLASH_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
+  'seedance-2-6-uncensored': SEEDANCE_26_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
   'seedance-2-0-mini-uncensored': SEEDANCE_MINI_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
   [SEEDREAM_5_PRO_UNCENSORED_MODEL_ID]: SEEDREAM_5_PRO_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
   [SEEDREAM_5_5_UNCENSORED_MODEL_ID]: SEEDREAM_5_5_UNCENSORED_CONSENT_REQUIRED_MESSAGE,
@@ -137,6 +159,8 @@ const CONSENT_REQUIRED_MESSAGE_BY_MODEL_ID: Record<ConsentRequiredModelId, Model
 const CONSENT_COVERAGE_SENTENCE_BY_MODEL_ID: Record<Exclude<ConsentRequiredModelId, keyof typeof REGULAR_IMAGE_CONSENT>, string> = {
   'seedance-2-5-flash-uncensored': 'The existing Seedance likeness agreement covers this model.',
   'seedance-2-5-uncensored': 'One agreement covers both Uncensored Seedance models.',
+  'seedance-2-6-flash-uncensored': 'The existing Seedance likeness agreement covers this model.',
+  'seedance-2-6-uncensored': 'The existing Seedance likeness agreement covers this model.',
   'seedance-2-0-mini-uncensored': 'One agreement covers both Uncensored Seedance models.',
   [SEEDREAM_5_PRO_UNCENSORED_MODEL_ID]:
     'One agreement covers Seedream 5.0 Pro Uncensored and both Uncensored Seedance models.',

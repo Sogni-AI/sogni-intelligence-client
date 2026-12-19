@@ -44,6 +44,10 @@ export type VideoModelId =
   | "seedance2-5-flash"
   | "seedance2-5-flash-uncensored"
   | "seedance2-5-uncensored"
+  | "seedance2-6"
+  | "seedance2-6-flash"
+  | "seedance2-6-flash-uncensored"
+  | "seedance2-6-uncensored"
   | "happyhorse-1.1-t2v"
   | "happyhorse-1.1-i2v"
   | "happyhorse-1.1-r2v"
@@ -1020,6 +1024,46 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
   // its own canonical id. Never map it to "seedance-2-5".
   "seedance2-5-uncensored": {
     model: "seedance-2-5-uncensored",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 1,
+    maxDimension: 4398,
+    minFrames: 97,
+    maxFrames: 721,
+  },
+  // Seedance 2.6 supports 720p/1080p/4K (no 480p; 4398px ultrawide) and 4-30s.
+  "seedance2-6": {
+    model: "seedance-2-6",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 1,
+    maxDimension: 4398,
+    minFrames: 97,
+    maxFrames: 721,
+  },
+  // Seedance 2.6 Flash supports 720p/1080p (no 480p, no 4K; 2206px ultrawide) and 4-30s.
+  "seedance2-6-flash": {
+    model: "seedance-2-6-flash",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 1,
+    maxDimension: 2206,
+    minFrames: 97,
+    maxFrames: 721,
+  },
+  "seedance2-6-flash-uncensored": {
+    model: "seedance-2-6-flash-uncensored",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 1,
+    maxDimension: 2206,
+    minFrames: 97,
+    maxFrames: 721,
+  },
+  // Seedance 2.6 Uncensored: the same model and limits as Seedance 2.6 under
+  // its own canonical id. Never map it to "seedance-2-6".
+  "seedance2-6-uncensored": {
+    model: "seedance-2-6-uncensored",
     fps: 24,
     dimensionDivisor: 1,
     minDimension: 1,

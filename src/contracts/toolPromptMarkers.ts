@@ -25,18 +25,24 @@ export const SEEDANCE_TOOL_V2V_REFERENCE_GUIDANCE = `Seedance V2V reads @Video1 
 
 // Seedance 2.5 Uncensored (seedance-2-5-uncensored): Seedance 2.5 on a separate
 // uncensored account, gated by a one-time likeness and consent agreement. The
-// same agreement lets every regular Seedance model (2.5, 2.0, 2.0 Mini, 2.0
+// same agreement lets every regular Seedance model (2.6, 2.5, 2.0, 2.0 Mini, 2.0
 // Fast) take real people's photos and clips; they never require it. Unlimited
 // members are offered MiniMax H3 first after a real-person refusal (Mark,
 // 2026-10-21).
 export const SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION =
   '"seedance2-5-uncensored": Seedance 2.5 Uncensored — the uncensored variant of Seedance 2.5, with every mode, resolution, duration, reference limit, and output option described for "seedance2-5". Choose it only when the user asks for Seedance 2.5 Uncensored (including "Seedance Uncensored" or "Seedance Spicy") or for uncensored Seedance output; never swap it in for "seedance2-5" otherwise. Each account must accept a one-time likeness and consent agreement in the Sogni app before its first render; until then the job fails with error 4103, so tell the user to accept it in the Sogni app instead of retrying. ' +
-  'The same agreement lets every regular Seedance model ("seedance2-5", "seedance2" and "seedance2-mini") take photos and clips of real people; they never require it. When one of them refuses an input because it may contain a real person, first offer that agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.';
+  'The same agreement lets every regular Seedance model ("seedance2-6", "seedance2-5", "seedance2" and "seedance2-mini") take photos and clips of real people; they never require it. When one of them refuses an input because it may contain a real person, first offer that agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.';
 
 // Seedance 2.0 Mini Uncensored (seedance-2-0-mini-uncensored): Seedance 2.0 Mini on
 // the same uncensored account, gated by the same likeness and consent agreement.
 export const SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION =
   '"seedance2-mini-uncensored": Seedance 2.0 Mini Uncensored — the uncensored variant of Seedance 2.0 Mini, with every mode, resolution (480p/720p), duration (4-15s), reference limit, and output option of "seedance2-mini". Choose it only when the user asks for Seedance 2.0 Mini Uncensored (including "Seedance Mini Uncensored" or "Seedance Mini Spicy") or for uncensored Seedance Mini output; never swap it in for "seedance2-mini" or "seedance2-5-uncensored" otherwise. It shares the Seedance 2.5 Uncensored likeness and consent agreement: until the account accepts it in the Sogni app the job fails with error 4103, so tell the user to accept it there instead of retrying.';
+
+// Seedance 2.6 and 2.6 Flash, each with an Uncensored edition on the shared
+// likeness agreement: the compact videoModel wording of every video tool that
+// lists the four seedance2-6 selectors.
+export const SEEDANCE_26_MODEL_DESCRIPTION =
+  '"seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 720p/1080p (no 480p/4K), 4-30s, 10/5/5/20 refs.';
 
 // Seedream 5.0 Pro Uncensored (seedream-5-0-pro-uncensored): ByteDance Seedream
 // 5.0 Pro on the uncensored account, gated by the Seedance 2.5 Uncensored

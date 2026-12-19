@@ -18,6 +18,7 @@ import {
 import { normalizeSignalSource } from '../contracts/turnPolicy.js';
 import {
   isSeedance25VideoModelId,
+  isSeedance26VideoModelId,
   isSeedanceMiniVideoModelId,
   isSeedanceVideoModelId,
   SEEDANCE_VIDEO_MODEL_IDS,
@@ -1228,11 +1229,12 @@ export const VIDEO_GENERATION_SKILL: SkillManifest = {
   id: 'video_generation',
   name: 'Video generation',
   description:
-    'Text-to-video synthesis with LTX, Wan, Seedance, HappyHorse, and MiniMax H3, including Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
+    'Text-to-video synthesis with LTX, Wan, Seedance, HappyHorse, and MiniMax H3, including Seedance 2.6 Uncensored, Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
   toolNames: ['generate_video'],
   constraints: [
     'For My Personas video requests on MiniMax H3 reference-to-video, Seedance or Wan 3, pass the resolved persona reference images straight to generate_video as references, each clip with its own, and bind each persona to its images with the model\'s tokens. On other video models, default to image_editing first to produce a conditioned scene image before animation; use direct video only when the user explicitly asks to animate an existing persona image/reference or no source image is available for a voice-only request.',
     'Use seedance2-5-flash-uncensored (seedance-2-5-flash-uncensored) only when the user selects Seedance 2.5 Flash Uncensored. It shares Flash modes and limits and requires the shared likeness agreement.',
+    'Seedance 2.6 uses seedance2-6 (seedance-2-6) and seedance2-6-uncensored (seedance-2-6-uncensored, only when requested; shared 4103 agreement): 720p/1080p/4K (no 480p; default 720p), 4-30 seconds at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. Seedance 2.6 Flash uses seedance2-6-flash (seedance-2-6-flash) and seedance2-6-flash-uncensored (seedance-2-6-flash-uncensored, only when requested; shared 4103 agreement): 720p/1080p (no 480p/4K; default 720p), 4-30 seconds, 10/5/5/20 refs.',
     'Seedance 2.5 Uncensored uses selector seedance2-5-uncensored (Sogni model id seedance-2-5-uncensored): the same modes, 480p/720p/1080p/4K, 4-30 seconds at 24 fps, reference limits, MOV and last-frame options as seedance2-5. Use it only when the user asks for Seedance 2.5 Uncensored, Seedance Uncensored, or Seedance Spicy, and never swap it for seedance2-5. Each account must accept a one-time likeness and consent agreement in the Sogni app first; error 4103 means it has not, so tell the user to accept it there and do not retry.',
     'Every regular Seedance model (seedance2-5, seedance2, seedance2-mini) takes photos and clips of real people once the account has accepted that same one-time likeness agreement, and never requires it otherwise. When one of them refuses an input because it may contain a real person, first offer the agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.',
     'Seedance 2.0 Mini Uncensored uses selector seedance2-mini-uncensored (Sogni model id seedance-2-0-mini-uncensored): the same modes, 480p/720p, 4-15 seconds at 24 fps and reference limits as seedance2-mini. Use it only when the user asks for Seedance 2.0 Mini Uncensored, Seedance Mini Uncensored, or Seedance Mini Spicy, and never swap it for seedance2-mini or seedance2-5-uncensored. It shares the Seedance 2.5 Uncensored likeness and consent agreement, so error 4103 means the account has not accepted it: tell the user to accept it in the Sogni app and do not retry.',
@@ -1587,7 +1589,18 @@ function compactSceneVideoPrompt(project: StoryboardProject, scene: SceneSpec, r
 
 function publicSeedanceVideoModelFromInput(
   input: PublicStoryboardAdapterCompileInput,
-): 'seedance2-mini' | 'seedance2-mini-uncensored' | 'seedance2' | 'seedance2-5' | 'seedance2-5-flash' | 'seedance2-5-flash-uncensored' | 'seedance2-5-uncensored' {
+):
+  | 'seedance2-mini'
+  | 'seedance2-mini-uncensored'
+  | 'seedance2'
+  | 'seedance2-5'
+  | 'seedance2-5-flash'
+  | 'seedance2-5-flash-uncensored'
+  | 'seedance2-5-uncensored'
+  | 'seedance2-6'
+  | 'seedance2-6-flash'
+  | 'seedance2-6-flash-uncensored'
+  | 'seedance2-6-uncensored' {
   const requestedModelId = String(input.options?.requestedModelId ?? '').trim().toLowerCase();
   if (!requestedModelId || requestedModelId === 'seedance') return 'seedance2-5';
   const resolved = resolveVideoModelAlias(requestedModelId, 't2v');
@@ -1595,6 +1608,10 @@ function publicSeedanceVideoModelFromInput(
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25Flash) return 'seedance2-5-flash';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25FlashUncensored) return 'seedance2-5-flash-uncensored';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored) return 'seedance2-5-uncensored';
+  if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v26) return 'seedance2-6';
+  if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v26Flash) return 'seedance2-6-flash';
+  if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored) return 'seedance2-6-flash-uncensored';
+  if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored) return 'seedance2-6-uncensored';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2vMini) return 'seedance2-mini';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2vMiniUncensored) return 'seedance2-mini-uncensored';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v) return 'seedance2';
@@ -1607,13 +1624,18 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
   supportedStages: ['storyboard_image', 'scene_clip'],
   compile(storyboard, input) {
     const videoModel = publicSeedanceVideoModelFromInput(input);
+    const defaultTargetResolution = isSeedance26VideoModelId(videoModel)
+      ? 720
+      : isSeedance25VideoModelId(videoModel)
+        ? (videoModel === 'seedance2-5-flash' || videoModel === 'seedance2-5-flash-uncensored') ? 720 : 1080
+        : undefined;
     if (input.stage === 'storyboard_image') {
       return {
         stage: 'storyboard_image',
         prompt: compileStoryboardImagePromptFromProject(storyboard),
         args: {
           videoModel,
-          ...(isSeedance25VideoModelId(videoModel) ? { targetResolution: (videoModel === 'seedance2-5-flash' || videoModel === 'seedance2-5-flash-uncensored') ? 720 : 1080 } : {}),
+          ...(defaultTargetResolution !== undefined ? { targetResolution: defaultTargetResolution } : {}),
           aspectRatio: storyboard.targetVideoAspectRatio,
           skipPromptProcessing: true,
           expandPrompt: false,
@@ -1623,14 +1645,14 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
     if (input.stage === 'scene_clip') {
       const scene = requireStoryboardScene('SEEDANCE_ADAPTER', input);
       const referenceTag = input.primaryReferenceTag ?? formatModelRef('seedance', 1, 'image');
-      const maxDuration = isSeedance25VideoModelId(videoModel) ? 30 : 15;
+      const maxDuration = (isSeedance25VideoModelId(videoModel) || isSeedance26VideoModelId(videoModel)) ? 30 : 15;
       const duration = Math.max(4, Math.min(maxDuration, Math.round(scene.durationSec ?? 5)));
       return {
         stage: 'scene_clip',
         prompt: compileSeedanceSceneClipPromptFromProject(storyboard, scene, referenceTag),
         args: {
           videoModel,
-          ...(isSeedance25VideoModelId(videoModel) ? { targetResolution: (videoModel === 'seedance2-5-flash' || videoModel === 'seedance2-5-flash-uncensored') ? 720 : 1080 } : {}),
+          ...(defaultTargetResolution !== undefined ? { targetResolution: defaultTargetResolution } : {}),
           duration,
           aspectRatio: storyboard.targetVideoAspectRatio,
           skipPromptProcessing: true,
@@ -2075,7 +2097,12 @@ export const SEEDANCE_WORKFLOW_MODELS = Object.freeze({
   t2v25FlashUncensored: SEEDANCE_VIDEO_MODEL_IDS.v25FlashUncensored,
   // Seedance 2.5 Uncensored: the same workflows and limits as Seedance 2.5
   // under its own id, which must never be rewritten to seedance-2-5.
-  t2v25Uncensored: SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored
+  t2v25Uncensored: SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored,
+  // Seedance 2.6 family: single canonical model id per SKU across all workflows.
+  t2v26: SEEDANCE_VIDEO_MODEL_IDS.v26,
+  t2v26Flash: SEEDANCE_VIDEO_MODEL_IDS.v26Flash,
+  t2v26FlashUncensored: SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored,
+  t2v26Uncensored: SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored
 });
 
 // Alibaba HappyHorse 1.1 — three discrete vendor models (no mini variant).
@@ -2378,6 +2405,64 @@ export const VIDEO_MODEL_REGISTRY = Object.freeze({
     maxFrames: 721,
     supportsNativeAudio: true
   },
+  // Seedance 2.6: 720p/1080p/4K (no 480p; default 720p) and 4-30s.
+  [SEEDANCE_WORKFLOW_MODELS.t2v26]: {
+    workflow: 't2v',
+    family: 'seedance2',
+    defaultWidth: 1280,
+    defaultHeight: 720,
+    minDimension: 1,
+    maxDimension: 4398,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 97,
+    maxFrames: 721,
+    supportsNativeAudio: true
+  },
+  // Seedance 2.6 Flash: 720p/1080p (no 480p, no 4K; default 720p) and 4-30s.
+  [SEEDANCE_WORKFLOW_MODELS.t2v26Flash]: {
+    workflow: 't2v',
+    family: 'seedance2',
+    defaultWidth: 1280,
+    defaultHeight: 720,
+    minDimension: 1,
+    maxDimension: 2206,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 97,
+    maxFrames: 721,
+    supportsNativeAudio: true
+  },
+  [SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored]: {
+    workflow: 't2v',
+    family: 'seedance2',
+    defaultWidth: 1280,
+    defaultHeight: 720,
+    minDimension: 1,
+    maxDimension: 2206,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 97,
+    maxFrames: 721,
+    supportsNativeAudio: true
+  },
+  [SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored]: {
+    workflow: 't2v',
+    family: 'seedance2',
+    defaultWidth: 1280,
+    defaultHeight: 720,
+    minDimension: 1,
+    maxDimension: 4398,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 1,
+    minFrames: 97,
+    maxFrames: 721,
+    supportsNativeAudio: true
+  },
   [WAN3_WORKFLOW_MODEL]: {
     workflow: 't2v',
     family: 'wan3',
@@ -2597,6 +2682,22 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'seedance2-5-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance-spicy': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
+  'seedance2-6': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance2-6-flash': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance2-6-flash-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance2-6-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance2-6-flash-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance2-6-flash-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance2-6-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance2-6-flash-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance2-6-flash-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance2-6-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance2-6-flash-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance2-6-flash-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance2-6-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  'seedance2-6-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  'seedance2-6-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  'seedance2-6-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
   wan3: WAN3_WORKFLOW_MODEL,
   'wan3.0': WAN3_WORKFLOW_MODEL,
   'wan3-video': WAN3_WORKFLOW_MODEL,
@@ -9584,10 +9685,10 @@ export function buildStoryboardVideoHostedToolSequenceInput(
   const imageQuality = options.imageQuality ?? 'high';
   const imageOutputFormat = options.imageOutputFormat ?? 'png';
   const videoModel = options.videoModel ?? 'seedance2-5';
-  const videoMaximumDuration = isSeedance25VideoModelId(videoModel) ? 30 : 15;
+  const videoMaximumDuration = (isSeedance25VideoModelId(videoModel) || isSeedance26VideoModelId(videoModel)) ? 30 : 15;
   const requestedVideoDuration = options.videoDurationSec ?? project.durationSec ?? 5;
   const videoDuration = Math.max(4, Math.min(videoMaximumDuration, Math.round(requestedVideoDuration)));
-  const videoTargetResolution = options.videoTargetResolution ?? (isSeedanceMiniVideoModelId(videoModel) ? 720 : 1080);
+  const videoTargetResolution = options.videoTargetResolution ?? (isSeedanceMiniVideoModelId(videoModel) || isSeedance26VideoModelId(videoModel) ? 720 : 1080);
   const videoDimensions = dimensionsForShortSideAspectRatio(
     project.targetVideoAspectRatio,
     videoTargetResolution,

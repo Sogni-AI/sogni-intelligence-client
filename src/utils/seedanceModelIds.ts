@@ -19,6 +19,13 @@ export const SEEDANCE_VIDEO_MODEL_IDS = Object.freeze({
   // separate uncensored account. It shares every 2.5 capability but is its own
   // id: never alias or rewrite it to seedance-2-5.
   v25Uncensored: 'seedance-2-5-uncensored',
+  v26: 'seedance-2-6',
+  v26Flash: 'seedance-2-6-flash',
+  v26FlashUncensored: 'seedance-2-6-flash-uncensored',
+  // Seedance 2.6 Uncensored: the same vendor model as Seedance 2.6 on the
+  // uncensored account. It shares every 2.6 capability (720p/1080p/4K, no 480p)
+  // under its own id: never alias or rewrite it to seedance-2-6.
+  v26Uncensored: 'seedance-2-6-uncensored',
 } as const);
 
 export type SeedanceVideoModelId =
@@ -63,6 +70,22 @@ const SEEDANCE_VIDEO_MODEL_ALIASES: Readonly<Record<string, SeedanceVideoModelId
     'seedance2-5-uncensored-v2v': SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored,
     'seedance-uncensored': SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored,
     'seedance-spicy': SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored,
+    'seedance2-6': SEEDANCE_VIDEO_MODEL_IDS.v26,
+    'seedance2-6-flash': SEEDANCE_VIDEO_MODEL_IDS.v26Flash,
+    'seedance2-6-flash-uncensored': SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored,
+    'seedance2-6-t2v': SEEDANCE_VIDEO_MODEL_IDS.v26,
+    'seedance2-6-flash-t2v': SEEDANCE_VIDEO_MODEL_IDS.v26Flash,
+    'seedance2-6-flash-uncensored-t2v': SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored,
+    'seedance2-6-ia2v': SEEDANCE_VIDEO_MODEL_IDS.v26,
+    'seedance2-6-flash-ia2v': SEEDANCE_VIDEO_MODEL_IDS.v26Flash,
+    'seedance2-6-flash-uncensored-ia2v': SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored,
+    'seedance2-6-v2v': SEEDANCE_VIDEO_MODEL_IDS.v26,
+    'seedance2-6-flash-v2v': SEEDANCE_VIDEO_MODEL_IDS.v26Flash,
+    'seedance2-6-flash-uncensored-v2v': SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored,
+    'seedance2-6-uncensored': SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored,
+    'seedance2-6-uncensored-t2v': SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored,
+    'seedance2-6-uncensored-ia2v': SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored,
+    'seedance2-6-uncensored-v2v': SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored,
     // Retired backend id retained as an explicit compatibility alias. Mini is
     // its supported replacement; this is not a family-prefix fallback.
     'seedance-2-0-fast': SEEDANCE_VIDEO_MODEL_IDS.mini,
@@ -97,6 +120,25 @@ export function isSeedance25VideoModelId(modelId: string | null | undefined): bo
 /** True only for Seedance 2.5 Uncensored (`seedance-2-5-uncensored`). */
 export function isSeedance25UncensoredVideoModelId(modelId: string | null | undefined): boolean {
   return resolveSeedanceVideoModelId(modelId) === SEEDANCE_VIDEO_MODEL_IDS.v25Uncensored;
+}
+
+/**
+ * True for Seedance 2.6, Seedance 2.6 Uncensored, Seedance 2.6 Flash, and
+ * Seedance 2.6 Flash Uncensored (4-30s, 720p default with no 480p, MOV, last frame).
+ */
+export function isSeedance26VideoModelId(modelId: string | null | undefined): boolean {
+  const resolved = resolveSeedanceVideoModelId(modelId);
+  return (
+    resolved === SEEDANCE_VIDEO_MODEL_IDS.v26 ||
+    resolved === SEEDANCE_VIDEO_MODEL_IDS.v26Flash ||
+    resolved === SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored ||
+    resolved === SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored
+  );
+}
+
+/** True only for Seedance 2.6 Uncensored (`seedance-2-6-uncensored`). */
+export function isSeedance26UncensoredVideoModelId(modelId: string | null | undefined): boolean {
+  return resolveSeedanceVideoModelId(modelId) === SEEDANCE_VIDEO_MODEL_IDS.v26Uncensored;
 }
 
 /**

@@ -9,6 +9,10 @@ import { modelPromptGuide, type ModelPromptGuide, type ModelPromptGuideRegistry 
 
 export const SEEDANCE_25_CAPABILITY_GUIDANCE = `TARGET CAPABILITIES: Seedance 2.5 uses the same director-style prompt grammar and per-modality @Image / @Video / @Audio reference syntax as the Seedance 2.0 series. Its capability envelope is larger: 4-30 second clips and up to 30 image references, 10 video references, and 10 audio references, with 50 files total across those per-modality caps. For new footage longer than 15 seconds, use a coherent chronology with time-coded beats that cover the requested duration; do not split the request into multiple clips.`;
 
+export const SEEDANCE_26_CAPABILITY_GUIDANCE = `TARGET CAPABILITIES: Seedance 2.6 uses the same director-style prompt grammar and per-modality @Image / @Video / @Audio reference syntax as the Seedance 2.x series. Render 4-30 second clips at 720p, 1080p, or 4K (default 720p) at 24 fps with up to 30 image references, 10 video references, and 10 audio references (50 files total). For new footage longer than 15 seconds, use a coherent chronology with time-coded beats that cover the requested duration; do not split the request into multiple clips.`;
+
+export const SEEDANCE_26_FLASH_CAPABILITY_GUIDANCE = `TARGET CAPABILITIES: Seedance 2.6 Flash renders 4-30 second clips at 720p or 1080p (default 720p) at 24 fps. Tag up to 10 images, 5 videos and 5 audio clips, 20 references total. Reference videos and audio each have a combined 30-second limit.`;
+
 export const SEEDANCE_REFERENCE_GRAMMAR_GUIDANCE = `REFERENCE GRAMMAR: Use Seedance @ tags as the canonical prompt-visible reference labels. Refer to attached assets by 1-indexed counters per modality, written exactly as @Image1, @Video1, or @Audio1 with no brackets and no spaces. Counting is independent per modality and follows attachment order. If the base request uses aliases such as Image 1, Video 2, Audio 1, @Image 1, or @Video 2, normalize them to @Image1, @Video2, or @Audio1 in the rewritten prompt. Never mention reference URLs or asset IDs.`;
 
 export const SEEDANCE_REFERENCE_ROLE_GUIDANCE = `REFERENCE ROLE DISCIPLINE: Assign every useful reference asset a clear creative role. Do not write vague phrases like "use the attached files." State whether each useful file is an edit target or only a reference. Use role language such as "Use @Image1 as the character identity reference," "Use @Image2 for wardrobe and color palette," "Use @Video1 for camera movement and action timing only," or "Use @Audio1 as the rhythm and background music guide."`;
@@ -168,25 +172,49 @@ const SEEDANCE_MODE_TITLES: Readonly<Record<SeedanceMode, string>> = {
 };
 
 function seedanceGuides(
-  family: 'seedance-2.0' | 'seedance-2.5' | 'seedance-2.5-flash',
+  family: 'seedance-2.0' | 'seedance-2.5' | 'seedance-2.5-flash' | 'seedance-2.6' | 'seedance-2.6-flash',
   models: readonly string[],
   notes: readonly string[],
 ): Record<SeedanceMode, ModelPromptGuide> {
-  const modelTitle = family === 'seedance-2.5-flash' ? 'Seedance 2.5 Flash' : family === 'seedance-2.5' ? 'Seedance 2.5' : 'Seedance 2.0';
+  const modelTitle =
+    family === 'seedance-2.6-flash'
+      ? 'Seedance 2.6 Flash'
+      : family === 'seedance-2.6'
+        ? 'Seedance 2.6'
+        : family === 'seedance-2.5-flash'
+          ? 'Seedance 2.5 Flash'
+          : family === 'seedance-2.5'
+            ? 'Seedance 2.5'
+            : 'Seedance 2.0';
+  const extraRule =
+    family === 'seedance-2.6-flash'
+      ? SEEDANCE_26_FLASH_CAPABILITY_GUIDANCE
+      : family === 'seedance-2.6'
+        ? SEEDANCE_26_CAPABILITY_GUIDANCE
+        : family === 'seedance-2.5-flash'
+          ? 'Render 4–30 seconds at 480p or 720p. Tag up to 10 images, 5 videos and 5 audio clips, 20 references total. Reference videos and audio each have a combined 30-second limit.'
+          : family === 'seedance-2.5'
+            ? SEEDANCE_25_CAPABILITY_GUIDANCE
+            : null;
   const guide = (mode: SeedanceMode): ModelPromptGuide => modelPromptGuide({
     family,
     mode,
     title: `${modelTitle} ${SEEDANCE_MODE_TITLES[mode]}`,
     models,
     referenceGrammar: mode === 't2v' || mode === 'v2v' ? SEEDANCE_REFERENCE_GRAMMAR_GUIDANCE : null,
-    rules: family === 'seedance-2.5-flash' ? [...SEEDANCE_RULES[mode], 'Render 4–30 seconds at 480p or 720p. Tag up to 10 images, 5 videos and 5 audio clips, 20 references total. Reference videos and audio each have a combined 30-second limit.'] : family === 'seedance-2.5' ? [...SEEDANCE_RULES[mode], SEEDANCE_25_CAPABILITY_GUIDANCE] : SEEDANCE_RULES[mode],
+    rules: extraRule ? [...SEEDANCE_RULES[mode], extraRule] : SEEDANCE_RULES[mode],
     notes,
   });
   return { t2v: guide('t2v'), i2v: guide('i2v'), l2v: guide('l2v'), flf: guide('flf'), v2v: guide('v2v') };
 }
 
-export const SEEDANCE_PROMPT_GUIDES: Pick<ModelPromptGuideRegistry, 'seedance-2.0' | 'seedance-2.5' | 'seedance-2.5-flash'> = {
+export const SEEDANCE_PROMPT_GUIDES: Pick<
+  ModelPromptGuideRegistry,
+  'seedance-2.0' | 'seedance-2.5' | 'seedance-2.5-flash' | 'seedance-2.6' | 'seedance-2.6-flash'
+> = {
   'seedance-2.0': seedanceGuides('seedance-2.0', ['seedance2', 'seedance2-mini', 'seedance2-mini-uncensored'], SEEDANCE_20_NOTES),
   'seedance-2.5': seedanceGuides('seedance-2.5', ['seedance2-5', 'seedance2-5-uncensored'], SEEDANCE_25_NOTES),
   'seedance-2.5-flash': seedanceGuides('seedance-2.5-flash', ['seedance2-5-flash', 'seedance2-5-flash-uncensored'], []),
+  'seedance-2.6': seedanceGuides('seedance-2.6', ['seedance2-6', 'seedance2-6-uncensored'], SEEDANCE_25_NOTES),
+  'seedance-2.6-flash': seedanceGuides('seedance-2.6-flash', ['seedance2-6-flash', 'seedance2-6-flash-uncensored'], []),
 };
