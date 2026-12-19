@@ -1,3 +1,19 @@
+# [4.49.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.48.1...v4.49.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** bump sogni-client to 5.111.0 and protocol to alpha.74 ([f19dc73](https://github.com/Sogni-AI/sogni-intelligence-client/commit/f19dc73316a4a44ac0c60ea09a83504fcbf27a6d))
+* **tools:** describe Seedance 2.6 selectors on every video tool ([520de0a](https://github.com/Sogni-AI/sogni-intelligence-client/commit/520de0afab21ff68720f5fca261eb3da2c63a905))
+* **tools:** keep 2.6 video export descriptions within budget ([c4dd088](https://github.com/Sogni-AI/sogni-intelligence-client/commit/c4dd08814d3b8e4b7703877ebc915a04d77b2ca9))
+* **tools:** name Seedance 2.6 where tool text listed only 2.5 ([9ea9f46](https://github.com/Sogni-AI/sogni-intelligence-client/commit/9ea9f4688fcc2578bd6eaf6f6f34bc9312c038e6))
+* **video:** read Seedance 2.6 budgets from the shared protocol ([892fcaa](https://github.com/Sogni-AI/sogni-intelligence-client/commit/892fcaa053624b6ea0d09993cf3c3ed5675ac1fc))
+
+
+### Features
+
+* **video:** add Seedance 2.6, Flash, and Uncensored model support ([856eefc](https://github.com/Sogni-AI/sogni-intelligence-client/commit/856eefcd4132d37233b5117355101013b66603ad))
+
 ## [4.48.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.48.0...v4.48.1) (2026-12-16)
 
 
