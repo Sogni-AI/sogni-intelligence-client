@@ -1,4 +1,4 @@
-import { isSeedance25VideoModelId } from '../utils/seedanceModelIds.js';
+import { isSeedance25VideoModelId, isSeedance26VideoModelId } from '../utils/seedanceModelIds.js';
 
 /** Seedance 2.0-family ceiling for a video-to-video source, and the default when no model is named. */
 export const SEEDANCE_V2V_REFERENCE_MAX_DURATION_SECONDS = 15;
@@ -10,7 +10,7 @@ export const SEEDANCE_25_V2V_REFERENCE_MAX_DURATION_SECONDS = 30;
 
 /** The longest video-to-video source a Seedance model accepts; the 2.0 ceiling for any other id. */
 export function getSeedanceV2VReferenceMaxDurationSeconds(modelId?: string | null): number {
-  return isSeedance25VideoModelId(modelId)
+  return isSeedance25VideoModelId(modelId) || isSeedance26VideoModelId(modelId)
     ? SEEDANCE_25_V2V_REFERENCE_MAX_DURATION_SECONDS
     : SEEDANCE_V2V_REFERENCE_MAX_DURATION_SECONDS;
 }

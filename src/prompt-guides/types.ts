@@ -3,6 +3,8 @@ export type VideoPromptGuideFamily =
   | 'seedance-2.0'
   | 'seedance-2.5'
   | 'seedance-2.5-flash'
+  | 'seedance-2.6'
+  | 'seedance-2.6-flash'
   | 'ltx-2.5'
   | 'ltx-2.3'
   | 'wan-2.2'
