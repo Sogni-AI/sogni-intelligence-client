@@ -15,6 +15,7 @@ import {
   LITERAL_VIDEO_PROMPT_OVERRIDE,
   SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION,
   SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION,
+  SEEDANCE_26_MODEL_DESCRIPTION,
   SEEDANCE_EXPAND_PROMPT_DESCRIPTION,
   SEEDANCE_TOOL_MULTIMODAL_REFERENCE_GUIDANCE,
   MINIMAX_H3_KEYFRAME_AT_SECONDS_DESCRIPTION,
@@ -185,7 +186,8 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION +
-            ' "seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 720p/1080p (no 480p/4K), 4-30s, 10/5/5/20 refs.' +
+            ' ' +
+            SEEDANCE_26_MODEL_DESCRIPTION +
             ' H3 SOURCE AUDIO: every H3 R2V call with reference video or audio requires sourceAudioPolicy. A specific/original/trending song is immutable: use reuse_exact, author audio reuse plus fully_copy with explicit choreography times, never substitute/recompose/remix or add a copyright-avoidance mutation, and stream-copy/remux the source signal into the final deliverable. H3 reference videos must themselves be exactly 24fps; normalize other rates without changing duration/audio timing before submission. Use reference_only only when the user explicitly wants newly generated audio guided by the source; use replace only when they explicitly authorize different audio. Ref2VA remains loose visual conditioning and cannot promise edit-level beat synchronization. ' +
             SEEDANCE_TOOL_MULTIMODAL_REFERENCE_GUIDANCE +
             ' ' +

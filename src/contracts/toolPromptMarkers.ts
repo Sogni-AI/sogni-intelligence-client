@@ -38,6 +38,12 @@ export const SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION =
 export const SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION =
   '"seedance2-mini-uncensored": Seedance 2.0 Mini Uncensored — the uncensored variant of Seedance 2.0 Mini, with every mode, resolution (480p/720p), duration (4-15s), reference limit, and output option of "seedance2-mini". Choose it only when the user asks for Seedance 2.0 Mini Uncensored (including "Seedance Mini Uncensored" or "Seedance Mini Spicy") or for uncensored Seedance Mini output; never swap it in for "seedance2-mini" or "seedance2-5-uncensored" otherwise. It shares the Seedance 2.5 Uncensored likeness and consent agreement: until the account accepts it in the Sogni app the job fails with error 4103, so tell the user to accept it there instead of retrying.';
 
+// Seedance 2.6 and 2.6 Flash, each with an Uncensored edition on the shared
+// likeness agreement: the compact videoModel wording of every video tool that
+// lists the four seedance2-6 selectors.
+export const SEEDANCE_26_MODEL_DESCRIPTION =
+  '"seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 720p/1080p (no 480p/4K), 4-30s, 10/5/5/20 refs.';
+
 // Seedream 5.0 Pro Uncensored (seedream-5-0-pro-uncensored): ByteDance Seedream
 // 5.0 Pro on the uncensored account, gated by the Seedance 2.5 Uncensored
 // likeness and consent agreement. This variant is

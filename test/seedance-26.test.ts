@@ -30,6 +30,7 @@ import {
   resolveVideoModelAlias,
 } from '../src/public-skill-runtime/index.js';
 import { validateProjectConfig } from '../src/utils/helpers.js';
+import { SEEDANCE_26_MODEL_DESCRIPTION } from '../src/contracts/toolPromptMarkers.js';
 
 const SEEDANCE_26_SELECTORS = [
   'seedance2-6',
@@ -96,7 +97,13 @@ test('Seedance 2.6 tool definitions, model registry, video settings, and referen
     const start = values.indexOf('seedance2-6');
     assert.ok(start >= 0, definition.function.name);
     assert.deepEqual(values.slice(start, start + 4), [...SEEDANCE_26_SELECTORS], definition.function.name);
+    // Every tool that offers the 2.6 selectors describes them, including the
+    // only-when-requested guard on the Uncensored editions.
+    const description = definition.function.parameters.properties.videoModel.description as string;
+    assert.ok(description.includes(SEEDANCE_26_MODEL_DESCRIPTION), definition.function.name);
   }
+  assert.match(SEEDANCE_26_MODEL_DESCRIPTION, /"seedance2-6-uncensored" \(only when requested; 4103 agreement\)/);
+  assert.match(SEEDANCE_26_MODEL_DESCRIPTION, /"seedance2-6-flash-uncensored" \(only when requested; 4103 agreement\)/);
   const animateValues = animatePhotoDefinition.function.parameters.properties.videoModel.enum as string[];
   for (const selector of SEEDANCE_26_SELECTORS) {
     assert.equal(animateValues.includes(selector), false, `animate_photo must exclude ${selector}`);

@@ -27,6 +27,7 @@ import {
   MINIMAX_H3_KEYFRAMES_SOUND_TO_VIDEO_DESCRIPTION,
   SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION,
   SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION,
+  SEEDANCE_26_MODEL_DESCRIPTION,
   SEEDANCE_EXPAND_PROMPT_DESCRIPTION,
   SEEDANCE_TOOL_AUDIO_REFERENCE_GUIDANCE,
 } from '../../../contracts/toolPromptMarkers.js';
@@ -140,7 +141,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. " +
+            "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 and 2.6 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. " +
             MINIMAX_H3_AUDIO_GUIDE_DURATION_DESCRIPTION,
           minimum: 2,
           maximum: 45,
@@ -181,6 +182,8 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             SEEDANCE_25_UNCENSORED_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION +
+            ' ' +
+            SEEDANCE_26_MODEL_DESCRIPTION +
             ' ' +
             SEEDANCE_TOOL_AUDIO_REFERENCE_GUIDANCE +
             ' Omit to auto-select based on whether an image is present. ' +
