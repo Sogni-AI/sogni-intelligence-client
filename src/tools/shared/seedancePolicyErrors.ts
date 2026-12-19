@@ -383,7 +383,7 @@ export function seedanceTerminalGenerationFailurePayloadFromError(
   | ModelConsentRequiredPayload
   | ModelNotYetAvailablePayload
   | null {
-  // Seedance 2.5 Uncensored and Seedance 2.0 Mini Uncensored refuse with 4103
+  // Seedance 2.6, 2.6 Flash, 2.5 and 2.0 Mini Uncensored refuse with 4103
   // until the account accepts their shared likeness and consent agreement in
   // the Sogni app; never a retryable failure.
   const consentPayload = modelConsentRequiredPayloadFromError(error);

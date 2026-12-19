@@ -581,8 +581,8 @@ export function validateProjectConfig(config: ProjectConfig): void {
         throw new SogniValidationError('Seedance video models require fps to be 24');
       }
 
-      // Seedance 2.5 renders 4-30s and accepts 30 images / 10 videos / 10 audios
-      // (50 total); the 2.0 family renders 4-15s and accepts 9 / 3 / 3 (12 total).
+      // Seedance 2.5 and 2.6 render 4-30s and accept up to 30 images / 10 videos /
+      // 10 audios (50 total); the 2.0 family renders 4-15s and accepts 9 / 3 / 3 (12 total).
       // Caps are read from the protocol catalog rather than re-hard-coded here.
       const isSeedanceLongClip = isSeedance25VideoModel(config.modelId) || isSeedance26VideoModel(config.modelId);
       const maxSeedanceDuration = isSeedanceLongClip ? 30 : 15;

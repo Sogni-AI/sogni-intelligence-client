@@ -26,7 +26,7 @@ Keep a session-level manifest of every uploaded or generated asset and translate
 
 | Model id | Image | Video | Audio |
 |---|---|---|---|
-| `seedance` (incl. `seedance2`, `seedance2-mini`, `seedance2-5`, Uncensored variants) | `@Image1` | `@Video1` | `@Audio1` |
+| `seedance` (incl. `seedance2`, `seedance2-mini`, `seedance2-5`, `seedance2-6`, Flash and Uncensored variants) | `@Image1` | `@Video1` | `@Audio1` |
 | `minimax-h3` (MiniMax H3 reference-to-video, `minimax-h3-r2v*`) | `<Picture 1>` | `<Video 1>` | `<Audio 1>` |
 | `wan3` (`wan3.0-video`, `wan3.0-spicy-video`) | `Image 1` | `Video 1` | `Audio 1` |
 | `happywan` (`happywan`, `happywan-prime`, `happywan-uncensored`, `happywan-prime-uncensored`) | `Image 1` | `Video 1` | `Audio 1` |
