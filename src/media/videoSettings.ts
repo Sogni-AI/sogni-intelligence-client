@@ -1041,7 +1041,7 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
     minFrames: 97,
     maxFrames: 721,
   },
-  // Seedance 2.6 Flash supports 720p/1080p (no 480p, no 4K; 2206px ultrawide) and 4-30s.
+  // Seedance 2.6 Flash supports 480p/720p/1080p (no 4K; 2206px ultrawide) and 4-30s.
   "seedance2-6-flash": {
     model: "seedance-2-6-flash",
     fps: 24,

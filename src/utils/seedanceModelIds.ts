@@ -124,7 +124,7 @@ export function isSeedance25UncensoredVideoModelId(modelId: string | null | unde
 
 /**
  * True for Seedance 2.6, Seedance 2.6 Uncensored, Seedance 2.6 Flash, and
- * Seedance 2.6 Flash Uncensored (4-30s, 720p default with no 480p, MOV, last frame).
+ * Seedance 2.6 Flash Uncensored (4-30s, 720p default, MOV, last frame; 480p on Flash only).
  */
 export function isSeedance26VideoModelId(modelId: string | null | undefined): boolean {
   const resolved = resolveSeedanceVideoModelId(modelId);
