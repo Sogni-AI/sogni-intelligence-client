@@ -1,3 +1,11 @@
+## [4.49.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.0...v4.49.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump sogni-client to 5.112.0 for Seedance 2.6 Flash 480p ([e8ce699](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e8ce69961e6aabd41a81d28dff9536d905edca33))
+* **seedance:** list 480p for Seedance 2.6 Flash in guidance ([33d6098](https://github.com/Sogni-AI/sogni-intelligence-client/commit/33d6098b76d67b5fa20c2518e2b5c639dcc05450))
+
 # [4.49.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.48.1...v4.49.0) (2026-12-19)
 
 
