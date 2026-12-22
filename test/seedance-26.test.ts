@@ -173,7 +173,7 @@ test('Seedance 2.6 prompt guides and model consent payloads resolve cleanly', ()
   for (const id of ['seedance-2-6-flash', 'seedance-2-6-flash-uncensored']) {
     const guide = getModelPromptGuide(id, 't2v');
     assert.equal(guide?.family, 'seedance-2.6-flash');
-    assert.ok(guide?.rules.some(rule => /720p or 1080p/.test(rule)));
+    assert.ok(guide?.rules.some(rule => /480p, 720p, or 1080p/.test(rule)));
   }
 
   for (const [modelId, expectedUrl, expectedFragment] of [

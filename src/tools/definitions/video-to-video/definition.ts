@@ -128,7 +128,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         targetResolution: {
           type: "number",
           description:
-            'Seedance V2V only. Short-side output resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact dimensions. Seedance V2V full supports 4K; Seedance V2V Mini (including "seedance2-mini-uncensored") and Fast support 480p and 720p only; Seedance 2.5 and Uncensored also support 1080p and 4K (targetResolution=2160); Seedance 2.6 supports 720p/1080p/4K and 2.6 Flash 720p/1080p (no 480p). Preserve the source video shape instead of forcing landscape pixels.',
+            'Seedance V2V only. Short-side output resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact dimensions. Seedance V2V full supports 4K; Seedance V2V Mini (including "seedance2-mini-uncensored") and Fast support 480p and 720p only; Seedance 2.5 and Uncensored also support 1080p and 4K (targetResolution=2160); Seedance 2.6 supports 720p/1080p/4K (no 480p) and 2.6 Flash 480p/720p/1080p (no 4K). Preserve the source video shape instead of forcing landscape pixels.',
         },
         sourceImageIndex: {
           type: "number",

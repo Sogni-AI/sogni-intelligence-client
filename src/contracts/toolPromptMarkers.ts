@@ -42,7 +42,7 @@ export const SEEDANCE_MINI_UNCENSORED_MODEL_DESCRIPTION =
 // likeness agreement: the compact videoModel wording of every video tool that
 // lists the four seedance2-6 selectors.
 export const SEEDANCE_26_MODEL_DESCRIPTION =
-  '"seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 720p/1080p (no 480p/4K), 4-30s, 10/5/5/20 refs.';
+  '"seedance2-6" / "seedance2-6-uncensored" (only when requested; 4103 agreement): Seedance 2.6, 720p/1080p/4K (no 480p; default 720p), 4-30s at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. "seedance2-6-flash" / "seedance2-6-flash-uncensored" (only when requested; 4103 agreement): 480p/720p/1080p (no 4K; default 720p), 4-30s, 10/5/5/20 refs.';
 
 // Seedream 5.0 Pro Uncensored (seedream-5-0-pro-uncensored): ByteDance Seedream
 // 5.0 Pro on the uncensored account, gated by the Seedance 2.5 Uncensored
