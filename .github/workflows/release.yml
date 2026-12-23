@@ -13,6 +13,8 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    # Reviewers and the npm login for releases are set on this environment in the repository settings.
+    environment: npm-release
     permissions:
       contents: write
       issues: write
