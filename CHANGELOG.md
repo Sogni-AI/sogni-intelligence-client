@@ -1,3 +1,10 @@
+## [4.49.2](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.1...v4.49.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **storyboard:** read headings and dividers in one pass ([a864541](https://github.com/Sogni-AI/sogni-intelligence-client/commit/a864541bebb535d64f7cc945a3bec21992d295da))
+
 ## [4.49.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.0...v4.49.1) (2026-12-22)
 
 
