@@ -8,8 +8,15 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import vm from 'node:vm';
 import { HARD_STRIP_PATTERNS, sanitizeUntrustedString } from '../src/workflows/primitives/sanitizer.js';
-import { sanitizeToolMessageContent } from '../src/public-skill-runtime/index.js';
+import {
+  applyDefaultStoryboardCanvasHint,
+  compileVideoStoryboardImagePrompt,
+  inferDefaultStoryboardFrameCountFromText,
+  inferStoryboardFrameCountFromScriptText,
+  sanitizeToolMessageContent,
+} from '../src/public-skill-runtime/index.js';
 import { stripThinkBlocksFromText } from '../src/tools/shared/llmHelpers.js';
 import {
   GPT_IMAGE_25_FLARE_MODEL_KEY,
@@ -419,3 +426,78 @@ for (const [label, prompt, policy] of [
     assertFast('validateAndNormalizeHostedToolArguments', () => h3SourceAudioErrors(prompt, policy));
   });
 }
+
+// ---------------------------------------------------------------------------
+// public-skill-runtime/index.ts: storyboard headings
+// ---------------------------------------------------------------------------
+
+/** Stops `run` after a second, so a regression fails the test instead of hanging the suite. */
+function withinASecond<T>(label: string, run: () => T): T {
+  try {
+    return vm.runInNewContext('run()', { run }, { timeout: 1000 }) as T;
+  } catch (error) {
+    return assert.fail(`${label}: ${(error as Error).message}`);
+  }
+}
+
+const STORYBOARD_READERS: Array<[string, (text: string) => unknown]> = [
+  ['inferDefaultStoryboardFrameCountFromText', text => inferDefaultStoryboardFrameCountFromText(text)],
+  ['inferStoryboardFrameCountFromScriptText', text => inferStoryboardFrameCountFromScriptText(text)],
+  ['compileVideoStoryboardImagePrompt', text => compileVideoStoryboardImagePrompt({
+    prompt: 'Make the storyboard.', userIntentText: text, frameCount: 2, approvedScriptContext: text,
+  })],
+];
+
+test('a script with an ordinary divider line is read at once', () => {
+  for (const marker of ['-', '*', '_', '#', '+', '>']) {
+    const divider = marker.repeat(40);
+    for (const [name, read] of STORYBOARD_READERS) {
+      withinASecond(`${name}, 40 "${marker}" then a title`, () => read(`${divider}\nMY LAUNCH FILM\nDuration: 15 seconds`));
+      withinASecond(`${name}, a title between two rows of "${marker}"`, () => read(`Intro\n${divider} MY LAUNCH FILM ${divider}\nThe end`));
+    }
+  }
+  for (const [name, read] of STORYBOARD_READERS) {
+    withinASecond(`${name}, 20 short dividers in a row`, () => read(`Intro\n${'---\n\n'.repeat(20)}MY LAUNCH FILM`));
+  }
+});
+
+test('dividers and decorations do not change which scenes are found', () => {
+  const divider = '-'.repeat(40);
+  const scenes = [
+    '### Scene 1: The box lands on a pedestal.',
+    '- SHOT 2 - The lid lifts.',
+    '**Beat 3** Light pours out.',
+    '> ### **Panel 4** The product turns.',
+    '### > Frame_5) The logo holds.',
+  ];
+  const plain = scenes.join('\n\n');
+  assert.equal(inferStoryboardFrameCountFromScriptText(plain), 5);
+  assert.equal(inferStoryboardFrameCountFromScriptText(scenes.join(`\n${divider}\n`)), 5);
+  assert.equal(
+    withinASecond('a title and dividers', () =>
+      inferStoryboardFrameCountFromScriptText(`MY LAUNCH FILM\n${divider}\nA short film.\n\n${plain}\n${divider}\nThe end`)),
+    5,
+  );
+  assert.equal(inferStoryboardFrameCountFromScriptText(`${divider} Scene 1\nA dog runs.\n${divider} Scene 2\nIt stops.`), 2);
+  assert.equal(inferStoryboardFrameCountFromScriptText('A dog runs through a park and stops at a gate.'), null);
+});
+
+test('a long run of blank lines in a script is read once', () => {
+  const text = `Intro${'\n'.repeat(2000)}MY LAUNCH FILM`;
+  withinASecond('inferDefaultStoryboardFrameCountFromText', () => inferDefaultStoryboardFrameCountFromText(text));
+  withinASecond('inferStoryboardFrameCountFromScriptText', () => inferStoryboardFrameCountFromScriptText(text));
+  withinASecond('applyDefaultStoryboardCanvasHint', () => applyDefaultStoryboardCanvasHint(text, 6));
+});
+
+test('a brief or next steps line still ends the script, whatever is in front of it', () => {
+  const script = 'Scene 1: A box.\n\nScene 2: It opens.';
+  for (const cutoff of ['Next steps', '**Next steps**', '- ### Storyboard image brief', '\n\n---\n\n* __Video generation stage', '> (Subsequent video brief)']) {
+    assert.equal(inferStoryboardFrameCountFromScriptText(`${script}\n${cutoff}\nScene 3: Not part of it.`), 2, cutoff);
+  }
+  assert.equal(inferStoryboardFrameCountFromScriptText(`${script}\nThe next steps are quick.\nScene 3: It closes.`), 3);
+
+  const hinted = applyDefaultStoryboardCanvasHint(`Make a storyboard.\n\n\n## Next steps\nRender it.`, 6);
+  const [before, after] = hinted.split('## Next steps');
+  assert.match(before, /^Make a storyboard\.\n+\S/);
+  assert.equal(after, '\nRender it.');
+});
