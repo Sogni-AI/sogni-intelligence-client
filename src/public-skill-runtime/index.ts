@@ -6918,9 +6918,14 @@ function splitStoryboardSceneSections(text: string): Array<{ number: number; hea
   //   `> ### **BEAT 1**`       — any combination of the above
   // The decoration class accepts repeated combinations of bullet,
   // heading, blockquote, and emphasis markers separated by spaces.
-  const matches = Array.from(text.matchAll(
-    /^\s*(?:[-*+>#_]{1,6}\s*)*(?:[*_]{1,3})?\s*(?:Scene|Shot|Beat|Panel|Frame)\s*_?\s*(\d{1,2})\b\s*(?:[-:.)|]\s*)?([^\n]*)/gim,
-  ));
+  // Keep it one flat class. The empty branch lets a line that is not a
+  // heading use up its decoration, so each character is read once.
+  const matches: RegExpMatchArray[] = [];
+  for (const match of text.matchAll(
+    /^[\s\-*+>#_]*(?:(?:Scene|Shot|Beat|Panel|Frame)\s*(?:_\s*)?(\d{1,2})\b\s*(?:[-:.)|]\s*)?([^\n]*)|)/gim,
+  )) {
+    if (match[1]) matches.push(match);
+  }
   if (matches.length === 0) return [];
 
   return matches.map((match, index) => {
@@ -7237,8 +7242,11 @@ function canonicalStoryboardScriptContext(text: string | null | undefined): stri
   const trimmed = String(text || '').trim();
   if (!trimmed) return '';
 
-  const cutoffPattern = /^\s*(?:[-*+]\s*)?(?:#{1,6}\s*)?(?:[*_]{1,3})?\s*(?:[^\w\n]{0,12}\s*)?(?:storyboard\s+image\s+brief|subsequent\s+video\s+brief|video\s+generation\s+stage|next\s+steps?)\b[^\n]*$/gim;
+  // Every optional marker owns the spaces after it, and the empty branch (no
+  // group 1) reads past a line that is not a cutoff: one read per character.
+  const cutoffPattern = /^\s*(?:(?:[-*+]\s*)?(?:#{1,6}\s*)?(?:[*_]{1,3}\s*)?(?:[^\w\s][^\w\n]{0,11}\s*)?(storyboard\s+image\s+brief|subsequent\s+video\s+brief|video\s+generation\s+stage|next\s+steps?)\b[^\n]*$|)/gim;
   for (const match of trimmed.matchAll(cutoffPattern)) {
+    if (!match[1]) continue;
     const before = trimmed.slice(0, match.index ?? 0).trim();
     if (before && splitStoryboardSections(before).length > 0) {
       return before;
@@ -7516,7 +7524,7 @@ function buildSceneFromSection(
   // false timeline offset. Explicit timing later in the heading or body stays
   // available to the parser.
   const timingSource = `${section.heading.replace(
-    /^\s*(?:[-*+>#_]{1,6}\s*)*(?:[*_]{1,3})?\s*(?:Scene|Shot|Beat|Panel|Frame)\s*_?\s*\d{1,2}\b\s*(?:[-:.)|]\s*)?/i,
+    /^[\s\-*+>#_]*(?:Scene|Shot|Beat|Panel|Frame)\s*(?:_\s*)?\d{1,2}\b\s*(?:[-:.)|]\s*)?/i,
     '',
   )}\n${section.body}`;
   const timing = extractStoryboardTiming(timingSource) ?? fallbackTiming;
@@ -8401,8 +8409,10 @@ export function buildStoryboardProject(options: StoryboardPromptCompileOptions):
       const value = Number(match[1]);
       if (Number.isInteger(value) && value >= 1 && value <= 64) numbersSeen.add(value);
     }
+    // Same decoration class and empty branch as splitStoryboardSceneSections;
+    // a line that is not a heading has no number and is skipped below.
     for (const match of text.matchAll(
-      /^\s*(?:[-*+>#_]{1,6}\s*)*(?:[*_]{1,3})?\s*(?:Scene|Shot|Beat|Panel|Frame)\s*_?\s*(\d{1,2})\b/gim,
+      /^[\s\-*+>#_]*(?:(?:Scene|Shot|Beat|Panel|Frame)\s*(?:_\s*)?(\d{1,2})\b|)/gim,
     )) {
       const value = Number(match[1]);
       if (Number.isInteger(value) && value >= 1 && value <= 64) numbersSeen.add(value);
@@ -9403,15 +9413,21 @@ function storyboardCanvasHintText(
 }
 
 function insertDefaultStoryboardCanvasHint(text: string, hint: string): string {
-  const generatedBriefMatch = text.match(
-    /^\s*(?:[-*+]\s*)?(?:#{1,6}\s*)?(?:[*_]{1,3})?\s*(?:storyboard\s+image\s+brief|subsequent\s+video\s+brief|video\s+generation\s+stage|next\s+steps?)\b[^\n]*$/im,
-  );
-  if (!generatedBriefMatch || generatedBriefMatch.index === undefined) {
+  // Same shape as the cutoff pattern in canonicalStoryboardScriptContext.
+  let generatedBriefIndex: number | undefined;
+  for (const match of text.matchAll(
+    /^\s*(?:(?:[-*+]\s*)?(?:#{1,6}\s*)?(?:[*_]{1,3}\s*)?(storyboard\s+image\s+brief|subsequent\s+video\s+brief|video\s+generation\s+stage|next\s+steps?)\b[^\n]*$|)/gim,
+  )) {
+    if (!match[1]) continue;
+    generatedBriefIndex = match.index;
+    break;
+  }
+  if (generatedBriefIndex === undefined) {
     return `${hint}\n${text}`;
   }
 
-  const before = text.slice(0, generatedBriefMatch.index).trimEnd();
-  const after = text.slice(generatedBriefMatch.index).trimStart();
+  const before = text.slice(0, generatedBriefIndex).trimEnd();
+  const after = text.slice(generatedBriefIndex).trimStart();
   return `${before}\n${hint}\n\n${after}`;
 }
 
