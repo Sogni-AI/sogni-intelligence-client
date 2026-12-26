@@ -1,3 +1,10 @@
+## [4.49.4](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.3...v4.49.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **fidelity:** enforce the image limit on DeepSeek V4.1 Flash ([#42](https://github.com/Sogni-AI/sogni-intelligence-client/issues/42)) ([e8bfea8](https://github.com/Sogni-AI/sogni-intelligence-client/commit/e8bfea893156e731f2cd7f017d095ab2602a6353))
+
 ## [4.49.3](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.2...v4.49.3) (2026-12-23)
 
 
