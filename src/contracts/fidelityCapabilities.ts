@@ -96,6 +96,7 @@ export class FidelityUnsupportedModelError extends Error {
 /** Writers that look at selected pictures, and how many they can see in one request. */
 export const FIDELITY_WRITER_IMAGE_CAPACITY: Readonly<Record<string, number>> = Object.freeze({
   'deepseek-v4-flash-vision-exp-dspark-1m': 8,
+  'deepseek-v4.1-flash-1214-exl3-2.9bpw-1m': 8,
 });
 
 const NONE: Omit<FidelityCapabilities, 'family' | 'displayName' | 'operation' | 'kinds' | 'maxTotal' | 'negativeField' | 'output'> = {
