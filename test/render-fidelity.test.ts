@@ -147,7 +147,12 @@ test('freeze asks the artist before any writer call when the selection cannot re
   rejects({ ...wan, model: 'wan3-enhanced', slots: [{ id: 'd', kind: 'document', role: 'reference' }] }, /not an input/);
   rejects({ ...wan, model: 'seedance2', slots: [{ id: 's', kind: 'audio', role: 'reference' }] }, /picture or video beside an audio/);
   rejects({ ...wan, model: 'seedance2-5-flash', slots: Array.from({ length: 11 }, (_, i) => image(`p${i}`)) }, /at most 10 image/);
-  rejects({ ...wan, slots: Array.from({ length: 9 }, (_, i) => image(`p${i}`)) }, /writer can look at 8/, FIDELITY_VERIFIER_MODEL);
+  assert.equal(FIDELITY_VERIFIER_MODEL, 'deepseek-v4-flash-vision-exp-dspark-1m');
+  for (const writerModel of [FIDELITY_VERIFIER_MODEL, 'deepseek-v4.1-flash-1214-exl3-2.9bpw-1m']) {
+    const slots = Array.from({ length: 9 }, (_, i) => image(`p${i}`));
+    assert.doesNotThrow(() => freezeFidelityRequest({ ...wan, slots: slots.slice(0, 8) }, { writerModel }));
+    rejects({ ...wan, slots }, /writer can look at 8/, writerModel);
+  }
   rejects({ ...wan, slots: [image('a'), image(' ')] }, /no stable identity/);
   rejects({ ...wan, slots: [image('a'), , image('c')] as FidelitySlot[] }, /missing/);
   rejects({ ...wan, settings: { duration: Number.NaN } }, /finite/);
