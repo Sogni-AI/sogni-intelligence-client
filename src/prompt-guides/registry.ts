@@ -47,10 +47,10 @@ export const MODEL_PROMPT_GUIDES: ModelPromptGuideRegistry = Object.freeze({
   ...MINIMAX_PROMPT_GUIDES,
   ...IMAGE_PROMPT_GUIDES,
   ...HAPPYWAN_PROMPT_GUIDES,
-  ...SEED_TTS_PROMPT_GUIDES,
-  ...SEED_AUDIO_PROMPT_GUIDES,
   'seedance-2.6': seedance26Guides,
   'seedance-2.6-flash': seedance26FlashGuides,
+  ...SEED_TTS_PROMPT_GUIDES,
+  ...SEED_AUDIO_PROMPT_GUIDES,
 });
 
 /** Wan 3, HappyWan, and MiniMax H3 call first-and-last-frame video "flf2v". */
