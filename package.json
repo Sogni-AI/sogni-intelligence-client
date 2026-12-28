@@ -226,7 +226,7 @@
   },
   "homepage": "https://github.com/Sogni-AI/sogni-intelligence-client#readme",
   "dependencies": {
-    "@sogni-ai/sogni-client": "5.114.0",
+    "@sogni-ai/sogni-client": "5.115.0",
     "@sogni-ai/sogni-protocol": "1.0.0-alpha.75",
     "sharp": "^0.35.5"
   },
