@@ -371,3 +371,29 @@ export {
   UNKNOWN_COST_CLASS_FALLBACK_WEIGHT,
   COST_CLASS_NUMERIC_WEIGHTS,
 } from './data/costEstimation.js';
+export {
+  SEED_TTS_EMOTION_TAGS,
+  SEED_TTS_DELIVERY_TAGS,
+  SEED_TTS_VOCAL_TAGS,
+  SEED_TTS_AUDIO_TAGS,
+  SEED_TTS_ALL_AUDIO_TAGS,
+  SEED_TTS_AUDIO_TAG_SET,
+  SEED_TTS_ENHANCE_MAX_TOKENS,
+  SEED_AUDIO_ENHANCE_MAX_TOKENS,
+  sanitizeSeedTtsUnsupportedTags,
+  verifySeedTtsWordPreservation,
+  buildSeedTtsEnhanceMessages,
+  buildSeedAudioEnhanceMessages,
+} from './seedAudioPrompt.js';
+export type {
+  SeedTtsEmotionTag,
+  SeedTtsDeliveryTag,
+  SeedTtsVocalTag,
+  SeedTtsAudioTag,
+  SeedPromptMessage,
+  SeedTtsEnhanceInput,
+  SeedAudioEnhanceMode,
+  SeedAudioEnhanceInput,
+  SeedTtsSanitizeResult,
+  SeedTtsPreservationCheck,
+} from './seedAudioPrompt.js';

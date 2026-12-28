@@ -41,8 +41,10 @@ test('MiniMax H3 Control is wired on video_to_video and preserves existing model
 });
 
 test('Seed TTS 3.0 is opt-in on generate_speech without breaking Qwen3-TTS defaults', () => {
-  const props = generateSpeechDefinition.function.parameters!.properties as Record<string, { enum?: string[] }>;
+  const props = generateSpeechDefinition.function.parameters!.properties as Record<string, { enum?: string[]; description?: string }>;
   assert.deepEqual(props.model.enum, ['voice', 'clone', 'design', 'seed-tts']);
+  assert.ok(props.prompt.description?.includes('[whispering]'), 'generate_speech must cite valid [whispering] tag');
+  assert.ok(!props.prompt.description?.includes('[whispers]'), 'generate_speech must not cite invalid [whispers] tag');
   assert.ok(MODELS_BY_TOOL.generate_speech.some((m) => m.key === 'seed-tts'));
   assert.equal(isSeedTtsModel('seed-tts-3-0'), true);
   assert.equal(validateSpeechRequest({ mode: 'seed-tts', script: 'Hello world', voice: 'multi_female_stokie_v3_uranus_bigtts' }), null);
@@ -68,6 +70,10 @@ test('Seed Audio 1.5 (generate_audio) stays opt-in off default hosted Tier-1 man
   assert.equal(isSeedAudioModel('seed-audio-1-5'), true);
   assert.equal(isSeedAudioModel('seed-audio-1-5-uncensored'), true);
   assert.equal(validateSeedAudioRequest({ operation: 'generate', prompt: 'Rain on cobblestones' }), null);
+  assert.equal(validateSeedAudioRequest({ operation: 'generate', prompt: 'Rain', maxBilledSeconds: 360 }), null);
+  assert.notEqual(validateSeedAudioRequest({ operation: 'generate', prompt: 'Rain', maxBilledSeconds: 361 }), null);
+  assert.equal(validateSeedAudioRequest({ operation: 'separate', prompt: 'Track 1: vocals; Track 2: BGM', audioCount: 1, maxBilledSeconds: 2160 }), null);
+  assert.notEqual(validateSeedAudioRequest({ operation: 'separate', prompt: 'Track 1: vocals', audioCount: 1, maxBilledSeconds: 2161 }), null);
   assert.equal(validateSeedAudioRequest({ operation: 'translate', videoCount: 1, dubbing: { targetLanguage: 'es' } }), null);
   assert.notEqual(validateSeedAudioRequest({ operation: 'separate', prompt: 'vocals', audioCount: 0 }), null);
   const ok = validateAndNormalizeHostedToolArguments([generateAudioDefinition], 'generate_audio', { operation: 'generate', prompt: 'Ocean waves' });

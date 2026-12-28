@@ -9,6 +9,7 @@
  */
 export { MODEL_PROMPT_GUIDES, getModelPromptGuide, renderModelPromptGuide } from './registry.js';
 export type {
+  AudioPromptGuideFamily,
   ModelPromptGuide,
   ModelPromptGuideAudience,
   ModelPromptGuideFamily,
@@ -97,3 +98,33 @@ export {
   MINIMAX_H3_AUDIO_GUIDE_KEYFRAME_GUIDANCE,
   MINIMAX_H3_LENGTH_GUIDANCE,
 } from './minimax.js';
+
+export {
+  SEED_TTS_EMOTION_TAGS,
+  SEED_TTS_DELIVERY_TAGS,
+  SEED_TTS_VOCAL_TAGS,
+  SEED_TTS_AUDIO_TAGS,
+  SEED_TTS_ALL_AUDIO_TAGS,
+  SEED_TTS_AUDIO_TAG_SET,
+  SEED_TTS_TAG_CATALOG_GUIDANCE,
+  SEED_TTS_TEXT_GUIDANCE,
+  SEED_TTS_SSML_GUIDANCE,
+  SEED_TTS_PROMPT_GUIDES,
+} from './seedTts.js';
+export type {
+  SeedTtsEmotionTag,
+  SeedTtsDeliveryTag,
+  SeedTtsVocalTag,
+  SeedTtsAudioTag,
+} from './seedTts.js';
+
+export {
+  SEED_AUDIO_REFERENCE_GRAMMAR_GUIDANCE,
+  SEED_AUDIO_VOICE_AND_DIALOGUE_GUIDANCE,
+  SEED_AUDIO_MUSIC_DESIGN_GUIDANCE,
+  SEED_AUDIO_FOLEY_AND_SPACE_GUIDANCE,
+  SEED_AUDIO_TIMING_GUIDANCE,
+  SEED_AUDIO_VIDEO_GUIDANCE,
+  SEED_AUDIO_SEPARATE_GUIDANCE,
+  SEED_AUDIO_PROMPT_GUIDES,
+} from './seedAudio.js';

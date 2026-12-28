@@ -34,7 +34,11 @@ export type ImagePromptGuideFamily =
   | 'seedream-5-5'
   | 'seedream-5-0-pro';
 
-export type ModelPromptGuideFamily = VideoPromptGuideFamily | ImagePromptGuideFamily;
+export type AudioPromptGuideFamily =
+  | 'seed-tts-3'
+  | 'seed-audio-1.5';
+
+export type ModelPromptGuideFamily = VideoPromptGuideFamily | ImagePromptGuideFamily | AudioPromptGuideFamily;
 
 /**
  * A mode within a family. Video: t2v (text, and loose references where the family takes them),
@@ -60,7 +64,12 @@ export type ModelPromptGuideMode =
   | 'a2v-keyframes'
   | 'generate'
   | 'edit'
-  | 'decompose';
+  | 'decompose'
+  | 'text'
+  | 'ssml'
+  | 'scene'
+  | 'video'
+  | 'separate';
 
 /** `agent`: a readable guide for whoever writes the prompt. `shaper`: the rule block a prompt-writing model reads. */
 export type ModelPromptGuideAudience = 'agent' | 'shaper';

@@ -49,15 +49,20 @@ const IMAGE_MODES: Record<string, string[]> = {
   'ming-image-design-layer': ['decompose'],
 };
 
+const AUDIO_MODES: Record<string, string[]> = {
+  'seed-tts-3': ['text', 'ssml'],
+  'seed-audio-1.5': ['scene', 'video', 'separate'],
+};
+
 function allGuides(): ModelPromptGuide[] {
   return Object.values(MODEL_PROMPT_GUIDES).flatMap((modes) => Object.values(modes) as ModelPromptGuide[]);
 }
 
-test('the registry covers every video and image family and mode creative-agent writes prompts for', () => {
+test('the registry covers every video, image, and audio family and mode creative-agent writes prompts for', () => {
   const registered = Object.fromEntries(
     Object.entries(MODEL_PROMPT_GUIDES).map(([family, modes]) => [family, Object.keys(modes)]),
   );
-  assert.deepEqual(registered, { ...VIDEO_MODES, ...IMAGE_MODES });
+  assert.deepEqual(registered, { ...VIDEO_MODES, ...IMAGE_MODES, ...AUDIO_MODES });
 });
 
 test('every guide is keyed by its own family and mode and is well formed', () => {
@@ -135,6 +140,12 @@ test('getModelPromptGuide resolves model ids and aliases with Sogni\'s resolvers
     ['seedream-5-pro-uncensored', 'edit', 'seedream edit'],
     ['seedream-5-5-uncensored', undefined, 'seedream-5.5 generate'],
     ['seedream-5-5-uncensored', 'edit', 'seedream-5.5 edit'],
+    ['seed-tts-3-0', undefined, 'seed-tts-3 text'],
+    ['seed-tts', 'ssml', 'seed-tts-3 ssml'],
+    ['seed-audio-1-5', undefined, 'seed-audio-1.5 scene'],
+    ['seed-audio-1-5-uncensored', 'recast', 'seed-audio-1.5 video'],
+    ['seed-audio', 'separate', 'seed-audio-1.5 separate'],
+    ['seed-tts-3-0', 'video', null],
     ['seedance2-5', 'generate', null],
     ['krea-2', 't2v', null],
     ['not-a-model', undefined, null],

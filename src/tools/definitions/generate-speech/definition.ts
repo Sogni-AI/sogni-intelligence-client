@@ -18,7 +18,7 @@ export const definition: ToolDefinition = {
       properties: {
         prompt: {
           type: 'string',
-          description: `Exact verbatim words to speak (not an audio description — put delivery notes in voiceDescription). ${LITERAL_PROMPT_OVERRIDE} Punctuation controls pauses; spell out ambiguous numbers/dates/abbreviations. Limit: 4,096 chars (Qwen3-TTS) or 10,000 chars (Seed TTS 3.0; supports 82 inline cues like [laughs], [whispers]).`,
+          description: `Exact verbatim words to speak (not an audio description — put delivery notes in voiceDescription). ${LITERAL_PROMPT_OVERRIDE} Punctuation controls pauses; spell out ambiguous numbers/dates/abbreviations. Limit: 4,096 chars (Qwen3-TTS) or 10,000 chars (Seed TTS 3.0; supports 82 inline cues like [laughs], [whispering]).`,
           maxLength: 10000,
         },
         model: {

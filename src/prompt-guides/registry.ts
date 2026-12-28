@@ -15,6 +15,8 @@ import { IMAGE_PROMPT_GUIDE_KEYS, IMAGE_PROMPT_GUIDES } from './image.js';
 import { LTX_PROMPT_GUIDES } from './ltx.js';
 import { MINIMAX_PROMPT_GUIDES } from './minimax.js';
 import { SEEDANCE_PROMPT_GUIDES } from './seedance.js';
+import { SEED_TTS_PROMPT_GUIDES } from './seedTts.js';
+import { SEED_AUDIO_PROMPT_GUIDES } from './seedAudio.js';
 import type {
   ModelPromptGuide,
   ModelPromptGuideAudience,
@@ -45,12 +47,41 @@ export const MODEL_PROMPT_GUIDES: ModelPromptGuideRegistry = Object.freeze({
   ...MINIMAX_PROMPT_GUIDES,
   ...IMAGE_PROMPT_GUIDES,
   ...HAPPYWAN_PROMPT_GUIDES,
+  ...SEED_TTS_PROMPT_GUIDES,
+  ...SEED_AUDIO_PROMPT_GUIDES,
   'seedance-2.6': seedance26Guides,
   'seedance-2.6-flash': seedance26FlashGuides,
 });
 
 /** Wan 3, HappyWan, and MiniMax H3 call first-and-last-frame video "flf2v". */
 const VIDEO_MODE_SYNONYMS: Readonly<Partial<Record<string, ModelPromptGuideMode>>> = { flf2v: 'flf' };
+
+/** Seed Audio workflow synonyms accepted by getModelPromptGuide. */
+const SEED_AUDIO_MODE_SYNONYMS: Readonly<Partial<Record<string, ModelPromptGuideMode>>> = {
+  generate: 'scene',
+  recast: 'video',
+  v2a: 'video',
+  tv2a: 'video',
+  tav2a: 'video',
+};
+
+const SEED_TTS_GUIDE_MODELS: ReadonlySet<string> = new Set([
+  'seed-tts-3-0',
+  'seed-tts-3',
+  'seed-tts-3.0',
+  'seed-tts',
+  'dola-seed-tts-3.0',
+]);
+
+const SEED_AUDIO_GUIDE_MODELS: ReadonlySet<string> = new Set([
+  'seed-audio-1-5',
+  'seed-audio-1.5',
+  'seed-audio',
+  'seed-audio-1-5-uncensored',
+  'seed-audio-1.5-uncensored',
+  'seed-audio-uncensored',
+  'dola-seed-audio-1-5',
+]);
 
 function videoGuideFamily(modelId: string): VideoPromptGuideFamily | null {
   switch (resolveRegisteredVideoModelFamily(modelId)) {
@@ -104,6 +135,17 @@ export function getModelPromptGuide(modelOrAlias: string, mode?: string): ModelP
   const model = typeof modelOrAlias === 'string' ? modelOrAlias.trim() : '';
   if (!model) return null;
   const requestedMode = typeof mode === 'string' && mode.trim() ? mode.trim().toLowerCase() : undefined;
+  const normalizedModel = model.toLowerCase();
+
+  if (SEED_TTS_GUIDE_MODELS.has(normalizedModel)) {
+    const ttsMode = requestedMode ?? 'text';
+    return (SEED_TTS_PROMPT_GUIDES['seed-tts-3'] as Partial<Record<string, ModelPromptGuide>>)[ttsMode] ?? null;
+  }
+
+  if (SEED_AUDIO_GUIDE_MODELS.has(normalizedModel)) {
+    const audioMode = requestedMode ? SEED_AUDIO_MODE_SYNONYMS[requestedMode] ?? requestedMode : 'scene';
+    return (SEED_AUDIO_PROMPT_GUIDES['seed-audio-1.5'] as Partial<Record<string, ModelPromptGuide>>)[audioMode] ?? null;
+  }
 
   const layerGuide = IMAGE_PROMPT_GUIDES['ming-image-design-layer'].decompose!;
   if (layerGuide.models.includes(model)) return !requestedMode || requestedMode === 'decompose' ? layerGuide : null;

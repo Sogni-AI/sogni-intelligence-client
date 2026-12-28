@@ -26,7 +26,7 @@ export const definition: ToolDefinition = {
           type: 'string',
           maxLength: 10000,
           description:
-            'Scene/soundtrack directions or script for "generate", or target stems/description for "separate" (e.g. "separate into vocals, music, and sound effects"). Omit for "translate".',
+            'Scene/soundtrack script for "generate" (quote spoken lines; bind voice refs with @Audio 1..@Audio 6; omit @Video), or numbered target stems for "separate". Omit for "translate".',
         },
         videoSourceIndex: {
           type: 'integer',
@@ -105,8 +105,8 @@ export const definition: ToolDefinition = {
         maxBilledSeconds: {
           type: 'integer',
           minimum: 1,
-          maximum: 360,
-          description: 'Maximum duration cap in seconds for "generate" or "separate" quoting (up to 360s).',
+          maximum: 2160,
+          description: 'Max billed seconds cap: 1-360 for "generate", or 1-2160 combined across up to 6 stems for "separate".',
         },
         outputFormat: {
           type: 'string',

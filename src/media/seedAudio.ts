@@ -35,6 +35,8 @@ export type SeedAudioSampleRate = (typeof SEED_AUDIO_SAMPLE_RATES)[number];
 
 export const SEED_AUDIO_MAX_PROMPT_CHARS = 10000;
 export const SEED_AUDIO_MAX_BILLED_SECONDS = 360;
+/** Separation bills combined output duration across up to 6 tracks (6 * 360s = 2160s). */
+export const SEED_AUDIO_MAX_SEPARATION_BILLED_SECONDS = 2160;
 
 export function isSeedAudioModel(modelId: string | null | undefined): modelId is SeedAudioModelId {
   return typeof modelId === 'string' && (SEED_AUDIO_MODEL_IDS as readonly string[]).includes(modelId);
@@ -130,8 +132,9 @@ export function validateSeedAudioRequest(input: SeedAudioRequestValidationInput)
     return 'Seed Audio ogg output requires sampleRate=48000.';
   }
 
-  if (input.maxBilledSeconds !== undefined && (!Number.isInteger(input.maxBilledSeconds) || input.maxBilledSeconds < 1 || input.maxBilledSeconds > SEED_AUDIO_MAX_BILLED_SECONDS)) {
-    return `maxBilledSeconds must be an integer from 1 to ${SEED_AUDIO_MAX_BILLED_SECONDS}.`;
+  const maxBilledSecondsLimit = op === 'separate' ? SEED_AUDIO_MAX_SEPARATION_BILLED_SECONDS : SEED_AUDIO_MAX_BILLED_SECONDS;
+  if (input.maxBilledSeconds !== undefined && (!Number.isInteger(input.maxBilledSeconds) || input.maxBilledSeconds < 1 || input.maxBilledSeconds > maxBilledSecondsLimit)) {
+    return `maxBilledSeconds must be an integer from 1 to ${maxBilledSecondsLimit}.`;
   }
 
   return null;
