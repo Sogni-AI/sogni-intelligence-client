@@ -1,3 +1,10 @@
+## [4.50.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.50.0...v4.50.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump @sogni-ai/sogni-client to 5.115.0 ([1cfe139](https://github.com/Sogni-AI/sogni-intelligence-client/commit/1cfe1394ea9fedc5396801e8d84e27215c1a09c2))
+
 # [4.50.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.4...v4.50.0) (2026-12-28)
 
 
