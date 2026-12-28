@@ -1,3 +1,15 @@
+# [4.50.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.4...v4.50.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* **prompts:** append Seed TTS and Seed Audio prompt guides after launch entries ([ad8ed18](https://github.com/Sogni-AI/sogni-intelligence-client/commit/ad8ed18e889b10fce3ab45ddd97eb0d907ad1649))
+
+
+### Features
+
+* **prompts:** add Seed TTS 3.0 and Seed Audio 1.5 prompt guides and contracts ([88ad340](https://github.com/Sogni-AI/sogni-intelligence-client/commit/88ad3402fc51d2df7acab5ca9d764c7a7d48a92c))
+
 ## [4.49.4](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.49.3...v4.49.4) (2026-12-26)
 
 
