@@ -2641,15 +2641,33 @@ export const EXPANDED_VIDEO_MODEL_REGISTRY = (() => {
   return Object.freeze(registry);
 })();
 
-export const VIDEO_WORKFLOW_DEFAULT_MODELS = Object.freeze({
-  t2v: LTX25_WORKFLOW_MODELS.t2v,
-  i2v: LTX25_WORKFLOW_MODELS.i2v,
+const MINIMAX_H3_FASTH3_WORKFLOW_MODELS = Object.freeze({
+  t2v: 'minimax-h3-fastvideo-int8_t2v_turbo',
+  i2v: 'minimax-h3-fastvideo-int8_i2v_turbo',
+  flf2v: 'minimax-h3-fastvideo-int8_flf2v_turbo',
+  ia2v: 'minimax-h3-fastvideo-int8_ia2v_turbo',
+  flfa2v: 'minimax-h3-fastvideo-int8_flfa2v_turbo',
+  a2v: 'minimax-h3-fastvideo-int8_a2v_turbo',
+  v2v: 'minimax-h3-ref2va-fp8_v2v_controlnet'
+});
+
+const WAN22_WORKFLOW_MODELS: Readonly<Partial<Record<SkillVideoWorkflow, string>>> = Object.freeze({
+  t2v: 'wan_v2.2-14b-fp8_t2v_lightx2v',
+  i2v: 'wan_v2.2-14b-fp8_i2v_lightx2v',
   s2v: 'wan_v2.2-14b-fp8_s2v_lightx2v',
-  ia2v: LTX25_WORKFLOW_MODELS.ia2v,
-  a2v: LTX25_WORKFLOW_MODELS.a2v,
+  'animate-move': 'wan_v2.2-14b-fp8_animate-move_lightx2v',
+  'animate-replace': 'wan_v2.2-14b-fp8_animate-replace_lightx2v'
+});
+
+export const VIDEO_WORKFLOW_DEFAULT_MODELS = Object.freeze({
+  t2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.t2v,
+  i2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.i2v,
+  s2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.ia2v,
+  ia2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.ia2v,
+  a2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.a2v,
   'animate-move': 'wan_v2.2-14b-fp8_animate-move_lightx2v',
   'animate-replace': 'wan_v2.2-14b-fp8_animate-replace_lightx2v',
-  v2v: LTX25_WORKFLOW_MODELS.v2v
+  v2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.v2v
 } satisfies Record<SkillVideoWorkflow, string>);
 
 export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
@@ -2760,22 +2778,22 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
 
 export const QUALITY_TIERS = Object.freeze({
   fast: {
-    model: 'z_image_turbo_bf16',
+    model: 'krea2_turbo_fp8_scaled',
     steps: 8,
     shortSide: null,
-    video: { steps: 8, shortSide: null }
+    video: { steps: null, shortSide: null }
   },
   hq: {
-    model: 'z_image_turbo_bf16',
+    model: 'krea2_turbo_fp8_scaled',
     steps: null,
     shortSide: 768,
-    video: { steps: 8, shortSide: 1088 }
+    video: { steps: null, shortSide: 1088 }
   },
   pro: {
-    model: 'qwen_image_2512_fp8',
-    steps: 20,
+    model: 'krea2_turbo_fp8_scaled',
+    steps: 10,
     shortSide: 1024,
-    video: { steps: 20, shortSide: 1920 }
+    video: { steps: null, shortSide: 1920 }
   }
 } satisfies Record<'fast' | 'hq' | 'pro', SkillQualityTier>);
 
@@ -2984,7 +3002,7 @@ export function resolveVideoModelAlias(
     return LTX23_WORKFLOW_MODELS[workflow];
   }
   if (key === 'wan22' && workflow) {
-    return VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || VIDEO_MODEL_ALIASES.wan22;
+    return WAN22_WORKFLOW_MODELS[workflow] || VIDEO_MODEL_ALIASES.wan22;
   }
   if (
     key === 'seedance2' &&
@@ -3265,7 +3283,7 @@ export function getModelDefaults(
 
 export function selectDefaultVideoModel(
   workflow: SkillVideoWorkflow | null | undefined,
-  opts: {
+  _opts: {
     prompt?: string | null;
     quality?: string | null;
     referenceAudioIdentity?: unknown;
@@ -3275,10 +3293,6 @@ export function selectDefaultVideoModel(
   if (!workflow) return null;
   const configured = config?.videoModels?.[workflow];
   if (configured) return resolveVideoModelAlias(configured, workflow) || null;
-  if (workflow === 'ia2v') return resolveLtx25WorkflowModelForQuality('ia2v', opts.quality);
-  if (workflow === 'a2v') return resolveLtx25WorkflowModelForQuality('a2v', opts.quality);
-  if (workflow === 'v2v') return resolveLtx25WorkflowModelForQuality('v2v', opts.quality);
-  if (workflow === 't2v') return resolveLtx25WorkflowModelForQuality('t2v', opts.quality);
   return VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || null;
 }
 

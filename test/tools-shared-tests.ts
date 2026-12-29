@@ -597,12 +597,12 @@ Directly reuse <Audio 1> unchanged.`;
   const soundToVideoModelDescription = String(soundToVideoProperties.videoModel?.description ?? '');
   const soundToVideoFunctionDescription = soundToVideoDefinition.function.description;
   expect(
-    'sound_to_video keeps LTX 2.5 as the default and names H3 audio only on request',
+    'sound_to_video defaults to MiniMax H3 FastH3 audio guide and keeps LTX/WAN opt-in',
     [
-      soundToVideoModelDescription.includes('"ltx25-ia2v" (default with image)'),
-      soundToVideoModelDescription.includes('never pick them in place of the LTX 2.5 defaults'),
-      soundToVideoFunctionDescription.includes('use ltx25-ia2v by default'),
-      soundToVideoFunctionDescription.includes('only when the user asks for MiniMax H3 or FastH3'),
+      soundToVideoModelDescription.includes('Default: "minimax-h3-fasth3-ia2v-turbo"'),
+      soundToVideoModelDescription.includes('Prefer these by default; use legacy LTX or WAN selectors only when explicitly requested.'),
+      soundToVideoFunctionDescription.includes('By default use MiniMax H3 FastH3 audio guide'),
+      soundToVideoFunctionDescription.includes('MINIMAX H3 AUDIO (DEFAULT):'),
       soundToVideoModelDescription.includes('124-362 frames'),
       soundToVideoModelDescription.includes('audioStart picks the window'),
       soundToVideoModelDescription.includes('have no 720p price class'),

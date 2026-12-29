@@ -771,12 +771,19 @@ async function runTests() {
   })();
 
   await test('Should resolve public runtime LTX 2.5 aliases, defaults, and exact IDs', () => {
+    const expectedDefaultVideoModels: Record<'t2v' | 'i2v' | 'a2v' | 'ia2v' | 'v2v', string> = {
+      t2v: 'minimax-h3-fastvideo-int8_t2v_turbo',
+      i2v: 'minimax-h3-fastvideo-int8_i2v_turbo',
+      a2v: 'minimax-h3-fastvideo-int8_a2v_turbo',
+      ia2v: 'minimax-h3-fastvideo-int8_ia2v_turbo',
+      v2v: 'minimax-h3-ref2va-fp8_v2v_controlnet',
+    };
     for (const workflow of ['t2v', 'i2v', 'a2v', 'ia2v', 'v2v'] as const) {
       if (resolveVideoModelAlias('ltx25', workflow) !== RUNTIME_LTX25_WORKFLOW_MODELS[workflow]) {
         throw new Error(`Runtime ltx25 alias failed for ${workflow}`);
       }
-      if (selectDefaultVideoModel(workflow, { quality: 'pro' }) !== RUNTIME_LTX25_WORKFLOW_MODELS[workflow]) {
-        throw new Error(`Runtime LTX 2.5 Pro default did not remain on Distilled for ${workflow}`);
+      if (selectDefaultVideoModel(workflow, { quality: 'pro' }) !== expectedDefaultVideoModels[workflow]) {
+        throw new Error(`Runtime default video model did not select MiniMax H3 for ${workflow}`);
       }
       const fastDefaults = getModelDefaults(RUNTIME_LTX25_WORKFLOW_MODELS[workflow]);
       const proDefaults = getModelDefaults(RUNTIME_LTX25_DEV_WORKFLOW_MODELS[workflow]);
