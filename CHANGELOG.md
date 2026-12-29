@@ -1,3 +1,10 @@
+## [4.51.3](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.2...v4.51.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump sogni-client to 5.117.0 and protocol to alpha.77 ([69821df](https://github.com/Sogni-AI/sogni-intelligence-client/commit/69821df3206aa51f0c3be316c00c28d34bd28468))
+
 ## [4.51.2](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.1...v4.51.2) (2026-12-29)
 
 
