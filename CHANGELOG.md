@@ -1,3 +1,10 @@
+## [4.51.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.0...v4.51.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **runtime:** normalize tool-result framing tags and delimiter wrapping ([#45](https://github.com/Sogni-AI/sogni-intelligence-client/issues/45)) ([2ad5e58](https://github.com/Sogni-AI/sogni-intelligence-client/commit/2ad5e5834e6c8129b1e1fe3dcd7ba78a1885d7b0))
+
 # [4.51.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.50.1...v4.51.0) (2026-12-29)
 
 
