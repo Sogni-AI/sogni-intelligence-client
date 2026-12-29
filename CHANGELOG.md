@@ -1,3 +1,10 @@
+# [4.51.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.50.1...v4.51.0) (2026-12-29)
+
+
+### Features
+
+* **prompts:** clarify Seed Audio 1.5 audio-first and lip-sync scope ([7d2098a](https://github.com/Sogni-AI/sogni-intelligence-client/commit/7d2098a05b2ba0732885f19d64df085cedc3e460))
+
 ## [4.50.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.50.0...v4.50.1) (2026-12-28)
 
 
