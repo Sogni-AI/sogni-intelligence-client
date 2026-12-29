@@ -1,3 +1,10 @@
+## [4.51.2](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.1...v4.51.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **prompts:** refine H3 audio reuse checks, edit guides, and sogni-client pin ([a733b19](https://github.com/Sogni-AI/sogni-intelligence-client/commit/a733b1918d8cbe158ffbef05d5270342ffac828f))
+
 ## [4.51.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.0...v4.51.1) (2026-12-29)
 
 
