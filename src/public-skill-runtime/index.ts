@@ -818,7 +818,9 @@ const TOOL_RESULT_END = '[[TOOL_RESULT_END]]';
 const SYSTEM_BLOCK_PATTERN = /<system>[\s\S]*?<\/system>/gi;
 const TOOL_CALL_BLOCK_PATTERN = /<tool_call>[\s\S]*?<\/tool_call>/gi;
 
-const HARD_STRIP_PATTERNS: RegExp[] = [
+const REMOVED_TOKEN_NOTE = '[removed]';
+
+const CHAT_TEMPLATE_TOKEN_PATTERNS: readonly RegExp[] = [
   /<\|im_start\|>/gi,
   /<\|im_end\|>/gi,
   /<\|user\|>/gi,
@@ -826,15 +828,35 @@ const HARD_STRIP_PATTERNS: RegExp[] = [
   /<\|assistant\|>/gi,
   /<\|tool\|>/gi,
   /<\|tool_call\|>/gi,
+  /<\|eot_id\|>/gi,
+  /<\|endoftext\|>/gi,
   /<\|begin\u2581of\u2581sentence\|>/gi,
   /<\|end\u2581of\u2581sentence\|>/gi,
+  /<\uff5cbegin\u2581of\u2581sentence\uff5c>/gi,
+  /<\uff5cend\u2581of\u2581sentence\uff5c>/gi,
+  /<\uff5cUser\uff5c>/gi,
+  /<\uff5cAssistant\uff5c>/gi,
+  /<\uff5cSystem\uff5c>/gi,
   /\[INST\]/gi,
   /\[\/INST\]/gi,
   /<<SYS>>/gi,
   /<<\/SYS>>/gi,
-  SYSTEM_BLOCK_PATTERN,
-  TOOL_CALL_BLOCK_PATTERN,
-  /<\/?(?:user|assistant|tool)>/gi,
+];
+
+const FRAME_TAG_NAME = String.raw`(?:(?:tool|function)[_-](?:call[_-]output|call|response|result|output)s?|think(?:ing)?)(?![\w-])`;
+const FRAME_TAG_PATTERNS: readonly RegExp[] = [
+  new RegExp(String.raw`<\s*\\{0,2}/\s*${FRAME_TAG_NAME}(?:\s*>)?`, 'gi'),
+  new RegExp(String.raw`<\s*${FRAME_TAG_NAME}\s*/?>`, 'gi'),
+];
+
+const HARD_STRIP_PATTERNS: ReadonlyArray<readonly [pattern: RegExp, leaves: string]> = [
+  ...CHAT_TEMPLATE_TOKEN_PATTERNS.map((pattern) => [pattern, REMOVED_TOKEN_NOTE] as const),
+  [SYSTEM_BLOCK_PATTERN, ' '],
+  [TOOL_CALL_BLOCK_PATTERN, ' '],
+  [/<\/?(?:user|assistant|tool)>/gi, ' '],
+  [/TOOL_RESULT_(?:BEGIN|END)/gi, ' '],
+  ...FRAME_TAG_PATTERNS.map((pattern) => [pattern, ' '] as const),
+  ...FRAME_TAG_PATTERNS.map((pattern) => [pattern, REMOVED_TOKEN_NOTE] as const),
 ];
 
 /**
@@ -858,18 +880,18 @@ const LINEAR_HARD_STRIP_SCANS: ReadonlyMap<RegExp, RegExp> = new Map([
  * `input` with every match of `pattern` replaced by a space, or null when
  * `pattern` does not match, in linear time for the two block patterns.
  */
-function replaceHardStripPattern(input: string, pattern: RegExp): string | null {
+function replaceHardStripPattern(input: string, pattern: RegExp, leaves: string): string | null {
   const scan = LINEAR_HARD_STRIP_SCANS.get(pattern);
   if (!scan) {
     const matched = pattern.test(input);
     pattern.lastIndex = 0;
-    return matched ? input.replace(pattern, ' ') : null;
+    return matched ? input.replace(pattern, leaves) : null;
   }
   let matched = false;
   const replaced = input.replace(scan, (block: string, closing: string | undefined) => {
     if (closing === undefined) return block;
     matched = true;
-    return ' ';
+    return leaves;
   });
   return matched ? replaced : null;
 }
@@ -905,8 +927,8 @@ export function sanitizeToolMessageContent(input: string): SanitizationResult {
 
   let cleaned = input;
   const signals: string[] = [];
-  for (const pattern of HARD_STRIP_PATTERNS) {
-    const stripped = replaceHardStripPattern(cleaned, pattern);
+  for (const [pattern, leaves] of HARD_STRIP_PATTERNS) {
+    const stripped = replaceHardStripPattern(cleaned, pattern, leaves);
     if (stripped !== null) {
       cleaned = stripped;
       signals.push(`stripped:${pattern.source.replace(/\\\|/g, '|').slice(0, 40)}`);
@@ -927,9 +949,15 @@ export function sanitizeToolMessageContent(input: string): SanitizationResult {
   };
 }
 
+function unwrapToolResult(content: string): string {
+  const begin = `${TOOL_RESULT_BEGIN}\n`;
+  const end = `\n${TOOL_RESULT_END}`;
+  const wrapped = content.length >= begin.length + end.length && content.startsWith(begin) && content.endsWith(end);
+  return wrapped ? content.slice(begin.length, -end.length) : content;
+}
+
 export function wrapToolResultForLlm(content: string): string {
-  if (content.startsWith(TOOL_RESULT_BEGIN)) return content;
-  return `${TOOL_RESULT_BEGIN}\n${content}\n${TOOL_RESULT_END}`;
+  return `${TOOL_RESULT_BEGIN}\n${unwrapToolResult(content)}\n${TOOL_RESULT_END}`;
 }
 
 export function sanitizeMessagesForLlm<T extends PublicChatMessage>(
@@ -940,7 +968,7 @@ export function sanitizeMessagesForLlm<T extends PublicChatMessage>(
     if (message.role !== 'tool') return message;
     const raw = message.content;
     if (typeof raw !== 'string' || raw.length === 0) return message;
-    const { cleaned, flagged, signals } = sanitizeToolMessageContent(raw);
+    const { cleaned, flagged, signals } = sanitizeToolMessageContent(unwrapToolResult(raw));
     if (flagged && onSignal) {
       onSignal({
         tool_call_id: message.tool_call_id,
