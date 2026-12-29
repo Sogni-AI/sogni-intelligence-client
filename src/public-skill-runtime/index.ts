@@ -3324,17 +3324,36 @@ export function getModelDefaults(
 
 export function selectDefaultVideoModel(
   workflow: SkillVideoWorkflow | null | undefined,
-  _opts: {
+  opts: {
     prompt?: string | null;
     quality?: string | null;
     referenceAudioIdentity?: unknown;
+    refImage?: unknown;
+    refImageEnd?: unknown;
+    videoControlNetName?: string | null;
+    outpaintPosition?: string | null;
   } = {},
   config?: SkillRuntimeConfig | null,
 ): string | null {
   if (!workflow) return null;
+  const hasStartAndEndFrames = Boolean(opts.refImage && opts.refImageEnd);
   const configured = config?.videoModels?.[workflow];
-  if (configured) return resolveVideoModelAlias(configured, workflow) || null;
-  return VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || null;
+  let selected = configured
+    ? resolveVideoModelAlias(configured, workflow) || null
+    : VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || null;
+  if (!selected) return null;
+  if (workflow === 'i2v' && hasStartAndEndFrames && /_i2v_/.test(selected) && selected.startsWith('minimax-h3-')) {
+    selected = selected.replace('_i2v_', '_flf2v_');
+  } else if ((workflow === 'ia2v' || workflow === 's2v') && hasStartAndEndFrames && /_ia2v_/.test(selected) && selected.startsWith('minimax-h3-')) {
+    selected = selected.replace('_ia2v_', '_flfa2v_');
+  } else if (
+    workflow === 'v2v'
+    && selected === MINIMAX_H3_FASTH3_WORKFLOW_MODELS.v2v
+    && (opts.videoControlNetName === 'outpaint' || opts.videoControlNetName === 'detailer' || Boolean(opts.outpaintPosition))
+  ) {
+    selected = LTX25_WORKFLOW_MODELS.v2v;
+  }
+  return selected;
 }
 
 export function dimensionsWithShortSide(

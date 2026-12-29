@@ -808,6 +808,15 @@ async function runTests() {
     if (resolveVideoModelAlias('ltx25-v2v', 'v2v') !== RUNTIME_LTX25_WORKFLOW_MODELS.v2v) {
       throw new Error('ltx25-v2v alias did not resolve to distilled V2V');
     }
+    if (selectDefaultVideoModel('i2v', { refImage: 'a.jpg', refImageEnd: 'b.jpg' }) !== 'minimax-h3-fastvideo-int8_flf2v_turbo') {
+      throw new Error('selectDefaultVideoModel did not select FLF2V for dual-frame i2v');
+    }
+    if (selectDefaultVideoModel('ia2v', { refImage: 'a.jpg', refImageEnd: 'b.jpg' }) !== 'minimax-h3-fastvideo-int8_flfa2v_turbo') {
+      throw new Error('selectDefaultVideoModel did not select FLFA2V for dual-frame ia2v');
+    }
+    if (selectDefaultVideoModel('v2v', { videoControlNetName: 'detailer' }) !== RUNTIME_LTX25_WORKFLOW_MODELS.v2v) {
+      throw new Error('selectDefaultVideoModel did not fall back to LTX 2.5 for detailer v2v');
+    }
   })();
 
   await test('Should require a reference image for LTX pose controls', () => {
