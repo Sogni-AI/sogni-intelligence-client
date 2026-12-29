@@ -319,6 +319,28 @@ Directly reuse <Audio 1> unchanged.`;
     true,
   );
   expect(
+    'generate_video accepts speech-only exact H3 source-audio reuse with non_diegetic_music: N/A and parenthetical retention note',
+    validateAndNormalizeHostedToolArguments([generateVideoDefinition], 'generate_video', {
+      prompt:
+        'subject_definitions:\n<Video 1> source clip.\n<Audio 1> source speech.\n\nsummary:\n[video editing + audio reuse] The target video is an edited version of <Video 1>.\n\nretention_analysis:\n<Video 1>: partially_preserved - keeps camera and timing.\n<Audio 1> (soundtrack of <Video 1>): fully_copy - preserves exact voice and ambience.\n\ndetailed_description:\n[Shot 1] Live-action medium shot.\n\noverall_soundscape:\nDirectly reuse <Audio 1> unchanged in its original timing.\n\nnon_diegetic_music:\nN/A',
+      videoModel: 'minimax-h3-r2v',
+      referenceVideoIndices: [-1],
+      sourceAudioPolicy: 'reuse_exact',
+    }).ok,
+    true,
+  );
+  expect(
+    'generate_video rejects exact H3 source-audio reuse when <Audio 1> is missing from both audio sections',
+    validateAndNormalizeHostedToolArguments([generateVideoDefinition], 'generate_video', {
+      prompt:
+        'subject_definitions:\n<Video 1> source clip.\n<Audio 1> source speech.\n\nsummary:\n[video editing + audio reuse] The target video is an edited version of <Video 1>.\n\nretention_analysis:\n<Video 1>: partially_preserved - keeps camera.\n<Audio 1>: fully_copy - preserves exact audio.\n\ndetailed_description:\n[Shot 1] Live-action medium shot.\n\noverall_soundscape:\nRoom tone only.\n\nnon_diegetic_music:\nN/A',
+      videoModel: 'minimax-h3-r2v',
+      referenceVideoIndices: [-1],
+      sourceAudioPolicy: 'reuse_exact',
+    }).ok,
+    false,
+  );
+  expect(
     'generate_video rejects replacement prose under exact H3 source-audio reuse',
     validateAndNormalizeHostedToolArguments([generateVideoDefinition], 'generate_video', {
       prompt: h3ExactAudioPrompt

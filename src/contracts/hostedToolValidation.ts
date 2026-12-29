@@ -247,15 +247,69 @@ function bracketedRunContains(text: string, phrase: RegExp): boolean {
 }
 
 /**
- * Equivalent to testing `non_diegetic_music:\s*[\s\S]*<Audio\s+1>`. The
- * `\s*[\s\S]*` part accepts any text, so it holds when an `<Audio 1>` tag
- * (any whitespace before the 1) appears anywhere after the first
- * `non_diegetic_music:`.
+ * Checks whether `<Audio 1>` is bound in either `overall_soundscape:` or
+ * `non_diegetic_music:`. Uses linear `indexOf` slicing so speech-only and
+ * diegetic-only reuse prompts with `non_diegetic_music: N/A` and `<Audio 1>`
+ * in `overall_soundscape` pass without polynomial regex backtracking.
  */
-function namesAudioOneAfterNonDiegeticMusic(prompt: string): boolean {
-  const marker = 'non_diegetic_music:';
-  const at = prompt.indexOf(marker);
-  return at !== -1 && /<Audio\s+1>/.test(prompt.slice(at + marker.length));
+function namesAudioOneInAudioSection(prompt: string): boolean {
+  const soundscapeMarker = 'overall_soundscape:';
+  const musicMarker = 'non_diegetic_music:';
+  const soundscapeAt = prompt.indexOf(soundscapeMarker);
+  const musicAt = prompt.indexOf(musicMarker);
+  if (soundscapeAt !== -1) {
+    const start = soundscapeAt + soundscapeMarker.length;
+    const end = musicAt > soundscapeAt ? musicAt : prompt.length;
+    if (/<Audio\s+1>/.test(prompt.slice(start, end))) {
+      return true;
+    }
+  }
+  if (musicAt !== -1) {
+    if (/<Audio\s+1>/.test(prompt.slice(musicAt + musicMarker.length))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Linear-time check for `<Audio 1>: fully_copy` (with an optional single-line
+ * parenthetical note such as `<Audio 1> (soundtrack of <Video 1>): fully_copy`).
+ */
+function hasAudioOneFullyCopy(prompt: string): boolean {
+  const tag = /<Audio\s+1>/g;
+  let match: RegExpExecArray | null;
+  while ((match = tag.exec(prompt)) !== null) {
+    let cursor = match.index + match[0].length;
+    while (cursor < prompt.length && (prompt[cursor] === ' ' || prompt[cursor] === '\t')) {
+      cursor += 1;
+    }
+    if (prompt[cursor] === '(') {
+      const close = prompt.indexOf(')', cursor + 1);
+      const newline = prompt.indexOf('\n', cursor + 1);
+      if (close === -1 || (newline !== -1 && newline < close)) {
+        continue;
+      }
+      cursor = close + 1;
+      while (cursor < prompt.length && (prompt[cursor] === ' ' || prompt[cursor] === '\t')) {
+        cursor += 1;
+      }
+    }
+    if (prompt[cursor] !== ':') {
+      continue;
+    }
+    cursor += 1;
+    while (cursor < prompt.length && /\s/.test(prompt[cursor])) {
+      cursor += 1;
+    }
+    if (prompt.startsWith('fully_copy', cursor)) {
+      const end = cursor + 'fully_copy'.length;
+      if (end === prompt.length || !/[A-Za-z0-9_]/.test(prompt[end])) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 interface SchemaValidationContext {
@@ -882,11 +936,11 @@ export function validateAndNormalizeHostedToolArguments(
         if (!bracketedRunContains(prompt, /\baudio reuse\b/)) {
           context.errors.push('MiniMax H3 sourceAudioPolicy="reuse_exact" requires the official "audio reuse" summary task');
         }
-        if (!/<Audio\s+1>\s*:\s*fully_copy\b/.test(prompt)) {
+        if (!hasAudioOneFullyCopy(prompt)) {
           context.errors.push('MiniMax H3 sourceAudioPolicy="reuse_exact" requires <Audio 1>: fully_copy in retention_analysis');
         }
-        if (!namesAudioOneAfterNonDiegeticMusic(prompt)) {
-          context.errors.push('MiniMax H3 sourceAudioPolicy="reuse_exact" requires non_diegetic_music to name <Audio 1> directly');
+        if (!namesAudioOneInAudioSection(prompt)) {
+          context.errors.push('MiniMax H3 sourceAudioPolicy="reuse_exact" requires overall_soundscape or non_diegetic_music to name <Audio 1> directly');
         }
       } else if (
         sourceAudioPolicy === 'reference_only'

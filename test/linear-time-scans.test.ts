@@ -409,10 +409,10 @@ test('textRequestedGptImage25Variant reads a long run of spaces after "2.5" in l
 // ---------------------------------------------------------------------------
 
 const ORIGINAL_AUDIO_REUSE_TASK = /\[[^\]\n]*\baudio reuse\b[^\]\n]*\]/;
-const ORIGINAL_NON_DIEGETIC_AUDIO_ONE = /non_diegetic_music:\s*[\s\S]*<Audio\s+1>/;
+const ORIGINAL_AUDIO_SECTION_AUDIO_ONE = /(?:overall_soundscape|non_diegetic_music):\s*[\s\S]*<Audio\s+1>/;
 const ORIGINAL_AUDIO_REFERENCE_TASK = /\[[^\]\n]*\baudio reference\b[^\]\n]*\]/;
 const REUSE_TASK_ERROR = 'MiniMax H3 sourceAudioPolicy="reuse_exact" requires the official "audio reuse" summary task';
-const NON_DIEGETIC_ERROR = 'MiniMax H3 sourceAudioPolicy="reuse_exact" requires non_diegetic_music to name <Audio 1> directly';
+const AUDIO_SECTION_ERROR = 'MiniMax H3 sourceAudioPolicy="reuse_exact" requires overall_soundscape or non_diegetic_music to name <Audio 1> directly';
 const REFERENCE_TASK_ERROR = 'MiniMax H3 sourceAudioPolicy="reference_only" requires the official "audio reference" summary task';
 
 function h3SourceAudioErrors(prompt: string, sourceAudioPolicy: 'reuse_exact' | 'reference_only'): string[] {
@@ -426,7 +426,7 @@ function h3SourceAudioErrors(prompt: string, sourceAudioPolicy: 'reuse_exact' | 
 
 const H3_PROMPT_TOKENS = [
   '[', ']', '\n', 'audio reuse', 'audio reference', 'Audio reuse', 'audio reuses', 'xaudio reuse', '_audio reuse',
-  'audio  reuse', ' ', 'x', '-', '.', 'non_diegetic_music:', 'non_diegetic_music', '<Audio 1>', '<Audio\t1>',
+  'audio  reuse', ' ', 'x', '-', '.', 'overall_soundscape:', 'non_diegetic_music:', 'non_diegetic_music', '<Audio 1>', '<Audio\t1>',
   '<Audio1>', '<audio 1>', '<Audio 12>', ':', 'fully_copy', '\u00a0',
 ];
 
@@ -444,19 +444,21 @@ const H3_PROMPT_EDGE_CASES = [
   '[_audio reuse]',
   '[audio reference]',
   '[one]\n[audio reference two]',
+  'overall_soundscape: <Audio 1>\nnon_diegetic_music: N/A',
   'non_diegetic_music: <Audio 1>',
   'non_diegetic_music:<Audio\t1>',
   '<Audio 1> non_diegetic_music:',
   'non_diegetic_music: <Audio1>',
   'non_diegetic_music:\n\nsong <Audio 1>',
   '[audio reuse] <Audio 1>: fully_copy non_diegetic_music: <Audio 1>',
+  '[audio reuse] <Audio 1> (soundtrack of <Video 1>): fully_copy overall_soundscape: <Audio 1> non_diegetic_music: N/A',
 ];
 
 test('MiniMax H3 source-audio checks match their original regexes', () => {
   for (const input of [...H3_PROMPT_EDGE_CASES, ...tokenSoup(H3_PROMPT_TOKENS, 0x3a)]) {
     const reuse = h3SourceAudioErrors(input, 'reuse_exact');
     assert.equal(reuse.includes(REUSE_TASK_ERROR), !ORIGINAL_AUDIO_REUSE_TASK.test(input), JSON.stringify(input));
-    assert.equal(reuse.includes(NON_DIEGETIC_ERROR), !ORIGINAL_NON_DIEGETIC_AUDIO_ONE.test(input), JSON.stringify(input));
+    assert.equal(reuse.includes(AUDIO_SECTION_ERROR), !ORIGINAL_AUDIO_SECTION_AUDIO_ONE.test(input), JSON.stringify(input));
     const reference = h3SourceAudioErrors(input, 'reference_only');
     assert.equal(reference.includes(REFERENCE_TASK_ERROR), !ORIGINAL_AUDIO_REFERENCE_TASK.test(input), JSON.stringify(input));
   }
@@ -464,7 +466,9 @@ test('MiniMax H3 source-audio checks match their original regexes', () => {
 
 for (const [label, prompt, policy] of [
   ['an unclosed "[audio reuse" run', repeatTo('[audio reuse '), 'reuse_exact'],
+  ['spaces after overall_soundscape:', 'overall_soundscape:' + ' '.repeat(ADVERSARIAL_LENGTH - 20) + 'x', 'reuse_exact'],
   ['spaces after non_diegetic_music:', 'non_diegetic_music:' + ' '.repeat(ADVERSARIAL_LENGTH - 20) + 'x', 'reuse_exact'],
+  ['repeated parenthetical <Audio 1> tags', repeatTo('<Audio 1> ('), 'reuse_exact'],
   ['an unclosed "[audio reference" run', repeatTo('[audio reference '), 'reference_only'],
 ] as const) {
   test(`MiniMax H3 source-audio checks read ${label} in linear time`, () => {
