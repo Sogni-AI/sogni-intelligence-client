@@ -34,7 +34,8 @@ export const SEED_AUDIO_TIMING_GUIDANCE = `STRUCTURE AND TIMING AUTHORIZATION:
 export const SEED_AUDIO_VIDEO_GUIDANCE = `VIDEO-TO-AUDIO AND RECASTING (TV2A / TAV2A):
 - Translate audio-relevant visual cues into sound while stripping purely visual instructions (4K/8K, lens focal length, depth of field, color grading, aspect ratio, clothing colors): (1) map shot distance (close-up, medium, wide) to close-mic, mid-distance, or far-field perspective and reverb; (2) keep physical materials, spatial layout, and directional motions (approaching, receding, turning); (3) preserve deliberate audio-visual contrast (such as sudden silence during continuing visual action).
 - Never invent camera whooshes for camera moves, falling rain merely from wet ground, or unspoken lines for silent mouths. Keep display-only on-screen text silent unless reading it aloud was requested.
-- For character recasting against video, pair the video with up to 6 reference voice clips (@Audio 1..@Audio 6), specify which character speaks each exact quoted line, and keep diegetic room acoustics and Foley locked to the picture.`;
+- For character recasting against video, pair the video with up to 6 reference voice clips (@Audio 1..@Audio 6), specify which character speaks each exact quoted line, and keep diegetic room acoustics and Foley locked to the picture.
+- Audio-first / lip-sync expectation: Seed Audio 1.5 generates and muxes audio only—it never edits video pixels or re-animates mouth movements. Video to Audio replaces the entire audio track, and same-script ADR or voice recasting tracks filmed lips closely; Dub Video (operation="translate") swaps only EN/ZH speech across 30 target languages/locales with studio-dub timing while keeping original Foley, music, and ambience intact. When newly animated mouth shapes are required for rewritten or translated close-up dialogue, pair the generated audio as @Audio1 with the source video as @Video1 in Seedance 2.6 Edit.`;
 
 export const SEED_AUDIO_SEPARATE_GUIDANCE = `AUDIO TRACK SEPARATION (STEM EXTRACTION):
 - State the exact track count and define every track positively by what to KEEP using numbered labels ("Separate the audio into N tracks: Track 1: ...; Track 2: ...")—never define a track only by what to exclude. Up to 6 output tracks are supported (max 360s source audio, up to 2,160 combined track-seconds).
@@ -56,6 +57,7 @@ const SEED_AUDIO_MODELS = [
 const SEED_AUDIO_NOTES = [
   'Unified multimodal scene-audio model (up to 6 minutes / 10,000 prompt characters): text-to-audio, multimodal reference-to-audio (up to 6 voice clips @Audio 1..@Audio 6, or 1 video + up to 6 voice clips, or 1 standalone character image), video translation/dubbing (30 languages, no prompt), and stem separation (up to 6 tracks, 2,160 combined track-seconds).',
   'Never write @Video in a prompt; Seed Audio 1.5 reads attached reference video frames automatically. Reference images cannot be combined with audio or video references.',
+  'Audio-first (never alters video pixels): Video to Audio replaces the full soundtrack and same-script ADR tracks filmed lips closely; Dub Video swaps EN/ZH speech across 30 target languages/locales with studio-dub timing and original Foley/music intact; newly animated mouth shapes require Seedance 2.6 Edit (@Video1 + @Audio1).',
   'Generation supports speechRate (-50..100), loudnessRate (-50..100), and pitchRate (-12..12); output formats are wav, mp3, pcm (8-48 kHz) and ogg_opus (48 kHz).',
 ] as const;
 

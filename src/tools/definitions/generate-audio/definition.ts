@@ -5,7 +5,7 @@ export const definition: ToolDefinition = {
   function: {
     name: 'generate_audio',
     description:
-      'Score a video with synced scenes and Foley, translate/dub a video performance, or separate an audio track into speech, music, and sound-effects stems using ByteDance Seed Audio 1.5 (Premium Spark). Use only when the user asks for Seed Audio 1.5, video soundtracking/Foley, video dubbing/translation, or audio stem separation; use generate_music for standalone songs and generate_speech for plain TTS.',
+      'Score a video with synced scenes and Foley, translate/dub a video performance, or separate an audio track into speech, music, and sound-effects stems using ByteDance Seed Audio 1.5 (Premium Spark). Use only when the user asks for Seed Audio 1.5, video soundtracking/Foley, video dubbing/translation, or audio stem separation; use generate_music for standalone songs and generate_speech for plain TTS. Audio-only (video frames stay unchanged): same-script ADR tracks filmed lips closely; translate swaps EN/ZH speech across 30 languages with studio-dub timing and original Foley/music intact. For newly animated mouth shapes, use Seedance 2.6 Edit with @Video1 + @Audio1.',
     parameters: {
       type: 'object',
       additionalProperties: false,

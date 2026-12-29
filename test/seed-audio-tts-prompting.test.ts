@@ -10,6 +10,7 @@ import {
   verifySeedTtsWordPreservation,
 } from '../src/contracts/seedAudioPrompt.js';
 import { getModelPromptGuide, renderModelPromptGuide } from '../src/prompt-guides/index.js';
+import { generateAudioDefinition } from '../src/tools/index.js';
 
 test('Seed TTS 3.0 catalog contains exactly 82 unique official HTTP Audio Tags', () => {
   assert.equal(SEED_TTS_AUDIO_TAGS.emotion.length, 31);
@@ -105,4 +106,9 @@ test('getModelPromptGuide renders agent-ready guides for Seed TTS 3.0 and Seed A
   const audioAgent = renderModelPromptGuide(audioGuide, { audience: 'agent' });
   assert.ok(audioAgent.includes('## Reference grammar'));
   assert.ok(audioAgent.includes('@Audio 1'));
+  assert.ok(audioAgent.includes('never edits video pixels'));
+  assert.ok(audioAgent.includes('Seedance 2.6 Edit'));
+
+  assert.match(generateAudioDefinition.function.description, /video frames stay unchanged/i);
+  assert.match(generateAudioDefinition.function.description, /Seedance 2\.6 Edit/i);
 });
