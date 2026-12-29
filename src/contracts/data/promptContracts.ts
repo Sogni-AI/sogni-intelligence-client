@@ -75,8 +75,9 @@ const ANIMATE_PHOTO_CONTRACT: PromptContract = {
   version: '1.3.1',
   toolName: 'animate_photo',
   baseDescription: [
-    'animate_photo produces video from one or more source images using LTX 2.5 by default,',
-    'with LTX 2.3 retained as a rollback option and for Persona Voice identity workflows.',
+    'animate_photo produces video from one or more source images using MiniMax H3 FastH3 Turbo',
+    'by default (legacy LTX 2.5/2.3 are opt-in only, with LTX 2.3 retained for Persona Voice',
+    'identity workflows).',
     'Use videoModel="wan3.0-video" when the user explicitly requests Wan 3 first-frame or',
     'first-and-last-frame generation. Wan 3 accepts one start frame and at most one end frame,',
     'renders 2-30 seconds at fixed 30 fps, and supports 480P/720P/1080P output with native audio.',

@@ -42,7 +42,7 @@ type Ltx25Workflow = LtxWorkflow;
 
 export interface SkillVideoModelConfig {
   workflow: SkillVideoWorkflow;
-  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2';
+  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'minimax-h3';
   defaultWidth: number;
   defaultHeight: number;
   minDimension: number;
@@ -67,7 +67,7 @@ export interface SkillVideoModelConfig {
 
 export interface SkillModelDefaults {
   workflow?: SkillVideoWorkflow;
-  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
+  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'minimax-h3' | 'krea2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
   defaultWidth?: number;
   defaultHeight?: number;
   minDimension?: number;
@@ -1257,7 +1257,7 @@ export const VIDEO_GENERATION_SKILL: SkillManifest = {
   id: 'video_generation',
   name: 'Video generation',
   description:
-    'Text-to-video synthesis with LTX, Wan, Seedance, HappyHorse, and MiniMax H3, including Seedance 2.6 Uncensored, Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
+    'Text-to-video synthesis with MiniMax H3 (Supernet default), Seedance, HappyWan, Wan 3, and opt-in LTX/Wan 2.2, including Seedance 2.6 Uncensored, Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
   toolNames: ['generate_video'],
   constraints: [
     'For My Personas video requests on MiniMax H3 reference-to-video, Seedance or Wan 3, pass the resolved persona reference images straight to generate_video as references, each clip with its own, and bind each persona to its images with the model\'s tokens. On other video models, default to image_editing first to produce a conditioned scene image before animation; use direct video only when the user explicitly asks to animate an existing persona image/reference or no source image is available for a voice-only request.',
@@ -1296,7 +1296,7 @@ export const VIDEO_EDITING_SKILL: SkillManifest = {
     'Preserve per-clip retry and batch progress semantics. Use one Dynamic Prompt project for prompt-only fan-out, and avoid serial waterfall calls for independent clips.',
     'animate_photo errors with all_failed must surface to the user; do not auto-retry from inside the chat loop.',
     'Use upscale_video for a promptless 1080p, 1440p or 2160p resolution increase of an existing video; it keeps every frame, the frame rate, and the audio. Explicitly set model to relayvsr for new upscales. Use flashvsr when the user requests FlashVSR or specifically wants its detailPreference, processingSpeed or seed controls. Omitted model retains FlashVSR for compatibility. Set targetResolution to 2160 for 4K or 2160p; 2160 is valid only with relayvsr. Do not substitute video_to_video unless the user explicitly asks a generative model such as Seedance to re-render the clip.',
-    'MiniMax H3 audio guide: sound_to_video takes minimax-h3-fasth3-ia2v-turbo (first-frame image + audio), minimax-h3-fasth3-flfa2v-turbo (first and last frame + audio, with endImageIndex) and minimax-h3-fasth3-a2v-turbo (audio only), each with a -2stage form for 1080p or 2K output. The uploaded audio drives the picture from frame 0 and stays in the output; clips are 5.2-15.1 seconds at 24 fps, audioStart picks the window, and MiniMax H3 catalog and Personal LoRAs work across audio modes and tiers; generateAudio false and negativePrompt are refused. Use them only when the user asks for MiniMax H3 or FastH3; the LTX 2.5 audio selectors stay the default.',
+    'MiniMax H3 audio guide (default): sound_to_video defaults to minimax-h3-fasth3-ia2v-turbo (first-frame image + audio), minimax-h3-fasth3-flfa2v-turbo (first and last frame + audio, with endImageIndex) and minimax-h3-fasth3-a2v-turbo (audio only), each with a -2stage form for 1080p or 2K output. The uploaded audio drives the picture from frame 0 and stays in the output; clips are 5.2-15.1 seconds at 24 fps, audioStart picks the window, and MiniMax H3 catalog and Personal LoRAs work across audio modes and tiers; generateAudio false and negativePrompt are refused. Legacy LTX 2.5 audio selectors (ltx25-ia2v/ltx25-a2v) are opt-in only when explicitly requested.',
     `${MINIMAX_H3_KEYFRAMES_GUIDANCE} animate_photo takes keyframes on every MiniMax H3 image-to-video and first-and-last-frame selector, and sound_to_video on every MiniMax H3 audio selector (set duration with keyframes; the audio selectors render the shortest H3 length that covers it, so duration 6 renders 6.58 s).`,
   ],
 };
@@ -2638,6 +2638,35 @@ export const EXPANDED_VIDEO_MODEL_REGISTRY = (() => {
     ...registry['wan_v2.2-14b-fp8_i2v_lightx2v'],
     steps: 20
   };
+  const minimaxH3FastH3Base: Omit<SkillVideoModelConfig, 'workflow'> = {
+    family: 'minimax-h3',
+    defaultWidth: 1344,
+    defaultHeight: 768,
+    minDimension: 32,
+    maxDimension: 1344,
+    maxPixels: 1_032_192,
+    dimensionMultiple: 32,
+    steps: 4,
+    guidance: 1.0,
+    fps: 24,
+    frameStep: 17,
+    minFrames: 124,
+    maxFrames: 362,
+    sampler: 'euler',
+    scheduler: 'simple',
+    supportsNativeAudio: true
+  };
+  registry['minimax-h3-fastvideo-int8_t2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 't2v' };
+  registry['minimax-h3-fastvideo-int8_i2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'i2v' };
+  registry['minimax-h3-fastvideo-int8_flf2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'i2v' };
+  registry['minimax-h3-fastvideo-int8_ia2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'ia2v' };
+  registry['minimax-h3-fastvideo-int8_flfa2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'ia2v' };
+  registry['minimax-h3-fastvideo-int8_a2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'a2v' };
+  registry['minimax-h3-ref2va-fp8_v2v_controlnet'] = {
+    ...minimaxH3FastH3Base,
+    workflow: 'v2v',
+    steps: 40
+  };
   return Object.freeze(registry);
 })();
 
@@ -2793,7 +2822,7 @@ export const QUALITY_TIERS = Object.freeze({
     model: 'krea2_turbo_fp8_scaled',
     steps: 10,
     shortSide: 1024,
-    video: { steps: null, shortSide: 1920 }
+    video: { steps: null, shortSide: 1088 }
   }
 } satisfies Record<'fast' | 'hq' | 'pro', SkillQualityTier>);
 
@@ -2909,6 +2938,18 @@ export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> 
   },
   dark_beast_krea2_general_edit_v2: {
     family: 'krea2-edit-v2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
+  },
+  krea2_turbo_fp8_scaled: {
+    family: 'krea2',
     defaultWidth: 1024,
     defaultHeight: 1024,
     minDimension: 512,
@@ -3255,7 +3296,7 @@ export function inferVideoWorkflowFromAssets(
   opts: InferVideoWorkflowAssetsInput = {},
 ): SkillVideoWorkflow | null {
   if (opts.refVideo && opts.videoControlNetName) return 'v2v';
-  if (opts.refVideo) return 'animate-move';
+  if (opts.refVideo) return 'v2v';
   if (opts.refAudio && !opts.refImage && !opts.refImageEnd) return 'a2v';
   if (opts.refAudio && opts.refImage) return promptLooksLikeLipSync(opts.prompt) ? 's2v' : 'ia2v';
   if (opts.refAudio) return 's2v';

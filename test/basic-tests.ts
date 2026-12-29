@@ -665,8 +665,10 @@ async function runTests() {
     }
   })();
 
-  await test('Should expose the canonical LTX 2.5 quality and workflow contract', () => {
-    if (DEFAULT_VIDEO_MODEL !== 'ltx25') throw new Error(`Unexpected default video model: ${DEFAULT_VIDEO_MODEL}`);
+  await test('Should expose the canonical MiniMax H3 default and LTX 2.5 opt-in contract', () => {
+    if (DEFAULT_VIDEO_MODEL !== 'minimax-h3-fasth3-i2v-turbo') {
+      throw new Error(`Unexpected default video model: ${DEFAULT_VIDEO_MODEL}`);
+    }
     for (const workflow of ['t2v', 'i2v', 'a2v', 'ia2v', 'v2v'] as const) {
       if (getLtx25WorkflowModelIdForQuality(workflow, 'fast') !== LTX25_DISTILLED_WORKFLOW_MODELS[workflow]) {
         throw new Error(`Fast ${workflow} did not resolve to the LTX 2.5 distilled model`);
@@ -785,6 +787,11 @@ async function runTests() {
       if (selectDefaultVideoModel(workflow, { quality: 'pro' }) !== expectedDefaultVideoModels[workflow]) {
         throw new Error(`Runtime default video model did not select MiniMax H3 for ${workflow}`);
       }
+      const h3Defaults = getModelDefaults(expectedDefaultVideoModels[workflow]);
+      const expectedH3Steps = workflow === 'v2v' ? 40 : 4;
+      if (h3Defaults?.family !== 'minimax-h3' || h3Defaults.steps !== expectedH3Steps) {
+        throw new Error(`Runtime MiniMax H3 defaults failed for ${workflow}`);
+      }
       const fastDefaults = getModelDefaults(RUNTIME_LTX25_WORKFLOW_MODELS[workflow]);
       const proDefaults = getModelDefaults(RUNTIME_LTX25_DEV_WORKFLOW_MODELS[workflow]);
       if (fastDefaults?.family !== 'ltx25' || fastDefaults.steps !== 8) {
@@ -793,6 +800,10 @@ async function runTests() {
       if (proDefaults?.family !== 'ltx25' || proDefaults.steps !== 30) {
         throw new Error(`Runtime Dev defaults failed for ${workflow}`);
       }
+    }
+    const kreaDefaults = getModelDefaults('krea2_turbo_fp8_scaled');
+    if (kreaDefaults?.family !== 'krea2' || kreaDefaults.steps !== 8 || kreaDefaults.guidance !== 1.0) {
+      throw new Error('Runtime built-in defaults failed for krea2_turbo_fp8_scaled');
     }
     if (resolveVideoModelAlias('ltx25-v2v', 'v2v') !== RUNTIME_LTX25_WORKFLOW_MODELS.v2v) {
       throw new Error('ltx25-v2v alias did not resolve to distilled V2V');

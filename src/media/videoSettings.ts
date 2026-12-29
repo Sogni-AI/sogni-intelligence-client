@@ -1905,7 +1905,7 @@ export function getHappyHorseModelSettings(
 }
 
 /** Switch this to change the default video model everywhere */
-export const DEFAULT_VIDEO_MODEL: VideoModelId = "ltx25";
+export const DEFAULT_VIDEO_MODEL: VideoModelId = "minimax-h3-fasth3-i2v-turbo";
 
 // legacy alias: Seedance 2.0 Fast was retired 2026-08; Mini replaced it
 function resolveLegacyVideoModelId(modelId: string): VideoModelId {
