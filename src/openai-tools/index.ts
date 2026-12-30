@@ -3,6 +3,7 @@ import {
   compositionToolsManifest,
   appToolsManifest,
 } from './_manifests.generated.js';
+import { generationToolDefinitions } from '../tools/definitions/index.js';
 import type { ToolDefinition } from '../tools/definitions/types.js';
 
 export type { ToolDefinition } from '../tools/definitions/types.js';
@@ -15,7 +16,61 @@ export interface OpenAIToolsManifest {
   tools: ToolDefinition[];
 }
 
-const generationManifest = generationToolsManifest as OpenAIToolsManifest;
+const MODERNIZED_GENERATION_TOOL_NAMES = new Set([
+  'generate_image',
+  'edit_image',
+  'apply_style',
+  'restore_photo',
+  'refine_result',
+  'change_angle',
+  'generate_video',
+  'animate_photo',
+  'sound_to_video',
+  'video_to_video',
+  'extend_video',
+  'replace_video_segment',
+  'orbit_video',
+  'dance_montage',
+]);
+
+const CANONICAL_GENERATION_DEFINITIONS = new Map<string, ToolDefinition>(
+  generationToolDefinitions
+    .filter(def => MODERNIZED_GENERATION_TOOL_NAMES.has(def.function.name))
+    .map(def => [def.function.name, def]),
+);
+
+/**
+ * Overlay modernized canonical tool definitions (modern default descriptions and
+ * optional legacy opt-in selectors) onto a protocol manifest while preserving
+ * any protocol-only fields and schema metadata.
+ */
+export function overlayModernizedToolManifest(manifest: OpenAIToolsManifest): OpenAIToolsManifest {
+  return {
+    ...manifest,
+    tools: manifest.tools.map((tool) => {
+      const canonical = CANONICAL_GENERATION_DEFINITIONS.get(tool.function.name);
+      if (!canonical) return tool;
+      const protocolProps = tool.function.parameters?.properties ?? {};
+      const canonicalProps = canonical.function.parameters?.properties ?? {};
+      return {
+        ...tool,
+        function: {
+          ...tool.function,
+          description: canonical.function.description,
+          parameters: {
+            ...tool.function.parameters,
+            properties: {
+              ...protocolProps,
+              ...canonicalProps,
+            },
+          },
+        },
+      };
+    }),
+  };
+}
+
+const generationManifest = overlayModernizedToolManifest(generationToolsManifest as OpenAIToolsManifest);
 const compositionManifest = compositionToolsManifest as OpenAIToolsManifest;
 const appManifest = appToolsManifest as OpenAIToolsManifest;
 

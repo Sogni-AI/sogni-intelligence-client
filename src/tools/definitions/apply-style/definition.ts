@@ -19,7 +19,7 @@ export const definition: ToolDefinition = {
       properties: {
         prompt: {
           type: 'string',
-          description: `Style prompt for Qwen Image Edit 2511 (50-200 words, natural language sentences).
+          description: `Style prompt for Krea 2 General Edit V2 (concise, direct natural-language style instruction).
 
 ${LITERAL_PROMPT_OVERRIDE}
 

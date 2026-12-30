@@ -14,15 +14,17 @@ export const GPT_IMAGE_MODEL_IDS = ['gpt-image-2', 'gpt-image-2.5-sunburst', 'gp
 export type GptImageModelId = (typeof GPT_IMAGE_MODEL_IDS)[number];
 export const GPT_IMAGE_25_SUNBURST_MODEL_KEY = 'gpt-image-2.5-sunburst';
 export const GPT_IMAGE_25_FLARE_MODEL_KEY = 'gpt-image-2.5-flare';
+export const GPT_IMAGE_26_SUNBURST_MODEL_KEY = 'gpt-image-2.6-sunburst';
+export const GPT_IMAGE_26_FLARE_MODEL_KEY = 'gpt-image-2.6-flare';
 /**
- * GPT Image 2 runs only when the user names it ("GPT Image 2", "GPT-2",
- * gpt-image-2). Every default that lands on a GPT image model is GPT Image
- * 2.5: Flare, the speed-optimized variant, for a request that names GPT
- * without a version, and Sunburst, the quality-optimized variant, for complex
- * renders, storyboards and character sheets.
+ * GPT Image 2 and 2.5 run only when the user names them explicitly. Every
+ * default that lands on a GPT image model is GPT Image 2.6: Flare, the
+ * speed-optimized variant, for a request that names GPT without a version,
+ * and Sunburst, the quality-optimized variant, for complex renders,
+ * storyboards, and character sheets.
  */
-export const GPT_IMAGE_DEFAULT_MODEL_KEY = GPT_IMAGE_25_FLARE_MODEL_KEY;
-export const GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY = GPT_IMAGE_25_SUNBURST_MODEL_KEY;
+export const GPT_IMAGE_DEFAULT_MODEL_KEY = GPT_IMAGE_26_FLARE_MODEL_KEY;
+export const GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY = GPT_IMAGE_26_SUNBURST_MODEL_KEY;
 
 export function isGptImageModel(value: unknown): value is GptImageModelId {
   return typeof value === 'string' && (GPT_IMAGE_MODEL_IDS as readonly string[]).includes(value);
@@ -80,7 +82,7 @@ export const GPT_IMAGE_QUALITY_BY_TIER: Record<string, GptImageQuality> = {
   pro: 'high',
 };
 
-/** Names that ask for a GPT image model without a version: the 2.5 default. */
+/** Names that ask for a GPT image model without a version: the 2.6 default. */
 const GPT_IMAGE_GENERIC_ALIAS_VALUES = [
   'chatgpt',
   'chatgpt-image',
@@ -114,15 +116,16 @@ export const GPT_IMAGE_MODEL_ALIASES: ReadonlySet<string> = new Set([
 ]);
 
 const GPT_IMAGE_25_ALIASES: Readonly<Record<string, GptImageModelId>> = {
-  'gpt-image-2.6-sunburst': 'gpt-image-2.6-sunburst',
-  'gpt-image-2.6-flare': 'gpt-image-2.6-flare',
-  'gpt-image-2.6': 'gpt-image-2.6-flare',
+  'gpt-image-2.6-sunburst': GPT_IMAGE_26_SUNBURST_MODEL_KEY,
+  'gpt-image-2.6-flare': GPT_IMAGE_26_FLARE_MODEL_KEY,
+  'gpt-image-2.6': GPT_IMAGE_26_FLARE_MODEL_KEY,
+  'gpt-image2.6': GPT_IMAGE_26_FLARE_MODEL_KEY,
   'gpt-image-2.5-sunburst': GPT_IMAGE_25_SUNBURST_MODEL_KEY,
   'gpt-image-2.5-flare': GPT_IMAGE_25_FLARE_MODEL_KEY,
   'gpt-image-2.5': GPT_IMAGE_25_FLARE_MODEL_KEY,
   'gpt-image2.5': GPT_IMAGE_25_FLARE_MODEL_KEY,
-  sunburst: GPT_IMAGE_25_SUNBURST_MODEL_KEY,
-  flare: GPT_IMAGE_25_FLARE_MODEL_KEY,
+  sunburst: GPT_IMAGE_26_SUNBURST_MODEL_KEY,
+  flare: GPT_IMAGE_26_FLARE_MODEL_KEY,
 };
 
 const VERSIONED_NON_GPT_IMAGE_MODEL_NAME_PATTERN = String.raw`(?:flux(?:[\s.-]?(?:1|2|one|two|krea))|qwen(?:[\s.-]?(?:image|2512|edit|lightning))|krea(?:[\s.-]?(?:2|two))?(?:[\s.-]?(?:turbo|identity|edit|lora|v?1\.?2))*|dark[\s.-]?beast(?:[\s.-]?(?:krea(?:[\s.-]?2|2)?|z(?:[-\s]?image)?|identity|edit|turbo))*|z[-\s]?image|z[-\s]?turbo|chroma[-\s]?(?:1[-\s]?hd|detail|flash|v?\.?46)|one[-\s]?obsession(?:[-\s]?v?2\.?2)?|pony[-\s]?v?\d+|sdxl|albedo(?:[-\s]?xl)?|animagine(?:[-\s]?xl)?|anima\s*pencil(?:[-\s]?xl)?|art\s*universe(?:[-\s]?xl)?|hyphoria|analog\s*madness(?:[-\s]?xl)?|cyberrealistic(?:[-\s]?xl)?|real\s*dream(?:[-\s]?xl)?|faetastic(?:[-\s]?xl)?|zavychroma(?:[-\s]?xl)?|pony[-\s]?faetality|dreamshaper(?:[-\s]?xl)?)`;
@@ -133,7 +136,7 @@ const GPT_IMAGE_TOOL_NAMES = new Set(['generate_image', 'edit_image']);
 export function normalizeGptImageModelAlias(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const normalized = value.trim().toLowerCase().replace(/[_\s]+/g, '-')
-    .replace(/^gpt-?(2\.5)(?=-|$)/, 'gpt-image-$1');
+    .replace(/^gpt-?(2\.[56])(?=-|$)/, 'gpt-image-$1');
   if (Object.prototype.hasOwnProperty.call(GPT_IMAGE_25_ALIASES, normalized)) return GPT_IMAGE_25_ALIASES[normalized];
   if (GPT_IMAGE_GENERIC_ALIASES.has(normalized)) return GPT_IMAGE_DEFAULT_MODEL_KEY;
   if (GPT_IMAGE_MODEL_ALIASES.has(normalized)) return GPT_IMAGE_MODEL_KEY;
@@ -144,7 +147,8 @@ export function textRequestsGptImage2ImageModel(text: string): boolean {
   if (!text || textExplicitlyAvoidsGptImageModel(text)) return false;
   const hasGptImageTerm = /\b(?:chat\s*gpt|chatgpt|open\s*ai|openai|gpt(?:[-\s]?2)?|gpt\s*image(?:\s*2)?|gpt-image-2)\b/i.test(text);
   if (!hasGptImageTerm) return false;
-  return textRequestedGptImage25Variant(text) !== null
+  return textRequestedGptImage26Variant(text) !== null
+    || textRequestedGptImage25Variant(text) !== null
     || /\b(?:images?|pictures?|photos?|portraits?|illustrations?|artwork|graphics?|renders?|text[-\s]?to[-\s]?image|generate|create|draw|render|make)\b/i.test(text);
 }
 
@@ -204,7 +208,7 @@ export function isNegatedImageModelMention(text: string, index: number): boolean
 }
 
 export function textExplicitlyAvoidsGptImageModel(text: string): boolean {
-  if (textRequestedGptImage25Variant(text) !== null) return false;
+  if (textRequestedGptImage26Variant(text) !== null || textRequestedGptImage25Variant(text) !== null) return false;
   const mentions = [...text.matchAll(/\b(?:chat\s*gpt|chatgpt|open\s*ai|openai|gpt(?:[-\s]?2)?)\b/gi)];
   return mentions.length > 0 && mentions.every(match => isNegatedImageModelMention(text, match.index!));
 }
@@ -269,8 +273,31 @@ export function textSuggestsGptImage2DefaultImageModel(text: string): boolean {
 // run of spaces after "2.5" with no variant name backtracked quadratically
 // on every turn's message. Only one span can match from any start, so the
 // matches, their positions and the captured variant are unchanged.
+const GPT_IMAGE_26_REQUEST_PATTERN = /\bgpt[-\s]*(?:image[-\s]*)?2\.6(?!\d|\.\d)(?:[-\s]*(?:\(\s*)?(sunburst|flare))?\b/i;
+const GPT_IMAGE_NAMED_VARIANT_PATTERN = /\b(?:use|using|with)\s+(sunburst|flare)\s+(?:image\s+)?model\b/i;
+
+/**
+ * The GPT Image 2.6 variant a message asks for by name: the variant,
+ * 'unspecified' when it names GPT Image 2.6 without one, or null when it does
+ * not ask for GPT Image 2.6. Bare variant requests ("use Sunburst model") also
+ * resolve to GPT Image 2.6 so versionless variant picks match the 2.6 default.
+ */
+export function textRequestedGptImage26Variant(
+  text: string | null | undefined,
+): typeof GPT_IMAGE_26_SUNBURST_MODEL_KEY | typeof GPT_IMAGE_26_FLARE_MODEL_KEY | 'unspecified' | null {
+  if (!text) return null;
+  const positiveMatch = (pattern: RegExp) => [...text.matchAll(new RegExp(pattern.source, 'gi'))]
+    .find(match => !isNegatedImageModelMention(text, match.index!));
+  const requested = positiveMatch(GPT_IMAGE_26_REQUEST_PATTERN);
+  const named = positiveMatch(GPT_IMAGE_NAMED_VARIANT_PATTERN);
+  if (!requested && !named) return null;
+  const variant = (requested?.[1] ?? named?.[1])?.toLowerCase();
+  if (variant === 'sunburst') return GPT_IMAGE_26_SUNBURST_MODEL_KEY;
+  if (variant === 'flare') return GPT_IMAGE_26_FLARE_MODEL_KEY;
+  return 'unspecified';
+}
+
 const GPT_IMAGE_25_REQUEST_PATTERN = /\bgpt[-\s]*(?:image[-\s]*)?2\.5(?!\d|\.\d)(?:[-\s]*(?:\(\s*)?(sunburst|flare))?\b/i;
-const GPT_IMAGE_25_NAMED_VARIANT_PATTERN = /\b(?:use|using|with)\s+(sunburst|flare)\s+(?:image\s+)?model\b/i;
 
 /**
  * The GPT Image 2.5 variant a message asks for by name: the variant,
@@ -281,12 +308,10 @@ export function textRequestedGptImage25Variant(
   text: string | null | undefined,
 ): typeof GPT_IMAGE_25_SUNBURST_MODEL_KEY | typeof GPT_IMAGE_25_FLARE_MODEL_KEY | 'unspecified' | null {
   if (!text) return null;
-  const positiveMatch = (pattern: RegExp) => [...text.matchAll(new RegExp(pattern.source, 'gi'))]
+  const requested = [...text.matchAll(new RegExp(GPT_IMAGE_25_REQUEST_PATTERN.source, 'gi'))]
     .find(match => !isNegatedImageModelMention(text, match.index!));
-  const requested = positiveMatch(GPT_IMAGE_25_REQUEST_PATTERN);
-  const named = positiveMatch(GPT_IMAGE_25_NAMED_VARIANT_PATTERN);
-  if (!requested && !named) return null;
-  const variant = (requested?.[1] ?? named?.[1])?.toLowerCase();
+  if (!requested) return null;
+  const variant = requested[1]?.toLowerCase();
   if (variant === 'sunburst') return GPT_IMAGE_25_SUNBURST_MODEL_KEY;
   if (variant === 'flare') return GPT_IMAGE_25_FLARE_MODEL_KEY;
   return 'unspecified';
@@ -307,7 +332,7 @@ export function textRequestsGptImage2Version(text: string | null | undefined): b
 }
 
 /**
- * The GPT Image 2.5 model a default lands on: Sunburst for a complex render,
+ * The GPT Image 2.6 model a default lands on: Sunburst for a complex render,
  * storyboard or sheet, otherwise Flare.
  */
 export function defaultGptImageModelForText(
@@ -339,7 +364,7 @@ export interface GptImageRoutingSignals {
   layoutPrecisionRender?: boolean;
 }
 
-/** The GPT Image 2.5 variant a render defaults to: Sunburst for layout or text precision, Flare otherwise. */
+/** The GPT Image 2.6 variant a render defaults to: Sunburst for layout or text precision, Flare otherwise. */
 export function defaultGptImageModelForRender(
   layoutPrecisionRender?: boolean,
 ): typeof GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY | typeof GPT_IMAGE_DEFAULT_MODEL_KEY {
@@ -398,28 +423,37 @@ export function getGptImage2ModelOverride(
   } = {},
 ): string | null {
   if (!GPT_IMAGE_TOOL_NAMES.has(toolName)) return null;
-  // A concrete 2.6 selection comes from the model or saved typed settings.
-  // Legacy text heuristics must not rewrite that selection to an older model.
-  if (isGptImage26Model(currentModel)) return null;
   if (textExplicitlyAvoidsGptImageModel(latestUserText)) return null;
 
-  // Exact version requests take precedence over generic GPT routing and a
-  // previously selected model. Avoid interpreting an unspecified variant as 2.0.
+  // Exact version requests take precedence over generic GPT routing and any
+  // previously selected model (including switching between 2.6 Flare/Sunburst
+  // or opting explicitly into 2.5 or 2.0).
+  const requested26 = textRequestedGptImage26Variant(latestUserText);
+  if (requested26) {
+    if (requested26 === 'unspecified' && isGptImage26Model(currentModel)) return null;
+    const requested = requested26 === 'unspecified' ? GPT_IMAGE_26_FLARE_MODEL_KEY : requested26;
+    return currentModel === requested ? null : requested;
+  }
   const requested25 = textRequestedGptImage25Variant(latestUserText);
   if (requested25) {
     // A variant named elsewhere in the message ("the Sunburst variant of GPT
-    // Image 2.5") is left to the model's own 2.5 selection.
-    if (requested25 === 'unspecified' && isGptImage25Model(currentModel)) return null;
+    // Image 2.5") is left to the model's own 2.5 selection (but never masks a
+    // switch off 2.6 when the user explicitly requests GPT Image 2.5).
+    const isExact25 = !isGptImage26Model(currentModel) && isGptImage25Model(currentModel);
+    if (requested25 === 'unspecified' && isExact25) return null;
     const requested = requested25 === 'unspecified' ? GPT_IMAGE_25_FLARE_MODEL_KEY : requested25;
     return currentModel === requested ? null : requested;
   }
   if (textRequestsGptImage2Version(latestUserText)) {
     return currentModel === GPT_IMAGE_MODEL_KEY ? null : GPT_IMAGE_MODEL_KEY;
   }
+  // A concrete 2.6 selection comes from the model or saved typed settings.
+  // Legacy text heuristics must not rewrite that selection to an older model.
+  if (isGptImage26Model(currentModel)) return null;
   const normalizedModel = normalizeGptImageModelAlias(currentModel);
   if (isGptImageModel(normalizedModel)) {
     // GPT Image 2 is never a default: a call carrying it that the user did not
-    // ask for renders on GPT Image 2.5 instead.
+    // ask for renders on GPT Image 2.6 instead.
     const target = normalizedModel === GPT_IMAGE_MODEL_KEY && !options.gptImage2Requested
       ? defaultGptImageModelForText(latestUserText)
       : normalizedModel;
@@ -446,7 +480,7 @@ export function normalizeGptImageQuality(value: unknown, modelId?: GptImageModel
   if (['high', 'pro', 'best', 'final'].includes(normalized)) return 'high';
   if (normalized === 'xhigh' || normalized === 'max') {
     if (modelId && !isGptImage25Model(modelId)) {
-      throw new RangeError(`${normalized} quality requires GPT Image 2.5 Sunburst or Flare`);
+      throw new RangeError(`${normalized} quality requires GPT Image 2.5 or 2.6 Sunburst or Flare`);
     }
     return normalized;
   }

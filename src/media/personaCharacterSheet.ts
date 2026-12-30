@@ -43,8 +43,8 @@ export const PERSONA_SHEET_MODELS: readonly PersonaSheetModel[] = [
     ...WIDE_SHEET_CANVAS,
   },
   {
-    id: 'gpt-image-2.5-sunburst',
-    label: 'GPT Image 2.5 Sunburst',
+    id: 'gpt-image-2.6-sunburst',
+    label: 'GPT Image 2.6 Sunburst',
     purpose: 'Most detailed layout, from photos or a description',
     maxPhotos: 16,
     needsPhoto: false,
@@ -53,24 +53,16 @@ export const PERSONA_SHEET_MODELS: readonly PersonaSheetModel[] = [
     ...WIDE_SHEET_CANVAS,
   },
   {
-    id: 'qwen_image_edit_2511_fp8_lightning',
-    label: 'Qwen Image Edit 2511 Lightning',
-    purpose: 'Fast edit of a photo',
-    maxPhotos: 3,
-    needsPhoto: true,
-    ...WIDE_SHEET_CANVAS,
-  },
-  {
-    id: 'krea2_identity_edit_v1_2',
-    label: 'Krea 2 Identity Edit',
+    id: 'krea2_identity_edit_v2',
+    label: 'Krea 2 Identity Edit V2',
     purpose: 'Likeness from one or two photos',
     maxPhotos: 2,
     needsPhoto: true,
     ...KREA_SHEET_CANVAS,
   },
   {
-    id: 'dark_beast_krea2_identity_edit_v1_2',
-    label: 'Dark Beast Krea 2 Identity Edit',
+    id: 'dark_beast_krea2_identity_edit_v2',
+    label: 'Dark Beast Krea 2 Identity Edit V2',
     purpose: 'Keeps a nude character nude, from a photo',
     maxPhotos: 2,
     needsPhoto: true,
@@ -89,8 +81,49 @@ export const PERSONA_SHEET_MODELS: readonly PersonaSheetModel[] = [
   },
 ];
 
+/** Legacy sheet models kept addressable by explicit id for existing callers, omitted from the picker. */
+const LEGACY_PERSONA_SHEET_MODELS: readonly PersonaSheetModel[] = [
+  {
+    id: 'gpt-image-2.5-sunburst',
+    label: 'GPT Image 2.5 Sunburst',
+    purpose: 'Detailed layout, from photos or a description',
+    maxPhotos: 16,
+    needsPhoto: false,
+    premium: true,
+    gptImageQuality: 'high',
+    ...WIDE_SHEET_CANVAS,
+  },
+  {
+    id: 'qwen_image_edit_2511_fp8_lightning',
+    label: 'Qwen Image Edit 2511 Lightning',
+    purpose: 'Legacy fast edit of a photo',
+    maxPhotos: 3,
+    needsPhoto: true,
+    ...WIDE_SHEET_CANVAS,
+  },
+  {
+    id: 'krea2_identity_edit_v1_2',
+    label: 'Krea 2 Identity Edit v1.2',
+    purpose: 'Likeness from one or two photos',
+    maxPhotos: 2,
+    needsPhoto: true,
+    ...KREA_SHEET_CANVAS,
+  },
+  {
+    id: 'dark_beast_krea2_identity_edit_v1_2',
+    label: 'Dark Beast Krea 2 Identity Edit v1.2',
+    purpose: 'Keeps a nude character nude, from a photo',
+    maxPhotos: 2,
+    needsPhoto: true,
+    keepsNudity: true,
+    mature: true,
+    ...KREA_SHEET_CANVAS,
+  },
+];
+
 export function personaSheetModel(id: string | undefined): PersonaSheetModel | undefined {
-  return PERSONA_SHEET_MODELS.find((model) => model.id === id);
+  return PERSONA_SHEET_MODELS.find((model) => model.id === id)
+    ?? LEGACY_PERSONA_SHEET_MODELS.find((model) => model.id === id);
 }
 
 /**
@@ -112,7 +145,7 @@ export function defaultPersonaSheetModel(
   { nude = false, safeContentFilter = true }: { nude?: boolean; safeContentFilter?: boolean } = {},
 ): PersonaSheetModel {
   if (nude && !safeContentFilter) {
-    return personaSheetModel(photoCount > 0 ? 'dark_beast_krea2_identity_edit_v1_2' : 'moss_image_sft_int8_convrot')!;
+    return personaSheetModel(photoCount > 0 ? 'dark_beast_krea2_identity_edit_v2' : 'moss_image_sft_int8_convrot')!;
   }
   return personaSheetModel('flux3_image_klein_sd_int8_convrot')!;
 }

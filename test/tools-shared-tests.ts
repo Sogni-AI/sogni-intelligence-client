@@ -4,10 +4,12 @@ import { generationToolsManifest } from '../src/openai-tools/_manifests.generate
  */
 import {
   animatePhotoDefinition,
+  applyStyleDefinition,
   editImageDefinition,
   generateVideoDefinition,
   generateImageDefinition,
   generateSpeechDefinition,
+  refineResultDefinition,
   soundToVideoDefinition,
   collapseSingleSourceFanOutToDynamicPromptVariations,
   extractDynamicPromptBranches,
@@ -121,6 +123,29 @@ export function runToolsSharedTests(): { passed: number; failed: number } {
     getModelOptions('edit_image').map(option => option.key).includes('krea-identity-edit')
       && getModelOptions('edit_image').map(option => option.key).includes('dark-beast-krea2-identity-edit'),
     true,
+  );
+  for (const toolName of ['restore_photo', 'apply_style', 'refine_result'] as const) {
+    expect(
+      `model registry: ${toolName} defaults to Krea 2 General Edit V2, never Qwen`,
+      getModelOptions(toolName)[0]?.key,
+      'krea-general-edit-v2',
+    );
+  }
+  expect(
+    'model registry: change_angle defaults to FLUX 3 Image Klein, never Qwen',
+    getModelOptions('change_angle')[0]?.key,
+    'flux-3-klein',
+  );
+  expect(
+    'tool definitions: apply_style, refine_result, and edit_image do not default to Qwen Image Edit',
+    {
+      applyStyle: applyStyleDefinition.function.parameters.properties?.prompt?.description?.includes('Krea 2 General Edit V2')
+        && !applyStyleDefinition.function.parameters.properties?.prompt?.description?.includes('Qwen Image Edit'),
+      refineResult: refineResultDefinition.function.parameters.properties?.prompt?.description?.includes('Krea 2 General Edit V2')
+        && !refineResultDefinition.function.parameters.properties?.prompt?.description?.includes('Qwen Image Edit'),
+      editImage: !editImageDefinition.function.parameters.properties?.model?.description?.includes('Fast→Qwen Lightning'),
+    },
+    { applyStyle: true, refineResult: true, editImage: true },
   );
   expect(
     'model registry: generate_image includes Dark Beast Krea 2',
@@ -619,12 +644,12 @@ Directly reuse <Audio 1> unchanged.`;
   const soundToVideoModelDescription = String(soundToVideoProperties.videoModel?.description ?? '');
   const soundToVideoFunctionDescription = soundToVideoDefinition.function.description;
   expect(
-    'sound_to_video keeps LTX 2.5 as the default and names H3 audio only on request',
+    'sound_to_video defaults to MiniMax H3 FastH3 audio guide and keeps LTX/WAN opt-in',
     [
-      soundToVideoModelDescription.includes('"ltx25-ia2v" (default with image)'),
-      soundToVideoModelDescription.includes('never pick them in place of the LTX 2.5 defaults'),
-      soundToVideoFunctionDescription.includes('use ltx25-ia2v by default'),
-      soundToVideoFunctionDescription.includes('only when the user asks for MiniMax H3 or FastH3'),
+      soundToVideoModelDescription.includes('Default: "minimax-h3-fasth3-ia2v-turbo"'),
+      soundToVideoModelDescription.includes('Prefer these by default; use legacy LTX or WAN selectors only when explicitly requested.'),
+      soundToVideoFunctionDescription.includes('By default use MiniMax H3 FastH3 audio guide'),
+      soundToVideoFunctionDescription.includes('MINIMAX H3 AUDIO (DEFAULT):'),
       soundToVideoModelDescription.includes('124-362 frames'),
       soundToVideoModelDescription.includes('audioStart picks the window'),
       soundToVideoModelDescription.includes('have no 720p price class'),
@@ -660,16 +685,18 @@ Directly reuse <Audio 1> unchanged.`;
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-ia2v-turbo-2stage', targetResolution: 1080 }),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-flfa2v-turbo', sourceImageIndex: -1, endImageIndex: -2 }),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-flfa2v-turbo-2stage', sourceImageIndex: 0, endImageIndex: 1 }),
+      soundToVideoResult({ sourceImageIndex: -1, endImageIndex: -2 }),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-a2v-turbo', duration: 15 }),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-a2v-turbo-2stage', generateAudio: true }),
     ],
-    ['ok', 'ok', 'ok', 'ok', 'ok', 'ok'],
+    ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'],
   );
   expect(
     'sound_to_video refuses H3 audio argument sets the socket would refuse',
     [
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-flfa2v-turbo', sourceImageIndex: -1 }).includes('needs both "sourceImageIndex" (first frame) and "endImageIndex"'),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-flfa2v-turbo-2stage', endImageIndex: -2 }).includes('needs both'),
+      soundToVideoResult({ endImageIndex: -2 }).includes('needs both "sourceImageIndex" (first frame) and "endImageIndex"'),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-ia2v-turbo', sourceImageIndex: -1, endImageIndex: -2 }).includes('"endImageIndex" is only supported'),
       soundToVideoResult({ videoModel: 'ltx25-ia2v', sourceImageIndex: 0, endImageIndex: 1 }).includes('"endImageIndex" is only supported'),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-a2v-turbo', sourceImageIndex: -1 }).includes('is audio only'),
@@ -677,7 +704,7 @@ Directly reuse <Audio 1> unchanged.`;
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-ia2v-turbo', generateAudio: false }).includes('always delivers the uploaded audio'),
       soundToVideoResult({ videoModel: 'minimax-h3-fasth3-a2v-turbo', negativePrompt: 'blur' }).includes('no negative-prompt input'),
     ],
-    [true, true, true, true, true, true, true, true],
+    [true, true, true, true, true, true, true, true, true],
   );
   expect(
     'sound_to_video leaves non-H3 audio models unchanged',

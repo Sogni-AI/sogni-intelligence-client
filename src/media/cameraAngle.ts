@@ -60,3 +60,69 @@ export function buildCameraAnglePrompt(
 
   return `<sks> ${azimuthConfig.prompt} ${elevationConfig.prompt} ${distanceConfig.prompt}`;
 }
+
+const NATURAL_AZIMUTH_DESCRIPTIONS: Readonly<Record<AzimuthKey, string>> = {
+  front: 'a direct front-facing view (0 degrees)',
+  'front-right': 'a front-right three-quarter view (45 degrees to the right)',
+  right: 'a true 90-degree right side profile view',
+  'back-right': 'a rear right three-quarter view (135 degrees behind to the right)',
+  back: 'a direct 180-degree rear view from directly behind, facing completely away from the camera',
+  'back-left': 'a rear left three-quarter view (135 degrees behind to the left)',
+  left: 'a true 90-degree left side profile view',
+  'front-left': 'a front-left three-quarter view (45 degrees to the left)',
+};
+
+const NATURAL_ELEVATION_DESCRIPTIONS: Readonly<Record<ElevationKey, string>> = {
+  'low-angle': 'low-angle shot looking upward from below',
+  'eye-level': 'eye-level shot',
+  elevated: 'slightly elevated angle looking gently downward',
+  'high-angle': 'high-angle shot looking down from above',
+};
+
+const NATURAL_DISTANCE_DESCRIPTIONS: Readonly<Record<DistanceKey, string>> = {
+  'close-up': 'close-up framing',
+  medium: 'medium shot framing',
+  wide: 'wide shot framing showing more of the surrounding scene',
+};
+
+/**
+ * Natural-language camera-angle edit prompt for FLUX 3 Image Klein and Krea 2
+ * Edit V2 (models that do not use Qwen's `<sks>` Multiple Angles LoRA).
+ * Accepts either structured `(azimuth, elevation, distance)` keys or a
+ * `change_angle` description string (e.g. `"left side view eye-level shot medium shot"`).
+ */
+export function buildNaturalCameraAnglePrompt(
+  azimuthOrDescription: AzimuthKey | string,
+  elevation?: ElevationKey,
+  distance?: DistanceKey,
+): string {
+  const raw = azimuthOrDescription.trim();
+  if (elevation !== undefined || distance !== undefined) {
+    const azKey = (AZIMUTHS.find((a) => a.key === raw)?.key ?? 'front') as AzimuthKey;
+    const elKey = elevation ?? 'eye-level';
+    const distKey = distance ?? 'medium';
+    return `A natural photograph of the exact same subject from the first image seen from ${NATURAL_AZIMUTH_DESCRIPTIONS[azKey]}, ${NATURAL_ELEVATION_DESCRIPTIONS[elKey]}, ${NATURAL_DISTANCE_DESCRIPTIONS[distKey]}. Preserve the subject's exact identity, hair, clothing, background, lighting, and natural photographic texture.`;
+  }
+
+  const normalized = raw.replace(/^<sks>\s*/i, '').trim();
+  const lower = normalized.toLowerCase();
+  const matchedAz = [...AZIMUTHS]
+    .sort((a, b) => b.prompt.length - a.prompt.length)
+    .find((a) => lower.includes(a.prompt) || lower === a.key);
+  const matchedEl = [...ELEVATIONS]
+    .sort((a, b) => b.prompt.length - a.prompt.length)
+    .find((e) => lower.includes(e.prompt) || lower.includes(e.key));
+  const matchedDist = [...DISTANCES]
+    .sort((a, b) => b.prompt.length - a.prompt.length)
+    .find((d) => lower.includes(d.prompt) || lower.includes(d.key));
+
+  if (matchedAz || matchedEl || matchedDist) {
+    const parts: string[] = [];
+    if (matchedAz) parts.push(NATURAL_AZIMUTH_DESCRIPTIONS[matchedAz.key]);
+    if (matchedEl) parts.push(NATURAL_ELEVATION_DESCRIPTIONS[matchedEl.key]);
+    if (matchedDist) parts.push(NATURAL_DISTANCE_DESCRIPTIONS[matchedDist.key]);
+    return `A natural photograph of the exact same subject from the first image seen from ${parts.join(', ')}. Preserve the subject's exact identity, hair, clothing, background, lighting, and natural photographic texture.`;
+  }
+
+  return `A natural photograph of the exact same subject from the first image re-photographed from a new camera angle: ${normalized}. Preserve the subject's exact identity, hair, clothing, background, lighting, and natural photographic texture.`;
+}

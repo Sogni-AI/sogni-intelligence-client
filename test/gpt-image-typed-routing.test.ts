@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
   GPT_IMAGE_25_FLARE_MODEL_KEY,
   GPT_IMAGE_25_SUNBURST_MODEL_KEY,
+  GPT_IMAGE_26_FLARE_MODEL_KEY,
+  GPT_IMAGE_26_SUNBURST_MODEL_KEY,
   GPT_IMAGE_MODEL_KEY,
   defaultGptImageModelForRender,
   getGptImage2ModelOverride,
@@ -11,6 +13,8 @@ import {
 
 const flare = GPT_IMAGE_25_FLARE_MODEL_KEY;
 const sunburst = GPT_IMAGE_25_SUNBURST_MODEL_KEY;
+const flare26 = GPT_IMAGE_26_FLARE_MODEL_KEY;
+const sunburst26 = GPT_IMAGE_26_SUNBURST_MODEL_KEY;
 const baseline = GPT_IMAGE_MODEL_KEY;
 
 // resolveGptImageModelForCall reads typed signals only: the call's model, the
@@ -32,16 +36,16 @@ test('a GPT Image 2.6 call is never moved', () => {
   }
 });
 
-test('GPT Image 2 is never a default: an unrequested GPT Image 2 call renders on GPT Image 2.5', () => {
-  assert.equal(resolveGptImageModelForCall('generate_image', baseline, {}), flare);
-  assert.equal(resolveGptImageModelForCall('generate_image', 'gpt', {}), flare);
-  assert.equal(resolveGptImageModelForCall('edit_image', baseline, { layoutPrecisionRender: true }), sunburst);
+test('GPT Image 2 is never a default: an unrequested GPT Image 2 call renders on GPT Image 2.6', () => {
+  assert.equal(resolveGptImageModelForCall('generate_image', baseline, {}), flare26);
+  assert.equal(resolveGptImageModelForCall('generate_image', 'gpt', {}), flare26);
+  assert.equal(resolveGptImageModelForCall('edit_image', baseline, { layoutPrecisionRender: true }), sunburst26);
   assert.equal(resolveGptImageModelForCall('generate_image', baseline, { gptImage2Requested: true }), null);
 });
 
-test('a layout or text-precision render defaults to GPT Image 2.5 Sunburst unless a non-GPT model was named', () => {
-  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { layoutPrecisionRender: true }), sunburst);
-  assert.equal(resolveGptImageModelForCall('generate_image', 'flux-3-klein', { layoutPrecisionRender: true }), sunburst);
+test('a layout or text-precision render defaults to GPT Image 2.6 Sunburst unless a non-GPT model was named', () => {
+  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { layoutPrecisionRender: true }), sunburst26);
+  assert.equal(resolveGptImageModelForCall('generate_image', 'flux-3-klein', { layoutPrecisionRender: true }), sunburst26);
   assert.equal(resolveGptImageModelForCall('generate_image', 'flux-3-klein', { imageModelPreference: 'flux-3-klein', layoutPrecisionRender: true }), null);
   assert.equal(resolveGptImageModelForCall('generate_image', undefined, { imageModelPreference: 'qwen', layoutPrecisionRender: true }), null);
 });
@@ -54,34 +58,36 @@ test('without a layout judgment or a GPT pick, the call keeps its own model', ()
   assert.equal(resolveGptImageModelForCall('generate_video', undefined, { imageModelPreference: sunburst, layoutPrecisionRender: true }), null);
 });
 
-test('the render default picks Sunburst for layout or text precision and Flare otherwise', () => {
-  assert.equal(defaultGptImageModelForRender(true), sunburst);
-  assert.equal(defaultGptImageModelForRender(false), flare);
-  assert.equal(defaultGptImageModelForRender(undefined), flare);
+test('the render default picks 2.6 Sunburst for layout or text precision and 2.6 Flare otherwise', () => {
+  assert.equal(defaultGptImageModelForRender(true), sunburst26);
+  assert.equal(defaultGptImageModelForRender(false), flare26);
+  assert.equal(defaultGptImageModelForRender(undefined), flare26);
 });
 
-test('the deprecated text-reading override is unchanged for existing integrations', () => {
-  assert.equal(getGptImage2ModelOverride('generate_image', 'qwen-2512', 'Make a cozy cabin image with ChatGPT'), flare);
+test('the deprecated text-reading override defaults generic GPT and storyboards to 2.6', () => {
+  assert.equal(getGptImage2ModelOverride('generate_image', 'qwen-2512', 'Make a cozy cabin image with ChatGPT'), flare26);
   assert.equal(
     getGptImage2ModelOverride('generate_image', undefined, 'Create a 6-panel storyboard sheet image with timing labels and foley notes'),
-    sunburst,
+    sunburst26,
   );
 });
 
-test('GPT named without a version follows the render: Sunburst for a layout render, Flare otherwise', () => {
-  // Hosts ground a bare "GPT" or "ChatGPT" to Flare and also mark it as unversioned.
-  const generic = { imageModelPreference: flare, gptImageRequested: true };
+test('GPT named without a version follows the render: 2.6 Sunburst for a layout render, 2.6 Flare otherwise', () => {
+  // Hosts ground a bare "GPT" or "ChatGPT" to 2.6 Flare and also mark it as unversioned.
+  const generic = { imageModelPreference: flare26, gptImageRequested: true };
   for (const tool of ['generate_image', 'edit_image']) {
-    assert.equal(resolveGptImageModelForCall(tool, undefined, { ...generic, layoutPrecisionRender: true }), sunburst, tool);
-    assert.equal(resolveGptImageModelForCall(tool, 'qwen-2512', { ...generic, layoutPrecisionRender: true }), sunburst, tool);
-    assert.equal(resolveGptImageModelForCall(tool, undefined, generic), flare, tool);
-    assert.equal(resolveGptImageModelForCall(tool, 'qwen-2512', generic), flare, tool);
+    assert.equal(resolveGptImageModelForCall(tool, undefined, { ...generic, layoutPrecisionRender: true }), sunburst26, tool);
+    assert.equal(resolveGptImageModelForCall(tool, 'qwen-2512', { ...generic, layoutPrecisionRender: true }), sunburst26, tool);
+    assert.equal(resolveGptImageModelForCall(tool, undefined, generic), flare26, tool);
+    assert.equal(resolveGptImageModelForCall(tool, 'qwen-2512', generic), flare26, tool);
   }
-  // A call already on a GPT Image 2.5 variant keeps it.
+  // A call already on a GPT Image 2.5 or 2.6 variant keeps it.
   assert.equal(resolveGptImageModelForCall('generate_image', sunburst, generic), null);
   assert.equal(resolveGptImageModelForCall('generate_image', flare, { ...generic, layoutPrecisionRender: true }), null);
+  assert.equal(resolveGptImageModelForCall('generate_image', sunburst26, generic), null);
+  assert.equal(resolveGptImageModelForCall('generate_image', flare26, { ...generic, layoutPrecisionRender: true }), null);
   // An unrequested GPT Image 2 call still moves to the render default.
-  assert.equal(resolveGptImageModelForCall('generate_image', baseline, { ...generic, layoutPrecisionRender: true }), sunburst);
+  assert.equal(resolveGptImageModelForCall('generate_image', baseline, { ...generic, layoutPrecisionRender: true }), sunburst26);
 });
 
 test('typed edge cases', () => {
@@ -92,8 +98,8 @@ test('typed edge cases', () => {
   // A non-GPT pick on a GPT call keeps GPT here: hosts apply the pick first.
   assert.equal(resolveGptImageModelForCall('generate_image', flare, { imageModelPreference: 'qwen' }), null);
   // No pick: null and empty both mean none.
-  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { imageModelPreference: null, layoutPrecisionRender: true }), sunburst);
-  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { imageModelPreference: '', layoutPrecisionRender: true }), sunburst);
+  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { imageModelPreference: null, layoutPrecisionRender: true }), sunburst26);
+  assert.equal(resolveGptImageModelForCall('generate_image', undefined, { imageModelPreference: '', layoutPrecisionRender: true }), sunburst26);
 });
 
 // Parity: given the typed equivalents of what the old function read from the text,

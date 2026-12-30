@@ -957,19 +957,23 @@ export function validateAndNormalizeHostedToolArguments(
   // the first/last-frame audio mode. A missing first frame on image + audio is
   // left to the host, which may resolve the latest or uploaded image.
   if (toolName === 'sound_to_video') {
+    const explicitVideoModel =
+      typeof cleanedRecord.videoModel === 'string' && cleanedRecord.videoModel.trim().length > 0;
     const audioGuideMode = minimaxH3AudioGuideMode(
-      typeof cleanedRecord.videoModel === 'string' ? cleanedRecord.videoModel : undefined,
+      explicitVideoModel ? (cleanedRecord.videoModel as string) : undefined,
     );
     const hasSourceImageIndex = cleanedRecord.sourceImageIndex !== undefined;
     const hasEndImageIndex = cleanedRecord.endImageIndex !== undefined;
-    if (hasEndImageIndex && audioGuideMode !== 'flfa2v') {
+    if (hasEndImageIndex && explicitVideoModel && audioGuideMode !== 'flfa2v') {
       context.errors.push(
         'Argument "endImageIndex" is only supported by videoModel "minimax-h3-fasth3-flfa2v-turbo" and "minimax-h3-fasth3-flfa2v-turbo-2stage"',
       );
     }
-    if (audioGuideMode === 'flfa2v' && (!hasSourceImageIndex || !hasEndImageIndex)) {
+    if ((audioGuideMode === 'flfa2v' || (!explicitVideoModel && hasEndImageIndex)) && (!hasSourceImageIndex || !hasEndImageIndex)) {
       context.errors.push(
-        `videoModel "${String(cleanedRecord.videoModel)}" needs both "sourceImageIndex" (first frame) and "endImageIndex" (last frame)`,
+        explicitVideoModel
+          ? `videoModel "${String(cleanedRecord.videoModel)}" needs both "sourceImageIndex" (first frame) and "endImageIndex" (last frame)`
+          : 'sound_to_video with "endImageIndex" needs both "sourceImageIndex" (first frame) and "endImageIndex" (last frame)',
       );
     }
     if (audioGuideMode === 'a2v' && hasSourceImageIndex) {

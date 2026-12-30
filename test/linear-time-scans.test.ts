@@ -23,8 +23,11 @@ import { stripThinkBlocksFromText } from '../src/tools/shared/llmHelpers.js';
 import {
   GPT_IMAGE_25_FLARE_MODEL_KEY,
   GPT_IMAGE_25_SUNBURST_MODEL_KEY,
+  GPT_IMAGE_26_FLARE_MODEL_KEY,
+  GPT_IMAGE_26_SUNBURST_MODEL_KEY,
   isNegatedImageModelMention,
   textRequestedGptImage25Variant,
+  textRequestedGptImage26Variant,
 } from '../src/media/gptImage.js';
 import { validateAndNormalizeHostedToolArguments } from '../src/contracts/hostedToolValidation.js';
 import { definition as generateVideo } from '../src/tools/definitions/generate-video/definition.js';
@@ -357,16 +360,13 @@ for (const [label, unit] of [
 // ---------------------------------------------------------------------------
 
 const ORIGINAL_GPT_IMAGE_25_REQUEST_PATTERN = /\bgpt[-\s]*(?:image[-\s]*)?2\.5(?!\d|\.\d)(?:[-\s]*\(?\s*(sunburst|flare))?\b/i;
-const GPT_IMAGE_25_NAMED_VARIANT_PATTERN = /\b(?:use|using|with)\s+(sunburst|flare)\s+(?:image\s+)?model\b/i;
 
 function originalTextRequestedGptImage25Variant(text: string | null | undefined) {
   if (!text) return null;
-  const positiveMatch = (pattern: RegExp) => [...text.matchAll(new RegExp(pattern.source, 'gi'))]
+  const requested = [...text.matchAll(new RegExp(ORIGINAL_GPT_IMAGE_25_REQUEST_PATTERN.source, 'gi'))]
     .find((match) => !isNegatedImageModelMention(text, match.index!));
-  const requested = positiveMatch(ORIGINAL_GPT_IMAGE_25_REQUEST_PATTERN);
-  const named = positiveMatch(GPT_IMAGE_25_NAMED_VARIANT_PATTERN);
-  if (!requested && !named) return null;
-  const variant = (requested?.[1] ?? named?.[1])?.toLowerCase();
+  if (!requested) return null;
+  const variant = requested[1]?.toLowerCase();
   if (variant === 'sunburst') return GPT_IMAGE_25_SUNBURST_MODEL_KEY;
   if (variant === 'flare') return GPT_IMAGE_25_FLARE_MODEL_KEY;
   return 'unspecified';
@@ -402,6 +402,13 @@ test('textRequestedGptImage25Variant matches its original regex implementation',
 test('textRequestedGptImage25Variant reads a long run of spaces after "2.5" in linear time', () => {
   const input = 'gpt 2.5' + ' '.repeat(ADVERSARIAL_LENGTH - 8) + 'x';
   assertFast('textRequestedGptImage25Variant', () => textRequestedGptImage25Variant(input));
+});
+
+test('textRequestedGptImage26Variant resolves bare variant names and stays linear on spaces after "2.6"', () => {
+  assert.equal(textRequestedGptImage26Variant('use flare image model'), GPT_IMAGE_26_FLARE_MODEL_KEY);
+  assert.equal(textRequestedGptImage26Variant('use sunburst model'), GPT_IMAGE_26_SUNBURST_MODEL_KEY);
+  const input = 'gpt 2.6' + ' '.repeat(ADVERSARIAL_LENGTH - 8) + 'x';
+  assertFast('textRequestedGptImage26Variant', () => textRequestedGptImage26Variant(input));
 });
 
 // ---------------------------------------------------------------------------

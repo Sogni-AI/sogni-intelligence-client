@@ -665,8 +665,10 @@ async function runTests() {
     }
   })();
 
-  await test('Should expose the canonical LTX 2.5 quality and workflow contract', () => {
-    if (DEFAULT_VIDEO_MODEL !== 'ltx25') throw new Error(`Unexpected default video model: ${DEFAULT_VIDEO_MODEL}`);
+  await test('Should expose the canonical MiniMax H3 default and LTX 2.5 opt-in contract', () => {
+    if (DEFAULT_VIDEO_MODEL !== 'minimax-h3-fasth3-i2v-turbo') {
+      throw new Error(`Unexpected default video model: ${DEFAULT_VIDEO_MODEL}`);
+    }
     for (const workflow of ['t2v', 'i2v', 'a2v', 'ia2v', 'v2v'] as const) {
       if (getLtx25WorkflowModelIdForQuality(workflow, 'fast') !== LTX25_DISTILLED_WORKFLOW_MODELS[workflow]) {
         throw new Error(`Fast ${workflow} did not resolve to the LTX 2.5 distilled model`);
@@ -771,12 +773,24 @@ async function runTests() {
   })();
 
   await test('Should resolve public runtime LTX 2.5 aliases, defaults, and exact IDs', () => {
+    const expectedDefaultVideoModels: Record<'t2v' | 'i2v' | 'a2v' | 'ia2v' | 'v2v', string> = {
+      t2v: 'minimax-h3-fastvideo-int8_t2v_turbo',
+      i2v: 'minimax-h3-fastvideo-int8_i2v_turbo',
+      a2v: 'minimax-h3-fastvideo-int8_a2v_turbo',
+      ia2v: 'minimax-h3-fastvideo-int8_ia2v_turbo',
+      v2v: 'minimax-h3-ref2va-fp8_v2v_controlnet',
+    };
     for (const workflow of ['t2v', 'i2v', 'a2v', 'ia2v', 'v2v'] as const) {
       if (resolveVideoModelAlias('ltx25', workflow) !== RUNTIME_LTX25_WORKFLOW_MODELS[workflow]) {
         throw new Error(`Runtime ltx25 alias failed for ${workflow}`);
       }
-      if (selectDefaultVideoModel(workflow, { quality: 'pro' }) !== RUNTIME_LTX25_WORKFLOW_MODELS[workflow]) {
-        throw new Error(`Runtime LTX 2.5 Pro default did not remain on Distilled for ${workflow}`);
+      if (selectDefaultVideoModel(workflow, { quality: 'pro' }) !== expectedDefaultVideoModels[workflow]) {
+        throw new Error(`Runtime default video model did not select MiniMax H3 for ${workflow}`);
+      }
+      const h3Defaults = getModelDefaults(expectedDefaultVideoModels[workflow]);
+      const expectedH3Steps = workflow === 'v2v' ? 40 : 4;
+      if (h3Defaults?.family !== 'minimax-h3' || h3Defaults.steps !== expectedH3Steps) {
+        throw new Error(`Runtime MiniMax H3 defaults failed for ${workflow}`);
       }
       const fastDefaults = getModelDefaults(RUNTIME_LTX25_WORKFLOW_MODELS[workflow]);
       const proDefaults = getModelDefaults(RUNTIME_LTX25_DEV_WORKFLOW_MODELS[workflow]);
@@ -787,8 +801,21 @@ async function runTests() {
         throw new Error(`Runtime Dev defaults failed for ${workflow}`);
       }
     }
+    const kreaDefaults = getModelDefaults('krea2_turbo_fp8_scaled');
+    if (kreaDefaults?.family !== 'krea2' || kreaDefaults.steps !== 8 || kreaDefaults.guidance !== 1.0) {
+      throw new Error('Runtime built-in defaults failed for krea2_turbo_fp8_scaled');
+    }
     if (resolveVideoModelAlias('ltx25-v2v', 'v2v') !== RUNTIME_LTX25_WORKFLOW_MODELS.v2v) {
       throw new Error('ltx25-v2v alias did not resolve to distilled V2V');
+    }
+    if (selectDefaultVideoModel('i2v', { refImage: 'a.jpg', refImageEnd: 'b.jpg' }) !== 'minimax-h3-fastvideo-int8_flf2v_turbo') {
+      throw new Error('selectDefaultVideoModel did not select FLF2V for dual-frame i2v');
+    }
+    if (selectDefaultVideoModel('ia2v', { refImage: 'a.jpg', refImageEnd: 'b.jpg' }) !== 'minimax-h3-fastvideo-int8_flfa2v_turbo') {
+      throw new Error('selectDefaultVideoModel did not select FLFA2V for dual-frame ia2v');
+    }
+    if (selectDefaultVideoModel('v2v', { videoControlNetName: 'detailer' }) !== RUNTIME_LTX25_WORKFLOW_MODELS.v2v) {
+      throw new Error('selectDefaultVideoModel did not fall back to LTX 2.5 for detailer v2v');
     }
   })();
 
@@ -1506,8 +1533,6 @@ async function runTests() {
       'seedance2-5-uncensored-t2v',
       'seedance2-5-uncensored-ia2v',
       'seedance2-5-uncensored-v2v',
-      'seedance-uncensored',
-      'seedance-spicy',
     ]) {
       if (!isSeedance25VideoModel(uncensored)) {
         throw new Error(`Seedance 2.5 Uncensored did not receive the 2.5 capability contract: ${uncensored}`);
@@ -1517,6 +1542,16 @@ async function runTests() {
       }
       if (resolveVideoModelAlias(uncensored, 't2v') !== 'seedance-2-5-uncensored') {
         throw new Error(`Seedance 2.5 Uncensored video alias did not resolve to its own id: ${uncensored}`);
+      }
+    }
+    // Unversioned Seedance Uncensored / Spicy aliases resolve to the latest
+    // Seedance 2.6 Uncensored model instead of legacy 2.5 Uncensored.
+    for (const uncensored of ['seedance-uncensored', 'seedance-spicy']) {
+      if (resolveSeedanceVideoModelId(uncensored) !== 'seedance-2-6-uncensored') {
+        throw new Error(`Bare Seedance Uncensored alias did not resolve to 2.6 Uncensored: ${uncensored}`);
+      }
+      if (resolveVideoModelAlias(uncensored, 't2v') !== 'seedance-2-6-uncensored') {
+        throw new Error(`Bare Seedance Uncensored video alias did not resolve to 2.6 Uncensored: ${uncensored}`);
       }
     }
     if (resolveSeedanceVideoModelId('seedance2-5') !== 'seedance-2-5') {

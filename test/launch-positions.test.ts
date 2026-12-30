@@ -40,6 +40,7 @@ test('skill runtime defaults and aliases append the launch models after the 4.39
     'moss_image_sft_int8_convrot', 'moss_image_sft_dmd8_int8_convrot', 'krea2_identity_edit_v1_2',
     'dark_beast_krea2_identity_edit_v1_2', 'ming_image_02_design_int8_convrot', 'moss_image_sft_int8_convrot_steppe_2x',
     'krea2_identity_edit_v2', 'krea2_general_edit_v2', 'dark_beast_krea2_identity_edit_v2', 'dark_beast_krea2_general_edit_v2',
+    'krea2_turbo_fp8_scaled',
   ]);
   assert.deepEqual(Object.keys(IMAGE_MODEL_ALIASES), [
     'moss-image', 'moss-image-sft', 'moss-image-8step', 'krea-identity-edit', 'krea-2-identity-edit',

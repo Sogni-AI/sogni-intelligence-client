@@ -7,9 +7,15 @@ import {
   videoToVideoDefinition,
   extendVideoDefinition,
   replaceVideoSegmentDefinition,
+  orbitVideoDefinition,
+  danceMontageDefinition,
+  changeAngleDefinition,
   MODELS_BY_TOOL,
   getSeedanceReferenceLimits,
 } from '../src/tools/index.js';
+import { getHostedToolDefinition } from '../src/openai-tools/index.js';
+import { planDanceMontageSegments } from '../src/media/danceMontage.js';
+import { minimaxH3FramesForDuration } from '../src/media/minimaxH3Keyframes.js';
 import { getVideoModelConfig } from '../src/media/videoSettings.js';
 import { getSeedanceReferenceAudioMaxDurationSeconds } from '../src/media/audioReference.js';
 import { getSeedanceV2VReferenceMaxDurationSeconds } from '../src/media/videoReference.js';
@@ -53,6 +59,12 @@ test('Seedance 2.6 family registers canonical IDs and aliases without rewriting 
   assert.equal(SEEDANCE_VIDEO_MODEL_IDS.v26FlashUncensored, 'seedance-2-6-flash-uncensored');
 
   for (const [selector, canonical] of [
+    ['seedance', 'seedance-2-6'],
+    ['seedance-t2v', 'seedance-2-6'],
+    ['seedance-flash', 'seedance-2-6-flash'],
+    ['seedance-flash-uncensored', 'seedance-2-6-flash-uncensored'],
+    ['seedance-uncensored', 'seedance-2-6-uncensored'],
+    ['seedance-spicy', 'seedance-2-6-uncensored'],
     ['seedance2-6', 'seedance-2-6'],
     ['seedance2-6-t2v', 'seedance-2-6'],
     ['seedance2-6-ia2v', 'seedance-2-6'],
@@ -194,4 +206,56 @@ test('Seedance 2.6 prompt guides and model consent payloads resolve cleanly', ()
   for (const id of SEEDANCE_26_CANONICAL) {
     assert.equal(isSeedance26VideoModelId(id), true);
   }
+});
+
+test('dance montage planner stays within requested/preset caps and locks MiniMax H3 to the 124+17n frame grid', () => {
+  const shortMultiImg = planDanceMontageSegments({ requestedDuration: 8, imageCount: 3, presetMaxDuration: 32 });
+  assert.equal(shortMultiImg.segmentCount, 1);
+  assert.equal(shortMultiImg.segmentFrames, 192);
+  assert.ok(shortMultiImg.duration <= 8);
+
+  const preset11 = planDanceMontageSegments({ requestedDuration: 11, imageCount: 3, presetMaxDuration: 11 });
+  assert.equal(preset11.segmentCount, 2);
+  assert.equal(preset11.segmentFrames, 124);
+  assert.ok(preset11.duration <= 11);
+
+  const manyImgs = planDanceMontageSegments({ requestedDuration: 30, imageCount: 16, presetMaxDuration: 32 });
+  assert.equal(manyImgs.segmentCount, 5);
+  assert.equal(manyImgs.segmentFrames, 141);
+  assert.ok(manyImgs.duration <= 30);
+
+  const singleClipOver15 = planDanceMontageSegments({ requestedDuration: 18, imageCount: 1, presetMaxDuration: 28, singleClip: true });
+  assert.equal(singleClipOver15.segmentCount, 2);
+  assert.equal(singleClipOver15.segmentFrames, 209);
+  assert.ok(singleClipOver15.duration <= 18);
+
+  for (const plan of [shortMultiImg, preset11, manyImgs, singleClipOver15]) {
+    assert.equal(minimaxH3FramesForDuration(plan.segmentDuration), plan.segmentFrames);
+  }
+
+  const legacyWan = planDanceMontageSegments({ requestedDuration: 18, imageCount: 1, presetMaxDuration: 28, singleClip: true, engine: 'wan' });
+  assert.equal(legacyWan.segmentCount, 1);
+  assert.equal(legacyWan.duration, 18);
+});
+
+test('hosted OpenAI tool manifest reflects modernized defaults and exposes explicit legacy opt-in selectors', () => {
+  const genVideo = getHostedToolDefinition('generate_video')!;
+  assert.match(genVideo.function.description, /MiniMax H3 FastH3 Turbo is the default/);
+  const editImg = getHostedToolDefinition('edit_image')!;
+  assert.doesNotMatch(editImg.function.parameters.properties.model.description, /Fast→Qwen Lightning/);
+  const orbit = getHostedToolDefinition('orbit_video')!;
+  assert.deepEqual(
+    orbit.function.parameters.properties.videoModel.enum,
+    orbitVideoDefinition.function.parameters.properties.videoModel.enum,
+  );
+  const dance = getHostedToolDefinition('dance_montage')!;
+  assert.deepEqual(
+    dance.function.parameters.properties.videoModel.enum,
+    danceMontageDefinition.function.parameters.properties.videoModel.enum,
+  );
+  const angle = getHostedToolDefinition('change_angle')!;
+  assert.deepEqual(
+    angle.function.parameters.properties.model.enum,
+    changeAngleDefinition.function.parameters.properties.model.enum,
+  );
 });

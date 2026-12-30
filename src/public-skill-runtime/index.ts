@@ -42,7 +42,7 @@ type Ltx25Workflow = LtxWorkflow;
 
 export interface SkillVideoModelConfig {
   workflow: SkillVideoWorkflow;
-  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2';
+  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'minimax-h3';
   defaultWidth: number;
   defaultHeight: number;
   minDimension: number;
@@ -67,7 +67,7 @@ export interface SkillVideoModelConfig {
 
 export interface SkillModelDefaults {
   workflow?: SkillVideoWorkflow;
-  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
+  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'minimax-h3' | 'krea2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
   defaultWidth?: number;
   defaultHeight?: number;
   minDimension?: number;
@@ -1257,13 +1257,13 @@ export const VIDEO_GENERATION_SKILL: SkillManifest = {
   id: 'video_generation',
   name: 'Video generation',
   description:
-    'Text-to-video synthesis with LTX, Wan, Seedance, HappyHorse, and MiniMax H3, including Seedance 2.6 Uncensored, Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
+    'Text-to-video synthesis with MiniMax H3 (Supernet default), Seedance, HappyWan, Wan 3, and opt-in LTX/Wan 2.2, including Seedance 2.6 Uncensored, Seedance 2.5 Uncensored, Seedance 2.0 Mini Uncensored and Wan 3.0 Enhanced through MuleRouter. Use when the user wants a new video clip generated from a prompt or loose reference set.',
   toolNames: ['generate_video'],
   constraints: [
     'For My Personas video requests on MiniMax H3 reference-to-video, Seedance or Wan 3, pass the resolved persona reference images straight to generate_video as references, each clip with its own, and bind each persona to its images with the model\'s tokens. On other video models, default to image_editing first to produce a conditioned scene image before animation; use direct video only when the user explicitly asks to animate an existing persona image/reference or no source image is available for a voice-only request.',
     'Use seedance2-5-flash-uncensored (seedance-2-5-flash-uncensored) only when the user selects Seedance 2.5 Flash Uncensored. It shares Flash modes and limits and requires the shared likeness agreement.',
-    'Seedance 2.6 uses seedance2-6 (seedance-2-6) and seedance2-6-uncensored (seedance-2-6-uncensored, only when requested; shared 4103 agreement): 720p/1080p/4K (no 480p; default 720p), 4-30 seconds at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. Seedance 2.6 Flash uses seedance2-6-flash (seedance-2-6-flash) and seedance2-6-flash-uncensored (seedance-2-6-flash-uncensored, only when requested; shared 4103 agreement): 480p/720p/1080p (no 4K; default 720p), 4-30 seconds, 10/5/5/20 refs.',
-    'Seedance 2.5 Uncensored uses selector seedance2-5-uncensored (Sogni model id seedance-2-5-uncensored): the same modes, 480p/720p/1080p/4K, 4-30 seconds at 24 fps, reference limits, MOV and last-frame options as seedance2-5. Use it only when the user asks for Seedance 2.5 Uncensored, Seedance Uncensored, or Seedance Spicy, and never swap it for seedance2-5. Each account must accept a one-time likeness and consent agreement in the Sogni app first; error 4103 means it has not, so tell the user to accept it there and do not retry.',
+    'Seedance 2.6 uses seedance2-6 (seedance-2-6) and seedance2-6-uncensored (seedance-2-6-uncensored, only when requested — including bare "Seedance Uncensored" or "Seedance Spicy"; shared 4103 agreement): 720p/1080p/4K (no 480p; default 720p), 4-30 seconds at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. Seedance 2.6 Flash uses seedance2-6-flash (seedance-2-6-flash) and seedance2-6-flash-uncensored (seedance-2-6-flash-uncensored, only when requested — including bare "Seedance Flash Uncensored"; shared 4103 agreement): 480p/720p/1080p (no 4K; default 720p), 4-30 seconds, 10/5/5/20 refs.',
+    'Seedance 2.5 Uncensored uses selector seedance2-5-uncensored (Sogni model id seedance-2-5-uncensored): the same modes, 480p/720p/1080p/4K, 4-30 seconds at 24 fps, reference limits, MOV and last-frame options as seedance2-5. Use it only when the user explicitly asks for Seedance 2.5 Uncensored, and never swap it for seedance2-5. Each account must accept a one-time likeness and consent agreement in the Sogni app first; error 4103 means it has not, so tell the user to accept it there and do not retry.',
     'Every regular Seedance model (seedance2-5, seedance2, seedance2-mini) takes photos and clips of real people once the account has accepted that same one-time likeness agreement, and never requires it otherwise. When one of them refuses an input because it may contain a real person, first offer the agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.',
     'Seedance 2.0 Mini Uncensored uses selector seedance2-mini-uncensored (Sogni model id seedance-2-0-mini-uncensored): the same modes, 480p/720p, 4-15 seconds at 24 fps and reference limits as seedance2-mini. Use it only when the user asks for Seedance 2.0 Mini Uncensored, Seedance Mini Uncensored, or Seedance Mini Spicy, and never swap it for seedance2-mini or seedance2-5-uncensored. It shares the Seedance 2.5 Uncensored likeness and consent agreement, so error 4103 means the account has not accepted it: tell the user to accept it in the Sogni app and do not retry.',
     'Wan 3.0 Enhanced uses exact Sogni model id wan3.0-spicy-video (MuleRouter provider id w3.0-video): 2-30 seconds at 30 fps, 480p/720p/1080p, native audio, prompt expansion, adaptive/fixed ratios, and up to 10 image/5 video/5 audio references. First/last-frame mode and loose-reference mode are mutually exclusive. It has no document/web context, negative prompt, source-video edit, or extend mode.',
@@ -1296,7 +1296,7 @@ export const VIDEO_EDITING_SKILL: SkillManifest = {
     'Preserve per-clip retry and batch progress semantics. Use one Dynamic Prompt project for prompt-only fan-out, and avoid serial waterfall calls for independent clips.',
     'animate_photo errors with all_failed must surface to the user; do not auto-retry from inside the chat loop.',
     'Use upscale_video for a promptless 1080p, 1440p or 2160p resolution increase of an existing video; it keeps every frame, the frame rate, and the audio. Explicitly set model to relayvsr for new upscales. Use flashvsr when the user requests FlashVSR or specifically wants its detailPreference, processingSpeed or seed controls. Omitted model retains FlashVSR for compatibility. Set targetResolution to 2160 for 4K or 2160p; 2160 is valid only with relayvsr. Do not substitute video_to_video unless the user explicitly asks a generative model such as Seedance to re-render the clip.',
-    'MiniMax H3 audio guide: sound_to_video takes minimax-h3-fasth3-ia2v-turbo (first-frame image + audio), minimax-h3-fasth3-flfa2v-turbo (first and last frame + audio, with endImageIndex) and minimax-h3-fasth3-a2v-turbo (audio only), each with a -2stage form for 1080p or 2K output. The uploaded audio drives the picture from frame 0 and stays in the output; clips are 5.2-15.1 seconds at 24 fps, audioStart picks the window, and MiniMax H3 catalog and Personal LoRAs work across audio modes and tiers; generateAudio false and negativePrompt are refused. Use them only when the user asks for MiniMax H3 or FastH3; the LTX 2.5 audio selectors stay the default.',
+    'MiniMax H3 audio guide (default): sound_to_video defaults to minimax-h3-fasth3-ia2v-turbo (first-frame image + audio), minimax-h3-fasth3-flfa2v-turbo (first and last frame + audio, with endImageIndex) and minimax-h3-fasth3-a2v-turbo (audio only), each with a -2stage form for 1080p or 2K output. The uploaded audio drives the picture from frame 0 and stays in the output; clips are 5.2-15.1 seconds at 24 fps, audioStart picks the window, and MiniMax H3 catalog and Personal LoRAs work across audio modes and tiers; generateAudio false and negativePrompt are refused. Legacy LTX 2.5 audio selectors (ltx25-ia2v/ltx25-a2v) are opt-in only when explicitly requested.',
     `${MINIMAX_H3_KEYFRAMES_GUIDANCE} animate_photo takes keyframes on every MiniMax H3 image-to-video and first-and-last-frame selector, and sound_to_video on every MiniMax H3 audio selector (set duration with keyframes; the audio selectors render the shortest H3 length that covers it, so duration 6 renders 6.58 s).`,
   ],
 };
@@ -1630,7 +1630,7 @@ function publicSeedanceVideoModelFromInput(
   | 'seedance2-6-flash-uncensored'
   | 'seedance2-6-uncensored' {
   const requestedModelId = String(input.options?.requestedModelId ?? '').trim().toLowerCase();
-  if (!requestedModelId || requestedModelId === 'seedance') return 'seedance2-5';
+  if (!requestedModelId || requestedModelId === 'seedance') return 'seedance2-6';
   const resolved = resolveVideoModelAlias(requestedModelId, 't2v');
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25) return 'seedance2-5';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25Flash) return 'seedance2-5-flash';
@@ -1653,7 +1653,7 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
   compile(storyboard, input) {
     const videoModel = publicSeedanceVideoModelFromInput(input);
     const defaultTargetResolution = isSeedance26VideoModelId(videoModel)
-      ? 720
+      ? (videoModel === 'seedance2-6-flash' || videoModel === 'seedance2-6-flash-uncensored') ? 720 : 1080
       : isSeedance25VideoModelId(videoModel)
         ? (videoModel === 'seedance2-5-flash' || videoModel === 'seedance2-5-flash-uncensored') ? 720 : 1080
         : undefined;
@@ -1691,14 +1691,17 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
     throw new StoryboardAdapterUnsupportedStageError('seedance', input.stage);
   },
   getSystemPromptGuidance() {
-    return `SEEDANCE STORYBOARD REFERENCES: If exactly one uploaded image is an ordered storyboard/sequence sheet and the user asks for a Seedance video with only a sparse/casual prompt, use generate_video with referenceImageIndices=[-1], prompt="${SEEDANCE_STORYBOARD_REFERENCE_PROMPT}", videoModel="seedance2-5", targetResolution=1080, skipPromptProcessing=true, and expandPrompt=false. Also use videoModel="seedance2-5" with targetResolution=1080 when a generated storyboard image becomes the Seedance reference, unless the user explicitly asks for another Seedance model or resolution. Do not use this fallback when the user provides a literal prompt, their own script, shot list, timecoded beats, VO/SFX notes, or other substantive video instructions.`;
+    return `SEEDANCE STORYBOARD REFERENCES: If exactly one uploaded image is an ordered storyboard/sequence sheet and the user asks for a Seedance video with only a sparse/casual prompt, use generate_video with referenceImageIndices=[-1], prompt="${SEEDANCE_STORYBOARD_REFERENCE_PROMPT}", videoModel="seedance2-6", targetResolution=1080, skipPromptProcessing=true, and expandPrompt=false. Also use videoModel="seedance2-6" with targetResolution=1080 when a generated storyboard image becomes the Seedance reference, unless the user explicitly asks for another Seedance model or resolution. Do not use this fallback when the user provides a literal prompt, their own script, shot list, timecoded beats, VO/SFX notes, or other substantive video instructions.`;
   },
 };
 
-const PUBLIC_GPT_IMAGE_2_GUIDANCE = 'GPT IMAGE 2 ROUTING: Use model="gpt-image-2" only when the user explicitly names GPT Image 2, GPT-2, or gpt-image-2; GPT Image 2 is never a default. A ChatGPT, OpenAI, GPT, or GPT Image request that names no version, and any GPT Image 2.5, Sunburst, or Flare request, follows GPT IMAGE 2.5 ROUTING instead. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model instead of forcing generate_image.';
+const PUBLIC_GPT_IMAGE_2_GUIDANCE = 'GPT IMAGE 2 ROUTING: Use model="gpt-image-2" only when the user explicitly names GPT Image 2, GPT-2, or gpt-image-2; GPT Image 2 is never a default. A ChatGPT, OpenAI, GPT, or GPT Image request that names no version, and any GPT Image 2.6, Sunburst, or Flare request, follows GPT IMAGE 2.6 ROUTING instead; explicit GPT Image 2.5 requests follow GPT IMAGE 2.5 ROUTING. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model instead of forcing generate_image.';
 
-// Shared by both variants; composeAdapterPromptGuidance() emits it once.
-const PUBLIC_GPT_IMAGE_25_GUIDANCE = 'GPT IMAGE 2.5 ROUTING: OpenAI GPT Image 2.5 has two variants. model="gpt-image-2.5-sunburst" is the base model, optimized for quality; model="gpt-image-2.5-flare" is the smaller model, optimized for speed. When the user names Sunburst or Flare, use that exact variant; a GPT Image 2.5 request that names neither, and a ChatGPT, OpenAI, GPT, or GPT Image request that names no version, uses model="gpt-image-2.5-flare". Never substitute either variant for the other or for gpt-image-2. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model. Quality does not select a different GPT Image model.';
+// Shared by both 2.6 variants; composeAdapterPromptGuidance() emits it once.
+const PUBLIC_GPT_IMAGE_26_GUIDANCE = 'GPT IMAGE 2.6 ROUTING: OpenAI GPT Image 2.6 has two variants. model="gpt-image-2.6-sunburst" is the base model, optimized for quality; model="gpt-image-2.6-flare" is the smaller model, optimized for speed. When the user names Sunburst or Flare without a version, use the matching 2.6 variant; a GPT Image 2.6 request that names neither, and a ChatGPT, OpenAI, GPT, or GPT Image request that names no version, uses model="gpt-image-2.6-flare" (or "gpt-image-2.6-sunburst" for complex layouts, storyboards, and character sheets). Never substitute either variant for the other or for an older GPT Image version. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model. Quality does not select a different GPT Image model.';
+
+// Shared by both 2.5 variants; kept for explicit GPT Image 2.5 requests.
+const PUBLIC_GPT_IMAGE_25_GUIDANCE = 'GPT IMAGE 2.5 ROUTING: Use model="gpt-image-2.5-sunburst" or model="gpt-image-2.5-flare" only when the user explicitly names GPT Image 2.5. An explicit GPT Image 2.5 request that names neither variant uses model="gpt-image-2.5-flare". For bare ChatGPT, OpenAI, GPT, or GPT Image requests without a version, use GPT Image 2.6 ("gpt-image-2.6-flare" or "gpt-image-2.6-sunburst") instead.';
 
 function createPublicGptImageAdapter(modelId: string, name: string, guidance: string): PublicStoryboardAdapter {
   return {
@@ -1742,6 +1745,8 @@ function createPublicGptImageAdapter(modelId: string, name: string, guidance: st
 const PUBLIC_GPT_IMAGE_2_ADAPTER = createPublicGptImageAdapter('gpt-image-2', 'GPT Image 2', PUBLIC_GPT_IMAGE_2_GUIDANCE);
 const PUBLIC_GPT_IMAGE_25_SUNBURST_ADAPTER = createPublicGptImageAdapter('gpt-image-2.5-sunburst', 'GPT Image 2.5 Sunburst', PUBLIC_GPT_IMAGE_25_GUIDANCE);
 const PUBLIC_GPT_IMAGE_25_FLARE_ADAPTER = createPublicGptImageAdapter('gpt-image-2.5-flare', 'GPT Image 2.5 Flare', PUBLIC_GPT_IMAGE_25_GUIDANCE);
+const PUBLIC_GPT_IMAGE_26_SUNBURST_ADAPTER = createPublicGptImageAdapter('gpt-image-2.6-sunburst', 'GPT Image 2.6 Sunburst', PUBLIC_GPT_IMAGE_26_GUIDANCE);
+const PUBLIC_GPT_IMAGE_26_FLARE_ADAPTER = createPublicGptImageAdapter('gpt-image-2.6-flare', 'GPT Image 2.6 Flare', PUBLIC_GPT_IMAGE_26_GUIDANCE);
 
 const PUBLIC_LTX25_ADAPTER: PublicStoryboardAdapter = {
   modelId: 'ltx25',
@@ -1874,6 +1879,8 @@ const PUBLIC_STORYBOARD_ADAPTERS = [
   PUBLIC_GPT_IMAGE_2_ADAPTER,
   PUBLIC_GPT_IMAGE_25_SUNBURST_ADAPTER,
   PUBLIC_GPT_IMAGE_25_FLARE_ADAPTER,
+  PUBLIC_GPT_IMAGE_26_SUNBURST_ADAPTER,
+  PUBLIC_GPT_IMAGE_26_FLARE_ADAPTER,
   PUBLIC_LTX25_ADAPTER,
   PUBLIC_LTX23_ADAPTER,
   PUBLIC_WAN_ADAPTER,
@@ -2638,18 +2645,65 @@ export const EXPANDED_VIDEO_MODEL_REGISTRY = (() => {
     ...registry['wan_v2.2-14b-fp8_i2v_lightx2v'],
     steps: 20
   };
+  const minimaxH3FastH3Base: Omit<SkillVideoModelConfig, 'workflow'> = {
+    family: 'minimax-h3',
+    defaultWidth: 1344,
+    defaultHeight: 768,
+    minDimension: 32,
+    maxDimension: 1344,
+    maxPixels: 1_032_192,
+    dimensionMultiple: 32,
+    steps: 4,
+    guidance: 1.0,
+    fps: 24,
+    frameStep: 17,
+    minFrames: 124,
+    maxFrames: 362,
+    sampler: 'euler',
+    scheduler: 'simple',
+    supportsNativeAudio: true
+  };
+  registry['minimax-h3-fastvideo-int8_t2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 't2v' };
+  registry['minimax-h3-fastvideo-int8_i2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'i2v' };
+  registry['minimax-h3-fastvideo-int8_flf2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'i2v' };
+  registry['minimax-h3-fastvideo-int8_ia2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'ia2v' };
+  registry['minimax-h3-fastvideo-int8_flfa2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'ia2v' };
+  registry['minimax-h3-fastvideo-int8_a2v_turbo'] = { ...minimaxH3FastH3Base, workflow: 'a2v' };
+  registry['minimax-h3-ref2va-fp8_v2v_controlnet'] = {
+    ...minimaxH3FastH3Base,
+    workflow: 'v2v',
+    steps: 40
+  };
   return Object.freeze(registry);
 })();
 
-export const VIDEO_WORKFLOW_DEFAULT_MODELS = Object.freeze({
-  t2v: LTX25_WORKFLOW_MODELS.t2v,
-  i2v: LTX25_WORKFLOW_MODELS.i2v,
+const MINIMAX_H3_FASTH3_WORKFLOW_MODELS = Object.freeze({
+  t2v: 'minimax-h3-fastvideo-int8_t2v_turbo',
+  i2v: 'minimax-h3-fastvideo-int8_i2v_turbo',
+  flf2v: 'minimax-h3-fastvideo-int8_flf2v_turbo',
+  ia2v: 'minimax-h3-fastvideo-int8_ia2v_turbo',
+  flfa2v: 'minimax-h3-fastvideo-int8_flfa2v_turbo',
+  a2v: 'minimax-h3-fastvideo-int8_a2v_turbo',
+  v2v: 'minimax-h3-ref2va-fp8_v2v_controlnet'
+});
+
+const WAN22_WORKFLOW_MODELS: Readonly<Partial<Record<SkillVideoWorkflow, string>>> = Object.freeze({
+  t2v: 'wan_v2.2-14b-fp8_t2v_lightx2v',
+  i2v: 'wan_v2.2-14b-fp8_i2v_lightx2v',
   s2v: 'wan_v2.2-14b-fp8_s2v_lightx2v',
-  ia2v: LTX25_WORKFLOW_MODELS.ia2v,
-  a2v: LTX25_WORKFLOW_MODELS.a2v,
+  'animate-move': 'wan_v2.2-14b-fp8_animate-move_lightx2v',
+  'animate-replace': 'wan_v2.2-14b-fp8_animate-replace_lightx2v'
+});
+
+export const VIDEO_WORKFLOW_DEFAULT_MODELS = Object.freeze({
+  t2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.t2v,
+  i2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.i2v,
+  s2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.ia2v,
+  ia2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.ia2v,
+  a2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.a2v,
   'animate-move': 'wan_v2.2-14b-fp8_animate-move_lightx2v',
   'animate-replace': 'wan_v2.2-14b-fp8_animate-replace_lightx2v',
-  v2v: LTX25_WORKFLOW_MODELS.v2v
+  v2v: MINIMAX_H3_FASTH3_WORKFLOW_MODELS.v2v
 } satisfies Record<SkillVideoWorkflow, string>);
 
 export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
@@ -2708,8 +2762,20 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'seedance2-5-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance2-5-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance2-5-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
-  'seedance-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
-  'seedance-spicy': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
+  'seedance-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  'seedance-spicy': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  seedance: SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-flash': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
   'seedance2-6': SEEDANCE_WORKFLOW_MODELS.t2v26,
   'seedance2-6-flash': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
   'seedance2-6-flash-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
@@ -2760,22 +2826,22 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
 
 export const QUALITY_TIERS = Object.freeze({
   fast: {
-    model: 'z_image_turbo_bf16',
+    model: 'krea2_turbo_fp8_scaled',
     steps: 8,
     shortSide: null,
-    video: { steps: 8, shortSide: null }
+    video: { steps: null, shortSide: null }
   },
   hq: {
-    model: 'z_image_turbo_bf16',
+    model: 'krea2_turbo_fp8_scaled',
     steps: null,
     shortSide: 768,
-    video: { steps: 8, shortSide: 1088 }
+    video: { steps: null, shortSide: 1088 }
   },
   pro: {
-    model: 'qwen_image_2512_fp8',
-    steps: 20,
+    model: 'krea2_turbo_fp8_scaled',
+    steps: 10,
     shortSide: 1024,
-    video: { steps: 20, shortSide: 1920 }
+    video: { steps: null, shortSide: 1088 }
   }
 } satisfies Record<'fast' | 'hq' | 'pro', SkillQualityTier>);
 
@@ -2900,6 +2966,18 @@ export const IMAGE_MODEL_DEFAULTS: Readonly<Record<string, SkillModelDefaults>> 
     guidance: 1.0,
     sampler: 'euler',
     scheduler: 'simple'
+  },
+  krea2_turbo_fp8_scaled: {
+    family: 'krea2',
+    defaultWidth: 1024,
+    defaultHeight: 1024,
+    minDimension: 512,
+    maxDimension: 2048,
+    dimensionMultiple: 16,
+    steps: 8,
+    guidance: 1.0,
+    sampler: 'euler',
+    scheduler: 'simple'
   }
 });
 
@@ -2984,7 +3062,7 @@ export function resolveVideoModelAlias(
     return LTX23_WORKFLOW_MODELS[workflow];
   }
   if (key === 'wan22' && workflow) {
-    return VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || VIDEO_MODEL_ALIASES.wan22;
+    return WAN22_WORKFLOW_MODELS[workflow] || VIDEO_MODEL_ALIASES.wan22;
   }
   if (
     key === 'seedance2' &&
@@ -3237,7 +3315,7 @@ export function inferVideoWorkflowFromAssets(
   opts: InferVideoWorkflowAssetsInput = {},
 ): SkillVideoWorkflow | null {
   if (opts.refVideo && opts.videoControlNetName) return 'v2v';
-  if (opts.refVideo) return 'animate-move';
+  if (opts.refVideo) return 'v2v';
   if (opts.refAudio && !opts.refImage && !opts.refImageEnd) return 'a2v';
   if (opts.refAudio && opts.refImage) return promptLooksLikeLipSync(opts.prompt) ? 's2v' : 'ia2v';
   if (opts.refAudio) return 's2v';
@@ -3269,17 +3347,32 @@ export function selectDefaultVideoModel(
     prompt?: string | null;
     quality?: string | null;
     referenceAudioIdentity?: unknown;
+    refImage?: unknown;
+    refImageEnd?: unknown;
+    videoControlNetName?: string | null;
+    outpaintPosition?: string | null;
   } = {},
   config?: SkillRuntimeConfig | null,
 ): string | null {
   if (!workflow) return null;
+  const hasStartAndEndFrames = Boolean(opts.refImage && opts.refImageEnd);
   const configured = config?.videoModels?.[workflow];
-  if (configured) return resolveVideoModelAlias(configured, workflow) || null;
-  if (workflow === 'ia2v') return resolveLtx25WorkflowModelForQuality('ia2v', opts.quality);
-  if (workflow === 'a2v') return resolveLtx25WorkflowModelForQuality('a2v', opts.quality);
-  if (workflow === 'v2v') return resolveLtx25WorkflowModelForQuality('v2v', opts.quality);
-  if (workflow === 't2v') return resolveLtx25WorkflowModelForQuality('t2v', opts.quality);
-  return VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || null;
+  let selected = configured
+    ? resolveVideoModelAlias(configured, workflow) || null
+    : VIDEO_WORKFLOW_DEFAULT_MODELS[workflow] || null;
+  if (!selected) return null;
+  if (workflow === 'i2v' && hasStartAndEndFrames && /_i2v_/.test(selected) && selected.startsWith('minimax-h3-')) {
+    selected = selected.replace('_i2v_', '_flf2v_');
+  } else if ((workflow === 'ia2v' || workflow === 's2v') && hasStartAndEndFrames && /_ia2v_/.test(selected) && selected.startsWith('minimax-h3-')) {
+    selected = selected.replace('_ia2v_', '_flfa2v_');
+  } else if (
+    workflow === 'v2v'
+    && selected === MINIMAX_H3_FASTH3_WORKFLOW_MODELS.v2v
+    && (opts.videoControlNetName === 'outpaint' || opts.videoControlNetName === 'detailer' || Boolean(opts.outpaintPosition))
+  ) {
+    selected = LTX25_WORKFLOW_MODELS.v2v;
+  }
+  return selected;
 }
 
 export function dimensionsWithShortSide(
@@ -9725,14 +9818,22 @@ export function buildStoryboardVideoHostedToolSequenceInput(
   const defaultImageDimensions = defaultStoryboardImageDimensions(layout);
   const imageWidth = options.imageWidth ?? defaultImageDimensions.width;
   const imageHeight = options.imageHeight ?? defaultImageDimensions.height;
-  const imageModel = options.imageModel ?? 'gpt-image-2.5-sunburst';
+  const imageModel = options.imageModel ?? 'gpt-image-2.6-sunburst';
   const imageQuality = options.imageQuality ?? 'high';
   const imageOutputFormat = options.imageOutputFormat ?? 'png';
-  const videoModel = options.videoModel ?? 'seedance2-5';
+  const videoModel = options.videoModel ?? 'seedance2-6';
   const videoMaximumDuration = (isSeedance25VideoModelId(videoModel) || isSeedance26VideoModelId(videoModel)) ? 30 : 15;
   const requestedVideoDuration = options.videoDurationSec ?? project.durationSec ?? 5;
   const videoDuration = Math.max(4, Math.min(videoMaximumDuration, Math.round(requestedVideoDuration)));
-  const videoTargetResolution = options.videoTargetResolution ?? (isSeedanceMiniVideoModelId(videoModel) || isSeedance26VideoModelId(videoModel) ? 720 : 1080);
+  const videoTargetResolution = options.videoTargetResolution ?? (
+    isSeedanceMiniVideoModelId(videoModel)
+    || videoModel === 'seedance2-5-flash'
+    || videoModel === 'seedance2-5-flash-uncensored'
+    || videoModel === 'seedance2-6-flash'
+    || videoModel === 'seedance2-6-flash-uncensored'
+      ? 720
+      : 1080
+  );
   const videoDimensions = dimensionsForShortSideAspectRatio(
     project.targetVideoAspectRatio,
     videoTargetResolution,

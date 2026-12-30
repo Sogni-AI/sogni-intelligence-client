@@ -101,7 +101,7 @@ test('image guides carry the image prompt writer\'s own model guide', () => {
 test('getModelPromptGuide resolves model ids and aliases with Sogni\'s resolvers', () => {
   const cases: Array<[model: string, mode: string | undefined, expected: string | null]> = [
     ['seedance2-5', undefined, 'seedance-2.5 t2v'],
-    ['seedance-spicy', undefined, 'seedance-2.5 t2v'],
+    ['seedance-spicy', undefined, 'seedance-2.6 t2v'],
     ['seedance-2-5-uncensored', 'flf2v', 'seedance-2.5 flf'],
     ['seedance2-mini', undefined, 'seedance-2.0 t2v'],
     ['seedance2', 'V2V', 'seedance-2.0 v2v'],
