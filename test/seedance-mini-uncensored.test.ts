@@ -105,8 +105,10 @@ test('Mini Uncensored names resolve to their own id and never to Mini or Seedanc
   assert.equal(resolveSeedanceVideoModelId('seedance2-mini'), 'seedance-2-0-mini');
   assert.equal(isSeedanceMiniVideoModelId('seedance2-mini'), true);
   assert.equal(isSeedanceMiniUncensoredVideoModelId('seedance2-mini'), false);
-  for (const name of ['seedance-uncensored', 'seedance-spicy', 'seedance2-5-uncensored']) {
-    assert.equal(resolveSeedanceVideoModelId(name), 'seedance-2-5-uncensored', name);
+  assert.equal(resolveSeedanceVideoModelId('seedance2-5-uncensored'), 'seedance-2-5-uncensored');
+  assert.equal(isSeedanceMiniVideoModelId('seedance2-5-uncensored'), false);
+  for (const name of ['seedance-uncensored', 'seedance-spicy', 'seedance2-6-uncensored']) {
+    assert.equal(resolveSeedanceVideoModelId(name), 'seedance-2-6-uncensored', name);
     assert.equal(isSeedanceMiniVideoModelId(name), false, name);
   }
   assert.equal(resolveSeedanceVideoModelId('seedance-2-0-mini-uncensored-ultra'), null);

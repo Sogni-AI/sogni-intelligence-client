@@ -17,17 +17,26 @@ export interface ModelOption {
   displayName: string;
 }
 
-/** Model options for quality-tier image editing tools. */
-const QUALITY_TIER_MODELS: ModelOption[] = [
-  { key: 'fast', displayName: 'Qwen Image Edit 2511 Lightning' },
-  { key: 'hq', displayName: 'Qwen Image Edit 2511' },
-  { key: 'pro', displayName: 'Qwen Image Edit 2511 (Pro)' },
+/** Model options for single-image style, restoration, and refinement tools (Krea 2 General Edit V2 default). */
+const IMAGE_TRANSFORM_EDIT_MODELS: ModelOption[] = [
+  { key: 'krea-general-edit-v2', displayName: 'Krea 2 General Edit V2' },
+  { key: 'krea-identity-edit-v2', displayName: 'Krea 2 Identity Edit V2' },
+  { key: 'flux-3-klein', displayName: 'FLUX 3 Image Klein' },
+  { key: 'dark-beast-krea2-general-edit-v2', displayName: 'Dark Beast Krea 2 General Edit V2' },
+  { key: 'dark-beast-krea2-identity-edit-v2', displayName: 'Dark Beast Krea 2 Identity Edit V2' },
+  { key: 'krea-identity-edit', displayName: 'Krea 2 Identity Edit LoRA v1.2' },
+  { key: 'dark-beast-krea2-identity-edit', displayName: 'Dark Beast Krea 2 Identity Edit' },
+  { key: 'qwen-lightning', displayName: 'Qwen Image Edit 2511 Lightning' },
+  { key: 'qwen', displayName: 'Qwen Image Edit 2511' },
 ];
 
-/** Quality-only models for tools such as the SV3D pipeline. */
-const QUALITY_ONLY_MODELS: ModelOption[] = [
-  { key: 'fast', displayName: 'Qwen Image Edit 2511 Lightning' },
-  { key: 'hq', displayName: 'Qwen Image Edit 2511' },
+/** Model options for camera-angle re-photography (change_angle): FLUX 3 Image Klein default. */
+const CHANGE_ANGLE_MODELS: ModelOption[] = [
+  { key: 'flux-3-klein', displayName: 'FLUX 3 Image Klein' },
+  { key: 'krea-identity-edit-v2', displayName: 'Krea 2 Identity Edit V2' },
+  { key: 'krea-general-edit-v2', displayName: 'Krea 2 General Edit V2' },
+  { key: 'qwen-lightning', displayName: 'Qwen Image Edit 2511 Lightning' },
+  { key: 'qwen', displayName: 'Qwen Image Edit 2511' },
 ];
 
 /** Exact active selectors that may be named on generate_image calls. */
@@ -99,7 +108,7 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'dark-beast-krea2-identity-edit-v2', displayName: 'Dark Beast Krea 2 Identity Edit V2' },
     { key: 'dark-beast-krea2-general-edit-v2', displayName: 'Dark Beast Krea 2 General Edit V2' },
   ],
-  restore_photo: QUALITY_TIER_MODELS,
+  restore_photo: IMAGE_TRANSFORM_EDIT_MODELS,
   upscale_image: [
     { key: 'rtx-vsr', displayName: 'NVIDIA RTX Video Super Resolution' },
   ],
@@ -108,9 +117,9 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'flashvsr', displayName: 'FlashVSR v1.1' },
     { key: 'relayvsr', displayName: 'RelayVSR' },
   ],
-  apply_style: QUALITY_TIER_MODELS,
-  refine_result: QUALITY_TIER_MODELS,
-  change_angle: QUALITY_ONLY_MODELS,
+  apply_style: IMAGE_TRANSFORM_EDIT_MODELS,
+  refine_result: IMAGE_TRANSFORM_EDIT_MODELS,
+  change_angle: CHANGE_ANGLE_MODELS,
   generate_video: [
     { key: 'ltx25', displayName: 'LTX 2.5 22B' },
     { key: 'ltx23', displayName: 'LTX 2.3 22B' },

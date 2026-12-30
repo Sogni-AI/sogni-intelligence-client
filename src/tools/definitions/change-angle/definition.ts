@@ -42,7 +42,19 @@ Default elevation to "eye-level shot" and distance to "medium shot" when not spe
         loraStrength: {
           type: 'number',
           description:
-            'LoRA strength for angle generation (0.1-1.0). Default: 0.9. Lower values preserve more of the original appearance, higher values produce stronger angle changes. Only set when the user wants to control the transformation intensity.',
+            'Legacy Qwen Multiple Angles LoRA strength (0.1-1.0, default 0.9). Ignored by the default FLUX 3 Image Klein model; only applies when Qwen Image Edit is explicitly selected.',
+        },
+        model: {
+          type: 'string',
+          enum: [
+            'flux-3-klein',
+            'krea-identity-edit-v2',
+            'krea-general-edit-v2',
+            'qwen-lightning',
+            'qwen',
+          ],
+          description:
+            'Image edit model for camera-angle synthesis. Defaults to "flux-3-klein" (FLUX 3 Image Klein) using natural-language camera-angle direction. Set "qwen-lightning" or "qwen" ONLY when the user explicitly requests legacy Qwen Image Edit (which enables the <sks> Multiple Angles LoRA).',
         },
         aspectRatio: {
           type: 'string',

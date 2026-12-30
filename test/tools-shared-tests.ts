@@ -4,10 +4,12 @@ import { generationToolsManifest } from '../src/openai-tools/_manifests.generate
  */
 import {
   animatePhotoDefinition,
+  applyStyleDefinition,
   editImageDefinition,
   generateVideoDefinition,
   generateImageDefinition,
   generateSpeechDefinition,
+  refineResultDefinition,
   soundToVideoDefinition,
   collapseSingleSourceFanOutToDynamicPromptVariations,
   extractDynamicPromptBranches,
@@ -121,6 +123,29 @@ export function runToolsSharedTests(): { passed: number; failed: number } {
     getModelOptions('edit_image').map(option => option.key).includes('krea-identity-edit')
       && getModelOptions('edit_image').map(option => option.key).includes('dark-beast-krea2-identity-edit'),
     true,
+  );
+  for (const toolName of ['restore_photo', 'apply_style', 'refine_result'] as const) {
+    expect(
+      `model registry: ${toolName} defaults to Krea 2 General Edit V2, never Qwen`,
+      getModelOptions(toolName)[0]?.key,
+      'krea-general-edit-v2',
+    );
+  }
+  expect(
+    'model registry: change_angle defaults to FLUX 3 Image Klein, never Qwen',
+    getModelOptions('change_angle')[0]?.key,
+    'flux-3-klein',
+  );
+  expect(
+    'tool definitions: apply_style, refine_result, and edit_image do not default to Qwen Image Edit',
+    {
+      applyStyle: applyStyleDefinition.function.parameters.properties?.prompt?.description?.includes('Krea 2 General Edit V2')
+        && !applyStyleDefinition.function.parameters.properties?.prompt?.description?.includes('Qwen Image Edit'),
+      refineResult: refineResultDefinition.function.parameters.properties?.prompt?.description?.includes('Krea 2 General Edit V2')
+        && !refineResultDefinition.function.parameters.properties?.prompt?.description?.includes('Qwen Image Edit'),
+      editImage: !editImageDefinition.function.parameters.properties?.model?.description?.includes('Fast→Qwen Lightning'),
+    },
+    { applyStyle: true, refineResult: true, editImage: true },
   );
   expect(
     'model registry: generate_image includes Dark Beast Krea 2',

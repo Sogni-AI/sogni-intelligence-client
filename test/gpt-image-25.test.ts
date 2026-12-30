@@ -4,7 +4,8 @@ import {
   defaultGptImageModelForText, GPT_IMAGE_DEFAULT_MODEL_KEY, GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY,
   getGptImage2ModelOverride, getGptImageCapabilities, isGptImageModel,
   normalizeGptImageModelAlias, normalizeGptImageQuality,
-  textRequestedGptImage25Variant, textRequestsGptImage2ImageModel, textRequestsGptImage2Version,
+  textRequestedGptImage25Variant, textRequestedGptImage26Variant,
+  textRequestsGptImage2ImageModel, textRequestsGptImage2Version,
 } from '../src/media/gptImage.js';
 import { resolveImageEditModelForProfile } from '../src/media/imageEditRouting.js';
 import { applyGenerationJobOverridesToArgs } from '../src/media/generationJob.js';
@@ -22,6 +23,8 @@ import {
 
 const sunburst = 'gpt-image-2.5-sunburst';
 const flare = 'gpt-image-2.5-flare';
+const sunburst26 = 'gpt-image-2.6-sunburst';
+const flare26 = 'gpt-image-2.6-flare';
 const baseline = 'gpt-image-2';
 
 test('exact GPT variants survive aliases, model preferences, prompt profiles and storyboards', () => {
@@ -38,13 +41,13 @@ test('exact GPT variants survive aliases, model preferences, prompt profiles and
     frameCount: 2,
     promptAuthorship: 'assistant',
   });
-  for (const model of [baseline, sunburst, flare] as const) {
+  for (const model of [baseline, sunburst, flare, sunburst26, flare26] as const) {
     assert.equal(normalizeGptImageModelAlias(model.toUpperCase()), model);
     // GPT Image 2 is never a default: unless the user asked for it, a call
-    // carrying it renders on GPT Image 2.5.
+    // carrying it renders on GPT Image 2.6 Flare.
     assert.equal(
       getGptImage2ModelOverride('edit_image', model, 'Edit the portrait'),
-      model === baseline ? flare : null,
+      model === baseline ? flare26 : null,
     );
     assert.equal(getGptImage2ModelOverride('edit_image', model, 'Edit the portrait', { gptImage2Requested: true }), null);
     assert.equal(resolveImageEditModelForProfile({ imageEditProfile: 'identity_sensitive_portrait', explicitModelPreference: model }), model);
@@ -57,19 +60,23 @@ test('exact GPT variants survive aliases, model preferences, prompt profiles and
       assert.ok(getModelOptions(tool).some(option => option.key === model));
     }
   }
-  assert.equal(normalizeGptImageModelAlias('Sunburst'), sunburst);
+  assert.equal(normalizeGptImageModelAlias('Sunburst'), sunburst26);
+  assert.equal(normalizeGptImageModelAlias('Flare'), flare26);
+  assert.equal(normalizeGptImageModelAlias('GPT Image 2.6 Flare'), flare26);
+  assert.equal(normalizeGptImageModelAlias('GPT Image 2.6'), flare26);
   assert.equal(normalizeGptImageModelAlias('GPT Image 2.5 Flare'), flare);
   assert.equal(normalizeGptImageModelAlias('GPT Image 2.5'), flare);
-  // A GPT name without a version is the GPT Image 2.5 default, never 2.0.
-  assert.equal(normalizeGptImageModelAlias('OpenAI'), flare);
+  // A GPT name without a version is the GPT Image 2.6 default, never 2.0 or 2.5.
+  assert.equal(normalizeGptImageModelAlias('OpenAI'), flare26);
   assert.equal(normalizeGptImageModelAlias('GPT Image 2.0'), baseline);
   assert.equal(storyboardAdapterRegistry.getAdapter('gpt_image_2.5_sunburst')?.modelId, sunburst);
+  assert.equal(storyboardAdapterRegistry.getAdapter('gpt_image_2.6_sunburst')?.modelId, sunburst26);
   assert.equal(isGptImageModel('gpt-image-3'), false);
 });
 
-test('GPT Image 2 is never a default: generic GPT requests and complex renders land on 2.5', () => {
+test('GPT Image 2 and 2.5 are never defaults: generic GPT requests and complex renders land on 2.6', () => {
   for (const alias of ['gpt', 'GPT Image', 'ChatGPT', 'chatgpt-image', 'OpenAI', 'open-ai-image']) {
-    assert.equal(normalizeGptImageModelAlias(alias), flare, alias);
+    assert.equal(normalizeGptImageModelAlias(alias), flare26, alias);
   }
   for (const alias of ['gpt-image-2', 'GPT Image 2', 'gpt2', 'GPT-2', 'gpt-image-2.0']) {
     assert.equal(normalizeGptImageModelAlias(alias), baseline, alias);
@@ -90,26 +97,26 @@ test('GPT Image 2 is never a default: generic GPT requests and complex renders l
   ]) {
     assert.equal(textRequestsGptImage2Version(request), false, request);
   }
-  // A generic GPT request renders on Flare; a complex render, storyboard or
-  // sheet renders on Sunburst.
-  assert.equal(getGptImage2ModelOverride('generate_image', 'qwen-2512', 'Make a cozy cabin image with ChatGPT'), flare);
+  // A generic GPT request renders on 2.6 Flare; a complex render, storyboard or
+  // sheet renders on 2.6 Sunburst.
+  assert.equal(getGptImage2ModelOverride('generate_image', 'qwen-2512', 'Make a cozy cabin image with ChatGPT'), flare26);
   assert.equal(
     getGptImage2ModelOverride('generate_image', undefined, 'Create a 6-panel storyboard sheet image with timing labels and foley notes'),
-    sunburst,
+    sunburst26,
   );
-  assert.equal(getGptImage2ModelOverride('generate_image', 'gpt', 'Make a cozy cabin image'), flare);
-  // A GPT Image 2 call the user did not ask for moves to 2.5.
-  assert.equal(getGptImage2ModelOverride('generate_image', baseline, 'Make a cozy cabin image'), flare);
+  assert.equal(getGptImage2ModelOverride('generate_image', 'gpt', 'Make a cozy cabin image'), flare26);
+  // A GPT Image 2 call the user did not ask for moves to 2.6.
+  assert.equal(getGptImage2ModelOverride('generate_image', baseline, 'Make a cozy cabin image'), flare26);
   assert.equal(
     getGptImage2ModelOverride('edit_image', baseline, 'Create a 6-panel storyboard sheet image with timing labels and foley notes'),
-    sunburst,
+    sunburst26,
   );
   assert.equal(getGptImage2ModelOverride('generate_image', baseline, 'Make a cozy cabin image', { gptImage2Requested: true }), null);
   assert.equal(getGptImage2ModelOverride('generate_image', 'qwen-2512', 'Make a cozy cabin image with GPT Image 2'), baseline);
-  assert.equal(defaultGptImageModelForText('Make a cozy cabin image'), flare);
-  assert.equal(defaultGptImageModelForText(undefined), flare);
-  assert.equal(GPT_IMAGE_DEFAULT_MODEL_KEY, flare);
-  assert.equal(GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY, sunburst);
+  assert.equal(defaultGptImageModelForText('Make a cozy cabin image'), flare26);
+  assert.equal(defaultGptImageModelForText(undefined), flare26);
+  assert.equal(GPT_IMAGE_DEFAULT_MODEL_KEY, flare26);
+  assert.equal(GPT_IMAGE_DETAIL_DEFAULT_MODEL_KEY, sunburst26);
 });
 
 test('requested variants override stale selections while existing defaults stay intact', () => {
@@ -122,6 +129,14 @@ test('requested variants override stale selections while existing defaults stay 
   assert.equal(getGptImage2ModelOverride('generate_video', undefined, 'Use GPT Image 2.5 Sunburst'), null);
   assert.equal(getGptImage2ModelOverride('generate_image', 'krea-2-turbo', 'Create a cat with Krea 2 Turbo'), null);
   assert.equal(getGptImage2ModelOverride('generate_image', 'krea-2-turbo', 'Create a sunset portrait with flare'), null);
+  // Explicit switches off 2.6 Flare (to 2.6 Sunburst, 2.5, or 2.0) are honored.
+  assert.equal(getGptImage2ModelOverride('generate_image', flare26, 'Switch to GPT Image 2.6 Sunburst'), sunburst26);
+  assert.equal(getGptImage2ModelOverride('generate_image', flare26, 'Use Sunburst model instead'), sunburst26);
+  assert.equal(getGptImage2ModelOverride('generate_image', flare26, 'Use GPT Image 2.5 instead'), flare);
+  assert.equal(getGptImage2ModelOverride('generate_image', flare26, 'Use GPT Image 2.5 Sunburst'), sunburst);
+  assert.equal(getGptImage2ModelOverride('generate_image', flare26, 'Use GPT Image 2.0'), baseline);
+  // Unversioned prose does not downgrade an active 2.6 selection.
+  assert.equal(getGptImage2ModelOverride('generate_image', sunburst26, 'Make a cozy cabin image'), null);
 });
 
 test('abbreviated GPT 2.5 names keep their version and variant', () => {
@@ -164,11 +179,13 @@ test('excluded GPT variants never override another selection', () => {
     'Do not use GPT 2.5 Flare; use GPT 2.5 Sunburst.',
     'Not GPT 2.5 Flare but use GPT 2.5 Sunburst.',
     'Use GPT2.5 Sunburst rather than Qwen.',
-    'Use Sunburst model instead of GPT 2.5 Flare.',
   ]) {
     assert.equal(textRequestedGptImage25Variant(request), sunburst, request);
     assert.equal(getGptImage2ModelOverride('edit_image', baseline, request), sunburst, request);
   }
+  assert.equal(textRequestedGptImage26Variant('Use Sunburst model instead of GPT 2.5 Flare.'), sunburst26);
+  assert.equal(textRequestedGptImage25Variant('Use Sunburst model instead of GPT 2.5 Flare.'), null);
+  assert.equal(getGptImage2ModelOverride('edit_image', baseline, 'Use Sunburst model instead of GPT 2.5 Flare.'), sunburst26);
 });
 
 test('GPT Image 2 ruled out through a verb or model phrase never overrides another selection', () => {
@@ -267,7 +284,7 @@ test('a model switch keeps only the GPT Image options the new model supports', (
   assert.deepEqual(applyGenerationJobOverridesToArgs(args, { modelKey: 'qwen-lightning' }), { model: 'qwen-lightning' });
 });
 
-test('storyboard production defaults to Sunburst reference stills and Seedance 2.5 at 1080p', () => {
+test('storyboard production defaults to GPT Image 2.6 Sunburst reference stills and Seedance 2.6 at 1080p', () => {
   const storyline = [
     '| Beat | Time | Purpose | Visual/Action | Camera/Motion | Dialogue/VO | Audio/SFX | Transition |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -280,11 +297,11 @@ test('storyboard production defaults to Sunburst reference stills and Seedance 2
     frameCount: 2,
   });
 
-  assert.equal(plan.image.model, sunburst);
-  assert.equal(plan.video.model, 'seedance2-5');
+  assert.equal(plan.image.model, sunburst26);
+  assert.equal(plan.video.model, 'seedance2-6');
   assert.deepEqual([plan.video.width, plan.video.height, plan.video.duration], [1080, 1920, 20]);
-  assert.equal(plan.input.steps[0]?.arguments.model, sunburst);
-  assert.equal(plan.input.steps[1]?.arguments.videoModel, 'seedance2-5');
+  assert.equal(plan.input.steps[0]?.arguments.model, sunburst26);
+  assert.equal(plan.input.steps[1]?.arguments.videoModel, 'seedance2-6');
   assert.equal(plan.input.steps[1]?.arguments.targetResolution, 1080);
   assert.equal('width' in plan.input.steps[1]!.arguments, false);
   assert.equal('height' in plan.input.steps[1]!.arguments, false);
@@ -293,9 +310,17 @@ test('storyboard production defaults to Sunburst reference stills and Seedance 2
     stage: 'scene_clip',
     scene: plan.storyboardProject.scenes[0],
   });
-  assert.equal(genericSeedance.args.videoModel, 'seedance2-5');
+  assert.equal(genericSeedance.args.videoModel, 'seedance2-6');
   assert.equal(genericSeedance.args.targetResolution, 1080);
   assert.equal(genericSeedance.args.duration, 10);
+
+  const explicit25 = compileForModel('seedance2-5', plan.storyboardProject, {
+    stage: 'scene_clip',
+    scene: plan.storyboardProject.scenes[0],
+  });
+  assert.equal(explicit25.args.videoModel, 'seedance2-5');
+  assert.equal(explicit25.args.targetResolution, 1080);
+  assert.equal(explicit25.args.duration, 10);
 
   const legacySeedance = compileForModel('seedance2', plan.storyboardProject, {
     stage: 'scene_clip',

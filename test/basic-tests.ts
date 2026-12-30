@@ -1533,8 +1533,6 @@ async function runTests() {
       'seedance2-5-uncensored-t2v',
       'seedance2-5-uncensored-ia2v',
       'seedance2-5-uncensored-v2v',
-      'seedance-uncensored',
-      'seedance-spicy',
     ]) {
       if (!isSeedance25VideoModel(uncensored)) {
         throw new Error(`Seedance 2.5 Uncensored did not receive the 2.5 capability contract: ${uncensored}`);
@@ -1544,6 +1542,16 @@ async function runTests() {
       }
       if (resolveVideoModelAlias(uncensored, 't2v') !== 'seedance-2-5-uncensored') {
         throw new Error(`Seedance 2.5 Uncensored video alias did not resolve to its own id: ${uncensored}`);
+      }
+    }
+    // Unversioned Seedance Uncensored / Spicy aliases resolve to the latest
+    // Seedance 2.6 Uncensored model instead of legacy 2.5 Uncensored.
+    for (const uncensored of ['seedance-uncensored', 'seedance-spicy']) {
+      if (resolveSeedanceVideoModelId(uncensored) !== 'seedance-2-6-uncensored') {
+        throw new Error(`Bare Seedance Uncensored alias did not resolve to 2.6 Uncensored: ${uncensored}`);
+      }
+      if (resolveVideoModelAlias(uncensored, 't2v') !== 'seedance-2-6-uncensored') {
+        throw new Error(`Bare Seedance Uncensored video alias did not resolve to 2.6 Uncensored: ${uncensored}`);
       }
     }
     if (resolveSeedanceVideoModelId('seedance2-5') !== 'seedance-2-5') {

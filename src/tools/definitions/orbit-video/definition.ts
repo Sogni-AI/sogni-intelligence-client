@@ -6,8 +6,10 @@ export const definition: ToolDefinition = {
     name: 'orbit_video',
     description:
       'Create a 360-degree orbit video around a subject. This is a SELF-CONTAINED ' +
-      'pipeline — it automatically generates angle views (via change_angle), creates ' +
-      'transition video clips, and stitches them into one seamless looping video. ' +
+      'pipeline — it automatically generates angle views (via change_angle, defaulting ' +
+      'to FLUX 3 Image Klein) and renders smooth 3D orbital motion on MiniMax H3 FastH3 ' +
+      'FLF2V Turbo (single-shot continuous 360° orbit with pinned keyframes for standard ' +
+      'orbits, or stitched MiniMax H3 FLF2V clips for per-turn dialogue / >6 angles). ' +
       'You only need ONE source image as the front view — either an uploaded image ' +
       'or a previously generated result. If the user uploaded an image, call this ' +
       'tool directly without generating anything first. Do NOT pre-generate multiple ' +
@@ -43,10 +45,13 @@ export const definition: ToolDefinition = {
             'Spoken dialogue or narration for a SINGLE segment of the orbit video. ' +
             'This is applied ONLY to the segment specified by dialogueSegment (default: ' +
             'first segment). All other segments get foley/ambient audio only. Keep it ' +
-            'brief — each segment is 2.5 seconds (~6 words max). If the user asks for ' +
-            'dialogue in "just the first segment" or "only at the start", put the speech ' +
-            'here and leave prompt for motion/foley only. If the user asks for dialogue ' +
-            'in multiple/every segment, use dialogues instead.',
+            'brief — on default MiniMax H3 stitched transitions each clip is ~5.17 seconds ' +
+            '(~10-12 words max; single-shot 360° orbits are ~10s; opt-in LTX clips are ~2.5s). ' +
+            'Setting dialogueSegment > 0 automatically uses stitched multi-clip transitions ' +
+            'so timed placement is preserved. If the user asks for dialogue in "just the ' +
+            'first segment" or "only at the start", put the speech here and leave prompt for ' +
+            'motion/foley only. If the user asks for dialogue in multiple/every segment, use ' +
+            'dialogues instead.',
         },
         dialogues: {
           type: 'array',
@@ -56,10 +61,10 @@ export const definition: ToolDefinition = {
             'when the user asks for dialogue in multiple segments, every turn, or before ' +
             'each 90-degree turn. With the default standard 360° orbit there are 4 ' +
             'transitions, so provide exactly 4 short lines in order. Each line should be ' +
-            'brief enough for a 2.5 second segment (~6 words max). Preserve real names ' +
-            'from the request or prior generated image; never invent placeholder speakers. ' +
-            'For "us"/"we"/couple requests, make the named people speak together. ' +
-            'Omit entries or use an empty string for ' +
+            'brief enough for one transition clip (~5.17s / ~10-12 words on MiniMax H3, ' +
+            '~2.5s / ~6 words on opt-in LTX). Preserve real names from the request or prior ' +
+            'generated image; never invent placeholder speakers. For "us"/"we"/couple ' +
+            'requests, make the named people speak together. Use an empty string for ' +
             'segments that should have foley/ambient audio only. Do NOT also put these ' +
             'dialogue lines in prompt.',
         },
@@ -70,6 +75,16 @@ export const definition: ToolDefinition = {
             'transition sequence). 0 = first transition (default), last index = wrap-back ' +
             'to front. With default angles there are 4 transitions (0-3). With custom ' +
             'angles the count equals angles.length + 1. Only used when dialogue is provided.',
+        },
+        videoModel: {
+          type: 'string',
+          enum: ['minimax-h3-fasth3-flf2v-turbo', 'ltx25', 'ltx23'],
+          description:
+            'Video model for orbit rendering. Defaults to "minimax-h3-fasth3-flf2v-turbo" ' +
+            '(MiniMax H3 FastH3 FLF2V Turbo — single-shot continuous 360° orbit with pinned ' +
+            'keyframes for standard <=6-angle orbits, or stitched MiniMax H3 clips for ' +
+            'per-turn dialogue / >6 angles). Set "ltx25" or "ltx23" ONLY when the user ' +
+            'explicitly requests legacy LTX for the orbit.',
         },
         angles: {
           type: 'array',

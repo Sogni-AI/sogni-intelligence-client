@@ -1262,8 +1262,8 @@ export const VIDEO_GENERATION_SKILL: SkillManifest = {
   constraints: [
     'For My Personas video requests on MiniMax H3 reference-to-video, Seedance or Wan 3, pass the resolved persona reference images straight to generate_video as references, each clip with its own, and bind each persona to its images with the model\'s tokens. On other video models, default to image_editing first to produce a conditioned scene image before animation; use direct video only when the user explicitly asks to animate an existing persona image/reference or no source image is available for a voice-only request.',
     'Use seedance2-5-flash-uncensored (seedance-2-5-flash-uncensored) only when the user selects Seedance 2.5 Flash Uncensored. It shares Flash modes and limits and requires the shared likeness agreement.',
-    'Seedance 2.6 uses seedance2-6 (seedance-2-6) and seedance2-6-uncensored (seedance-2-6-uncensored, only when requested; shared 4103 agreement): 720p/1080p/4K (no 480p; default 720p), 4-30 seconds at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. Seedance 2.6 Flash uses seedance2-6-flash (seedance-2-6-flash) and seedance2-6-flash-uncensored (seedance-2-6-flash-uncensored, only when requested; shared 4103 agreement): 480p/720p/1080p (no 4K; default 720p), 4-30 seconds, 10/5/5/20 refs.',
-    'Seedance 2.5 Uncensored uses selector seedance2-5-uncensored (Sogni model id seedance-2-5-uncensored): the same modes, 480p/720p/1080p/4K, 4-30 seconds at 24 fps, reference limits, MOV and last-frame options as seedance2-5. Use it only when the user asks for Seedance 2.5 Uncensored, Seedance Uncensored, or Seedance Spicy, and never swap it for seedance2-5. Each account must accept a one-time likeness and consent agreement in the Sogni app first; error 4103 means it has not, so tell the user to accept it there and do not retry.',
+    'Seedance 2.6 uses seedance2-6 (seedance-2-6) and seedance2-6-uncensored (seedance-2-6-uncensored, only when requested — including bare "Seedance Uncensored" or "Seedance Spicy"; shared 4103 agreement): 720p/1080p/4K (no 480p; default 720p), 4-30 seconds at 24 fps, MP4/MOV, last-frame export, 30/10/10/50 refs. Seedance 2.6 Flash uses seedance2-6-flash (seedance-2-6-flash) and seedance2-6-flash-uncensored (seedance-2-6-flash-uncensored, only when requested — including bare "Seedance Flash Uncensored"; shared 4103 agreement): 480p/720p/1080p (no 4K; default 720p), 4-30 seconds, 10/5/5/20 refs.',
+    'Seedance 2.5 Uncensored uses selector seedance2-5-uncensored (Sogni model id seedance-2-5-uncensored): the same modes, 480p/720p/1080p/4K, 4-30 seconds at 24 fps, reference limits, MOV and last-frame options as seedance2-5. Use it only when the user explicitly asks for Seedance 2.5 Uncensored, and never swap it for seedance2-5. Each account must accept a one-time likeness and consent agreement in the Sogni app first; error 4103 means it has not, so tell the user to accept it there and do not retry.',
     'Every regular Seedance model (seedance2-5, seedance2, seedance2-mini) takes photos and clips of real people once the account has accepted that same one-time likeness agreement, and never requires it otherwise. When one of them refuses an input because it may contain a real person, first offer the agreement (the user accepts it once in the Sogni app at the link the refusal names, e.g. https://app.sogni.ai/account/model-consents/seedance-2-5) and, after the user says they accepted it, retry the same request on the same model at its regular price; then offer the Uncensored model the refusal suggests, then MiniMax H3. When the context says the user has an active Sogni Unlimited plan, offer MiniMax H3 first instead (it is included with Unlimited), then the agreement and the same-model retry, then the Uncensored model.',
     'Seedance 2.0 Mini Uncensored uses selector seedance2-mini-uncensored (Sogni model id seedance-2-0-mini-uncensored): the same modes, 480p/720p, 4-15 seconds at 24 fps and reference limits as seedance2-mini. Use it only when the user asks for Seedance 2.0 Mini Uncensored, Seedance Mini Uncensored, or Seedance Mini Spicy, and never swap it for seedance2-mini or seedance2-5-uncensored. It shares the Seedance 2.5 Uncensored likeness and consent agreement, so error 4103 means the account has not accepted it: tell the user to accept it in the Sogni app and do not retry.',
     'Wan 3.0 Enhanced uses exact Sogni model id wan3.0-spicy-video (MuleRouter provider id w3.0-video): 2-30 seconds at 30 fps, 480p/720p/1080p, native audio, prompt expansion, adaptive/fixed ratios, and up to 10 image/5 video/5 audio references. First/last-frame mode and loose-reference mode are mutually exclusive. It has no document/web context, negative prompt, source-video edit, or extend mode.',
@@ -1630,7 +1630,7 @@ function publicSeedanceVideoModelFromInput(
   | 'seedance2-6-flash-uncensored'
   | 'seedance2-6-uncensored' {
   const requestedModelId = String(input.options?.requestedModelId ?? '').trim().toLowerCase();
-  if (!requestedModelId || requestedModelId === 'seedance') return 'seedance2-5';
+  if (!requestedModelId || requestedModelId === 'seedance') return 'seedance2-6';
   const resolved = resolveVideoModelAlias(requestedModelId, 't2v');
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25) return 'seedance2-5';
   if (resolved === SEEDANCE_WORKFLOW_MODELS.t2v25Flash) return 'seedance2-5-flash';
@@ -1653,7 +1653,7 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
   compile(storyboard, input) {
     const videoModel = publicSeedanceVideoModelFromInput(input);
     const defaultTargetResolution = isSeedance26VideoModelId(videoModel)
-      ? 720
+      ? (videoModel === 'seedance2-6-flash' || videoModel === 'seedance2-6-flash-uncensored') ? 720 : 1080
       : isSeedance25VideoModelId(videoModel)
         ? (videoModel === 'seedance2-5-flash' || videoModel === 'seedance2-5-flash-uncensored') ? 720 : 1080
         : undefined;
@@ -1691,14 +1691,17 @@ const PUBLIC_SEEDANCE_ADAPTER: PublicStoryboardAdapter = {
     throw new StoryboardAdapterUnsupportedStageError('seedance', input.stage);
   },
   getSystemPromptGuidance() {
-    return `SEEDANCE STORYBOARD REFERENCES: If exactly one uploaded image is an ordered storyboard/sequence sheet and the user asks for a Seedance video with only a sparse/casual prompt, use generate_video with referenceImageIndices=[-1], prompt="${SEEDANCE_STORYBOARD_REFERENCE_PROMPT}", videoModel="seedance2-5", targetResolution=1080, skipPromptProcessing=true, and expandPrompt=false. Also use videoModel="seedance2-5" with targetResolution=1080 when a generated storyboard image becomes the Seedance reference, unless the user explicitly asks for another Seedance model or resolution. Do not use this fallback when the user provides a literal prompt, their own script, shot list, timecoded beats, VO/SFX notes, or other substantive video instructions.`;
+    return `SEEDANCE STORYBOARD REFERENCES: If exactly one uploaded image is an ordered storyboard/sequence sheet and the user asks for a Seedance video with only a sparse/casual prompt, use generate_video with referenceImageIndices=[-1], prompt="${SEEDANCE_STORYBOARD_REFERENCE_PROMPT}", videoModel="seedance2-6", targetResolution=1080, skipPromptProcessing=true, and expandPrompt=false. Also use videoModel="seedance2-6" with targetResolution=1080 when a generated storyboard image becomes the Seedance reference, unless the user explicitly asks for another Seedance model or resolution. Do not use this fallback when the user provides a literal prompt, their own script, shot list, timecoded beats, VO/SFX notes, or other substantive video instructions.`;
   },
 };
 
-const PUBLIC_GPT_IMAGE_2_GUIDANCE = 'GPT IMAGE 2 ROUTING: Use model="gpt-image-2" only when the user explicitly names GPT Image 2, GPT-2, or gpt-image-2; GPT Image 2 is never a default. A ChatGPT, OpenAI, GPT, or GPT Image request that names no version, and any GPT Image 2.5, Sunburst, or Flare request, follows GPT IMAGE 2.5 ROUTING instead. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model instead of forcing generate_image.';
+const PUBLIC_GPT_IMAGE_2_GUIDANCE = 'GPT IMAGE 2 ROUTING: Use model="gpt-image-2" only when the user explicitly names GPT Image 2, GPT-2, or gpt-image-2; GPT Image 2 is never a default. A ChatGPT, OpenAI, GPT, or GPT Image request that names no version, and any GPT Image 2.6, Sunburst, or Flare request, follows GPT IMAGE 2.6 ROUTING instead; explicit GPT Image 2.5 requests follow GPT IMAGE 2.5 ROUTING. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model instead of forcing generate_image.';
 
-// Shared by both variants; composeAdapterPromptGuidance() emits it once.
-const PUBLIC_GPT_IMAGE_25_GUIDANCE = 'GPT IMAGE 2.5 ROUTING: OpenAI GPT Image 2.5 has two variants. model="gpt-image-2.5-sunburst" is the base model, optimized for quality; model="gpt-image-2.5-flare" is the smaller model, optimized for speed. When the user names Sunburst or Flare, use that exact variant; a GPT Image 2.5 request that names neither, and a ChatGPT, OpenAI, GPT, or GPT Image request that names no version, uses model="gpt-image-2.5-flare". Never substitute either variant for the other or for gpt-image-2. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model. Quality does not select a different GPT Image model.';
+// Shared by both 2.6 variants; composeAdapterPromptGuidance() emits it once.
+const PUBLIC_GPT_IMAGE_26_GUIDANCE = 'GPT IMAGE 2.6 ROUTING: OpenAI GPT Image 2.6 has two variants. model="gpt-image-2.6-sunburst" is the base model, optimized for quality; model="gpt-image-2.6-flare" is the smaller model, optimized for speed. When the user names Sunburst or Flare without a version, use the matching 2.6 variant; a GPT Image 2.6 request that names neither, and a ChatGPT, OpenAI, GPT, or GPT Image request that names no version, uses model="gpt-image-2.6-flare" (or "gpt-image-2.6-sunburst" for complex layouts, storyboards, and character sheets). Never substitute either variant for the other or for an older GPT Image version. Use generate_image for text-to-image requests. If uploaded/reference/persona images must guide identity, likeness, composition, style, or objects, use edit_image with the same model. Quality does not select a different GPT Image model.';
+
+// Shared by both 2.5 variants; kept for explicit GPT Image 2.5 requests.
+const PUBLIC_GPT_IMAGE_25_GUIDANCE = 'GPT IMAGE 2.5 ROUTING: Use model="gpt-image-2.5-sunburst" or model="gpt-image-2.5-flare" only when the user explicitly names GPT Image 2.5. An explicit GPT Image 2.5 request that names neither variant uses model="gpt-image-2.5-flare". For bare ChatGPT, OpenAI, GPT, or GPT Image requests without a version, use GPT Image 2.6 ("gpt-image-2.6-flare" or "gpt-image-2.6-sunburst") instead.';
 
 function createPublicGptImageAdapter(modelId: string, name: string, guidance: string): PublicStoryboardAdapter {
   return {
@@ -1742,6 +1745,8 @@ function createPublicGptImageAdapter(modelId: string, name: string, guidance: st
 const PUBLIC_GPT_IMAGE_2_ADAPTER = createPublicGptImageAdapter('gpt-image-2', 'GPT Image 2', PUBLIC_GPT_IMAGE_2_GUIDANCE);
 const PUBLIC_GPT_IMAGE_25_SUNBURST_ADAPTER = createPublicGptImageAdapter('gpt-image-2.5-sunburst', 'GPT Image 2.5 Sunburst', PUBLIC_GPT_IMAGE_25_GUIDANCE);
 const PUBLIC_GPT_IMAGE_25_FLARE_ADAPTER = createPublicGptImageAdapter('gpt-image-2.5-flare', 'GPT Image 2.5 Flare', PUBLIC_GPT_IMAGE_25_GUIDANCE);
+const PUBLIC_GPT_IMAGE_26_SUNBURST_ADAPTER = createPublicGptImageAdapter('gpt-image-2.6-sunburst', 'GPT Image 2.6 Sunburst', PUBLIC_GPT_IMAGE_26_GUIDANCE);
+const PUBLIC_GPT_IMAGE_26_FLARE_ADAPTER = createPublicGptImageAdapter('gpt-image-2.6-flare', 'GPT Image 2.6 Flare', PUBLIC_GPT_IMAGE_26_GUIDANCE);
 
 const PUBLIC_LTX25_ADAPTER: PublicStoryboardAdapter = {
   modelId: 'ltx25',
@@ -1874,6 +1879,8 @@ const PUBLIC_STORYBOARD_ADAPTERS = [
   PUBLIC_GPT_IMAGE_2_ADAPTER,
   PUBLIC_GPT_IMAGE_25_SUNBURST_ADAPTER,
   PUBLIC_GPT_IMAGE_25_FLARE_ADAPTER,
+  PUBLIC_GPT_IMAGE_26_SUNBURST_ADAPTER,
+  PUBLIC_GPT_IMAGE_26_FLARE_ADAPTER,
   PUBLIC_LTX25_ADAPTER,
   PUBLIC_LTX23_ADAPTER,
   PUBLIC_WAN_ADAPTER,
@@ -2755,8 +2762,20 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'seedance2-5-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance2-5-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
   'seedance2-5-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
-  'seedance-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
-  'seedance-spicy': SEEDANCE_WORKFLOW_MODELS.t2v25Uncensored,
+  'seedance-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  'seedance-spicy': SEEDANCE_WORKFLOW_MODELS.t2v26Uncensored,
+  seedance: SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26,
+  'seedance-flash': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
+  'seedance-flash-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-t2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-ia2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
+  'seedance-flash-uncensored-v2v': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
   'seedance2-6': SEEDANCE_WORKFLOW_MODELS.t2v26,
   'seedance2-6-flash': SEEDANCE_WORKFLOW_MODELS.t2v26Flash,
   'seedance2-6-flash-uncensored': SEEDANCE_WORKFLOW_MODELS.t2v26FlashUncensored,
@@ -9799,14 +9818,22 @@ export function buildStoryboardVideoHostedToolSequenceInput(
   const defaultImageDimensions = defaultStoryboardImageDimensions(layout);
   const imageWidth = options.imageWidth ?? defaultImageDimensions.width;
   const imageHeight = options.imageHeight ?? defaultImageDimensions.height;
-  const imageModel = options.imageModel ?? 'gpt-image-2.5-sunburst';
+  const imageModel = options.imageModel ?? 'gpt-image-2.6-sunburst';
   const imageQuality = options.imageQuality ?? 'high';
   const imageOutputFormat = options.imageOutputFormat ?? 'png';
-  const videoModel = options.videoModel ?? 'seedance2-5';
+  const videoModel = options.videoModel ?? 'seedance2-6';
   const videoMaximumDuration = (isSeedance25VideoModelId(videoModel) || isSeedance26VideoModelId(videoModel)) ? 30 : 15;
   const requestedVideoDuration = options.videoDurationSec ?? project.durationSec ?? 5;
   const videoDuration = Math.max(4, Math.min(videoMaximumDuration, Math.round(requestedVideoDuration)));
-  const videoTargetResolution = options.videoTargetResolution ?? (isSeedanceMiniVideoModelId(videoModel) || isSeedance26VideoModelId(videoModel) ? 720 : 1080);
+  const videoTargetResolution = options.videoTargetResolution ?? (
+    isSeedanceMiniVideoModelId(videoModel)
+    || videoModel === 'seedance2-5-flash'
+    || videoModel === 'seedance2-5-flash-uncensored'
+    || videoModel === 'seedance2-6-flash'
+    || videoModel === 'seedance2-6-flash-uncensored'
+      ? 720
+      : 1080
+  );
   const videoDimensions = dimensionsForShortSideAspectRatio(
     project.targetVideoAspectRatio,
     videoTargetResolution,

@@ -142,26 +142,27 @@ export function runPersonaReferencesTests(): { passed: number; failed: number } 
   // Mark, 2026-10-22: FLUX 3 Image Klein by default; it dresses nude characters.
   expect('a photo starts on FLUX 3 Image Klein', defaultPersonaSheetModel(1).id, 'flux3_image_klein_sd_int8_convrot');
   expect('a description starts on FLUX 3 Image Klein', defaultPersonaSheetModel(0).id, 'flux3_image_klein_sd_int8_convrot');
-  expect('a nude persona with photos starts on Dark Beast with the filter off',
-    defaultPersonaSheetModel(1, { nude: true, safeContentFilter: false }).id, 'dark_beast_krea2_identity_edit_v1_2');
+  expect('a nude persona with photos starts on Dark Beast V2 with the filter off',
+    defaultPersonaSheetModel(1, { nude: true, safeContentFilter: false }).id, 'dark_beast_krea2_identity_edit_v2');
   expect('a nude persona from a description starts on MOSS-Image with the filter off',
     defaultPersonaSheetModel(0, { nude: true, safeContentFilter: false }).id, 'moss_image_sft_int8_convrot');
   expect('the filter keeps a nude persona on FLUX 3 Image Klein',
     defaultPersonaSheetModel(1, { nude: true, safeContentFilter: true }).id, 'flux3_image_klein_sd_int8_convrot');
   expect('every listed sheet model, default first', PERSONA_SHEET_MODELS.map((model) => model.id), [
     'flux3_image_klein_sd_int8_convrot',
-    'gpt-image-2.5-sunburst',
-    'qwen_image_edit_2511_fp8_lightning',
-    'krea2_identity_edit_v1_2',
-    'dark_beast_krea2_identity_edit_v1_2',
+    'gpt-image-2.6-sunburst',
+    'krea2_identity_edit_v2',
+    'dark_beast_krea2_identity_edit_v2',
     'moss_image_sft_int8_convrot',
   ]);
-  expect('the filter leaves out Dark Beast only', personaSheetModels(true).map((model) => model.id).includes('dark_beast_krea2_identity_edit_v1_2'), false);
-  expect('the filter keeps the other five', personaSheetModels(true).length, 5);
-  expect('filter off offers all six', personaSheetModels(false).length, 6);
-  expect('nude-keeping models are Dark Beast and MOSS-Image',
+  expect('the filter leaves out Dark Beast only', personaSheetModels(true).map((model) => model.id).includes('dark_beast_krea2_identity_edit_v2'), false);
+  expect('the filter keeps the other four', personaSheetModels(true).length, 4);
+  expect('filter off offers all five', personaSheetModels(false).length, 5);
+  expect('nude-keeping models are Dark Beast V2 and MOSS-Image',
     PERSONA_SHEET_MODELS.filter((model) => model.keepsNudity).map((model) => model.id),
-    ['dark_beast_krea2_identity_edit_v1_2', 'moss_image_sft_int8_convrot']);
+    ['dark_beast_krea2_identity_edit_v2', 'moss_image_sft_int8_convrot']);
+  expect('legacy sheet model lookup remains addressable by explicit id', personaSheetModel('krea2_identity_edit_v1_2')?.id, 'krea2_identity_edit_v1_2');
+  expect('legacy GPT Image 2.5 sheet lookup remains addressable by explicit id', personaSheetModel('gpt-image-2.5-sunburst')?.id, 'gpt-image-2.5-sunburst');
   const check = personaSheetContentRequest({ name: 'Lilith', description: 'A succubus queen.' }, ['data:image/jpeg;base64,AAAA']);
   const checkContent = check.messages[1].content as Array<{ type: string; text?: string }>;
   expect('the check sends each photo then the notes', checkContent.map((part) => part.type), ['image_url', 'text']);

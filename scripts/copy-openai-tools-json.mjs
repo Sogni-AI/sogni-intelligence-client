@@ -14,6 +14,7 @@ import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { readProtocolToolManifest } from './read-protocol-tool-manifest.mjs';
+import { overlayModernizedToolManifest } from '../dist-esm/openai-tools/index.js';
 
 const require = createRequire(import.meta.url);
 const protocolPkg = require.resolve('@sogni-ai/sogni-protocol/package.json');
@@ -26,7 +27,9 @@ for (const outRoot of ['dist', 'dist-esm']) {
   await mkdir(targetDir, { recursive: true });
   for (const file of manifestFiles) {
     if (file === 'generation-tools.json') {
-      const manifest = await readProtocolToolManifest(join(protocolManifestsDir, file));
+      const manifest = overlayModernizedToolManifest(
+        await readProtocolToolManifest(join(protocolManifestsDir, file)),
+      );
       await writeFile(join(targetDir, file), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
     } else {
       await copyFile(join(protocolManifestsDir, file), join(targetDir, file));
