@@ -213,7 +213,7 @@ function seedance(model: string): FidelityCapabilities {
 
 function minimaxH3(model: string): FidelityCapabilities {
   if (isRegisteredLooseReferenceVideoModelId(model)) {
-    // Ref2VA (Prism, FastH3 Omni, two-stage): every input is a labelled loose reference,
+    // Ref2VA (Prism, Singularity V3, FastH3 Omni, two-stage): every input is a labelled loose reference,
     // plus timed keyframes where the workflow takes them.
     return declare({
       ...NONE,

@@ -1,5 +1,5 @@
 import { MING_IMAGE_RECIPE, isMingImageModel, isMingImageSize } from '../media/mingImage.js';
-import { isMinimaxH3PrismModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
+import { isMinimaxH3FilterOffModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
   MINIMAX_H3_MAX_KEYFRAMES,
   checkMinimaxH3Keyframes,
@@ -904,7 +904,8 @@ export function validateAndNormalizeHostedToolArguments(
     // contract, and the tool description tells callers every H3 R2V call takes
     // it. Refusing it on Balanced as "only supported by MiniMax H3 R2V models"
     // turned away callers who had followed that description. MiniMax H3 Prism
-    // runs Balanced's R2V graph and takes the policy on the same terms.
+    // (V2) and Singularity V3 run Balanced's R2V graph and take the policy on
+    // the same terms.
     const isH3R2v = model === 'minimax-h3-r2v'
       || model === 'minimax-h3-r2v-turbo'
       || model === 'minimax-h3-r2v-2stage'
@@ -913,7 +914,7 @@ export function validateAndNormalizeHostedToolArguments(
     const acceptsSourceAudioPolicy = isH3R2v
       || model === 'minimax-h3-r2v-balanced'
       || model === 'minimax-h3-r2v-balanced-2stage'
-      || (typeof model === 'string' && isMinimaxH3PrismModelId(model));
+      || (typeof model === 'string' && isMinimaxH3FilterOffModelId(model));
     const hasSourceMedia =
       (Array.isArray(cleanedRecord.referenceVideoIndices) && cleanedRecord.referenceVideoIndices.length > 0)
       || (Array.isArray(cleanedRecord.referenceAudioIndices) && cleanedRecord.referenceAudioIndices.length > 0);

@@ -504,18 +504,25 @@ Directly reuse <Audio 1> unchanged.`;
     h3TwoStageSourceAudio('minimax-h3-r2v-balanced-2stage', 'reuse_exact'),
     true,
   );
-  // MiniMax H3 Prism runs Balanced's R2V graph, so it takes the policy on Balanced's terms. Like
-  // Balanced it is a patch-layer selector, absent from this raw enum, so these check the policy
-  // rule alone.
-  const prismSourceAudioErrors = (sourceAudioPolicy?: string) =>
+  // MiniMax H3 Prism (V2) and Singularity V3 run Balanced's R2V graph, so both take the policy on
+  // Balanced's terms. Like Balanced they are patch-layer selectors, absent from this raw enum, so
+  // these check the policy rule alone.
+  const filterOffSourceAudioErrors = (videoModel: string, sourceAudioPolicy?: string) =>
     validateAndNormalizeHostedToolArguments([generateVideoDefinition], 'generate_video', {
       prompt: h3ExactAudioPrompt,
-      videoModel: 'minimax-h3-r2v-prism',
+      videoModel,
       referenceVideoIndices: [-1],
       ...(sourceAudioPolicy === undefined ? {} : { sourceAudioPolicy }),
     }).errors.filter(error => error.includes('sourceAudioPolicy'));
-  expect('generate_video does not require sourceAudioPolicy on MiniMax H3 Prism, like Balanced', prismSourceAudioErrors(), []);
-  expect('generate_video accepts typed exact source-audio reuse on MiniMax H3 Prism', prismSourceAudioErrors('reuse_exact'), []);
+  for (const videoModel of [
+    'minimax-h3-r2v-prism',
+    'minimax-h3-r2v-prism-2stage',
+    'minimax-h3-r2v-singularity-v3',
+    'minimax-h3-r2v-singularity-v3-2stage',
+  ]) {
+    expect(`generate_video does not require sourceAudioPolicy on ${videoModel}, like Balanced`, filterOffSourceAudioErrors(videoModel), []);
+    expect(`generate_video accepts typed exact source-audio reuse on ${videoModel}`, filterOffSourceAudioErrors(videoModel, 'reuse_exact'), []);
+  }
   expect(
     'generate_video holds a Balanced call that names a policy to the same prompt contract as Standard',
     validateAndNormalizeHostedToolArguments([generateVideoDefinition], 'generate_video', {
@@ -950,13 +957,18 @@ function runMinimaxH3KeyframeToolTests(): void {
     [true, true, false, false, true, false, false, false],
   );
   expect(
-    'MiniMax H3 Prism pins keyframes as reference to video on generate_video only',
+    'MiniMax H3 Prism and Singularity V3 pin keyframes as reference to video on generate_video only',
     [
       supportsMinimaxH3Keyframes('generate_video', 'minimax-h3-r2v-prism'),
       minimaxH3KeyframeWorkflow('minimax-h3-prism-int8_r2v'),
       supportsMinimaxH3Keyframes('animate_photo', 'minimax-h3-r2v-prism'),
+      supportsMinimaxH3Keyframes('generate_video', 'minimax-h3-r2v-singularity-v3'),
+      supportsMinimaxH3Keyframes('generate_video', 'minimax-h3-r2v-singularity-v3-2stage'),
+      minimaxH3KeyframeWorkflow('minimax-h3-singularity-v3-int8_r2v'),
+      minimaxH3KeyframeWorkflow('minimax-h3-singularity-v3-int8_r2v_2stage'),
+      supportsMinimaxH3Keyframes('animate_photo', 'minimax-h3-r2v-singularity-v3'),
     ],
-    [true, 'r2v', false],
+    [true, 'r2v', false, true, true, 'r2v', 'r2v', false],
   );
   expect(
     'minimaxH3KeyframeWorkflow reads selectors and socket ids; t2v and the family alias pin nothing',

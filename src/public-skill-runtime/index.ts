@@ -26,7 +26,7 @@ import {
 import { resolveRegisteredVideoModelFamily } from '../utils/videoModelIds.js';
 import { resolveRegisteredImageReferenceModelId } from '../utils/imageReferenceModelIds.js';
 import { isGptImageModel, normalizeGptImageModelAlias } from '../media/gptImage.js';
-import { WAN22_MAX_VIDEO_PIXELS } from '../media/videoSettings.js';
+import { isMinimaxH3FilterOffModelId, WAN22_MAX_VIDEO_PIXELS } from '../media/videoSettings.js';
 import { modelConsentRequiredPayloadFromError } from '../media/modelConsentRequired.js';
 import { modelNotYetAvailablePayloadFromError } from '../media/modelNotYetAvailable.js';
 import { MINIMAX_H3_KEYFRAMES_GUIDANCE, SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION } from '../contracts/toolPromptMarkers.js';
@@ -9835,6 +9835,8 @@ export function inferDefaultVideoSteps(modelId: string | null | undefined): numb
   if (id.includes('lightx2v')) return 4;
   // FastH3 Reference ends in _turbo but is its own 8-step checkpoint.
   if (/^minimax-h3-fastvideo-omni-int8_r2v_turbo(?:_2stage)?$/.test(id)) return 8;
+  // MiniMax H3 Prism (V2) and Singularity V3 run Balanced R2V's fixed 8-step recipe.
+  if (isMinimaxH3FilterOffModelId(id)) return 8;
   if (id.includes('lightning') || id.includes('turbo') || id.includes('lcm')) return 4;
   if (isLtx2Model(id)) return 20;
   return 20;
