@@ -3,6 +3,7 @@
  * Based on workflow_text_to_video.mjs — text-to-video without a source image.
  */
 
+import { PIXVERSE_FUSION_GUIDANCE, PIXVERSE_VIDEO_GUIDANCE } from '../../../media/pixverse.js';
 import type { ToolDefinition } from '../types.js';
 import {
   H3_VIDEO_LORA_CATALOG_REFERENCE,
@@ -104,15 +105,15 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         duration: {
           type: "number",
           description:
-            "Video duration in seconds. Default: 5. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 and 2.6 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
+            "Video duration in seconds. Default: 5. PixVerse V7 takes 3-60s in whole seconds. Per-model range: LTX 2.3 and LTX 2.5 = 2-20s; Wan 3 = 2-30s; HappyWan / HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 and 2.6 = 4-30s. Use when the user explicitly requests a specific length. MiniMax H3 is quantized to a 17-frame grid at a fixed 24 fps and renders 124-362 frames, so an H3 clip runs 5.17-15.08 seconds and a requested length outside that window snaps to the nearest valid H3 length.",
           minimum: 2,
-          maximum: 45,
+          maximum: 60,
         },
         ratio: {
           type: "string",
-          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "3:2", "2:3"],
           description:
-            'Wan 3 and HappyWan only. Output ratio. Use "adaptive" to derive the shape from input/context media (21:9 is supported by HappyWan/HappyWan Prime). Omit for automatic behavior.',
+            'PixVerse V7 accepts eight fixed ratios including 3:2 and 2:3. For Wan 3 and HappyWan only, use "adaptive" to derive the shape from input/context media (21:9 is supported by HappyWan/HappyWan Prime). Omit for automatic behavior.',
         },
         referenceTaskType: {
           type: "string",
@@ -133,7 +134,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt. Do not set for MiniMax H3 or Seedance.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, happywan-prime, happywan-uncensored, or happywan-prime-uncensored.",
+            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt. Do not set for MiniMax H3 or Seedance.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, happywan-prime, happywan-uncensored, happywan-prime-uncensored, or pixverse-v7.",
         },
         outputFormat: {
           "type": "string",
@@ -179,6 +180,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "happywan-prime",
             "happywan-uncensored",
             "happywan-prime-uncensored",
+            "pixverse-v7",
           ],
           description:
             '"ltx25" (default): LTX 2.5 with native audio; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflow. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. ' +
@@ -191,12 +193,13 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             ' H3 SOURCE AUDIO: every H3 R2V call with reference video or audio requires sourceAudioPolicy. A specific/original/trending song is immutable: use reuse_exact, author audio reuse plus fully_copy with explicit choreography times, never substitute/recompose/remix or add a copyright-avoidance mutation, and stream-copy/remux the source signal into the final deliverable. H3 reference videos must themselves be exactly 24fps; normalize other rates without changing duration/audio timing before submission. Use reference_only only when the user explicitly wants newly generated audio guided by the source; use replace only when they explicitly authorize different audio. Ref2VA remains loose visual conditioning and cannot promise edit-level beat synchronization. ' +
             SEEDANCE_TOOL_MULTIMODAL_REFERENCE_GUIDANCE +
             ' ' +
+            ` ${PIXVERSE_FUSION_GUIDANCE} ${PIXVERSE_VIDEO_GUIDANCE}` +
             ' "wan3.0-video" is regular Wan 3: one canonical premium-vendor model for text, first/last frames, loose multimodal references, audio-driven generation, and document/web context. It renders 2-30s at fixed 30 fps with optional native audio, prompt expansion control, 480p/720p/1080p, and adaptive/16:9/4:3/1:1/3:4/9:16 ratios. It accepts up to 10 images, 5 videos, 5 audios, one file, or one webpage. "wan3.0-spicy-video" is MuleRouter w3.0-video with the same duration, audio, prompt expansion, resolution, ratio, and media-reference limits, but without document/web context. For both, frame-anchor and loose-reference modes are mutually exclusive; do not send negativePrompt, and treat video references as loose conditioning rather than source-video edit or extension. "happywan" (HappyWan Standard), "happywan-prime" (HappyWan Prime, faster), "happywan-uncensored" (HappyWan Uncensored, only when requested), and "happywan-prime-uncensored" (HappyWan Prime Uncensored, only when requested) are unified multimodal video models: 2-45s at fixed 24 fps, 480p/720p/1080p, adaptive/21:9/16:9/4:3/1:1/3:4/9:16 ratios, optional native audio toggle, mp4/mov output, optional returnLastFrame export, and up to 50 images, 10 videos (<=45s total), and 10 audios (<=45s total), capped at 70 assets total (no document/web links). Name references as Image 1, Video 1, Audio 1. Supports referenceTaskType="reference"|"edit"|"extend" and accepts regular human faces without a likeness consent agreement. Never swap the uncensored selectors in for "happywan" or "happywan-prime" unless requested.',
         },
         generateAudio: {
           type: "boolean",
           description:
-            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX, MiniMax H3, and Seedance; not supported by WAN 2.2.\n\nWan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
+            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX, MiniMax H3, and Seedance; not supported by WAN 2.2.\n\nPixVerse V7, Wan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
         },
         sourceAudioPolicy: {
           type: "string",
@@ -208,7 +211,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
           type: "array",
           items: { type: "number" },
           description:
-            "Seedance or MiniMax H3 r2v image references. Use negative indices for uploaded images and non-negative indices for generated image results. Seedance uses @Image tags. H3 Ref2VA requires at least one visual reference—an image or video—and uses the official <Subject N>/<Picture N> semantics; these are loose references, not locked first frames. Wan 3 loose images use Image 1, Image 2, and so on, with up to 10 images (up to 50 images on HappyWan / HappyWan Prime).",
+            "Seedance, PixVerse V7 Fusion or MiniMax H3 r2v image references. Use negative indices for uploaded images and non-negative indices for generated image results. Seedance uses @Image tags. H3 Ref2VA requires at least one visual reference—an image or video—and uses the official <Subject N>/<Picture N> semantics; these are loose references, not locked first frames. Wan 3 loose images use Image 1, Image 2, and so on, with up to 10 images (up to 50 images on HappyWan / HappyWan Prime).",
         },
         referenceVideoCompression: {
           type: "string",
@@ -220,13 +223,13 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
           type: "array",
           items: { type: "number" },
           description:
-            'Seedance or MiniMax H3 r2v loose video references. Use negative indices for uploaded videos and non-negative indices for generated video results. Seedance uses @Video tags; H3 uses <Video 1>, <Video 2>, and so on in selection order. A video may be the only H3 Ref2VA visual reference. Do not use this for source-video transforms; use video_to_video instead. Wan 3 loose videos use Video 1, Video 2, and so on, with up to 5 videos (up to 10 videos, <=45s total, on HappyWan / HappyWan Prime).',
+            'Seedance, PixVerse V7 Fusion or MiniMax H3 r2v loose video references. Use negative indices for uploaded videos and non-negative indices for generated video results. Seedance uses @Video tags; H3 uses <Video 1>, <Video 2>, and so on in selection order. A video may be the only H3 Ref2VA visual reference. Do not use this for source-video transforms; use video_to_video instead. Wan 3 loose videos use Video 1, Video 2, and so on, with up to 5 videos (up to 10 videos, <=45s total, on HappyWan / HappyWan Prime).',
         },
         referenceAudioIndices: {
           type: "array",
           items: { type: "number" },
           description:
-            'Seedance or MiniMax H3 r2v loose audio references. Use negative indices for uploaded audio files and non-negative indices for generated audio results. Seedance uses @Audio tags; H3 uses <Audio 1>, <Audio 2>, and so on in selection order. H3 Ref2VA audio may accompany an image or video, but audio alone is invalid. Wan 3 loose audios use Audio 1, Audio 2, and so on, with up to 5 audios (up to 10 audios, <=45s total, on HappyWan / HappyWan Prime).',
+            'Seedance, PixVerse V7 Fusion or MiniMax H3 r2v loose audio references. Use negative indices for uploaded audio files and non-negative indices for generated audio results. Seedance uses @Audio tags; H3 uses <Audio 1>, <Audio 2>, and so on in selection order. H3 Ref2VA audio may accompany an image or video, but audio alone is invalid. Wan 3 loose audios use Audio 1, Audio 2, and so on, with up to 5 audios (up to 10 audios, <=45s total, on HappyWan / HappyWan Prime).',
         },
         keyframes: {
           type: "array",
@@ -256,7 +259,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         targetResolution: {
           type: "number",
           description:
-            'Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact pixels or an output orientation. This is resolution only, not a Seedance quality tier: Seedance quality is selected by videoModel ("seedance2" vs "seedance2-mini" vs "seedance2-5"). Seedance 2.0 full supports 4K; Seedance Mini and Mini Uncensored support 480p/720p; Seedance 2.5 and Uncensored support 480p/720p/1080p/4K (targetResolution=2160). Seedance 2.6 and 2.6 Uncensored support 720p/1080p/4K (no 480p). Seedance 2.6 Flash and 2.6 Flash Uncensored support 480p/720p/1080p (no 4K). Wan 3 supports exactly 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selector "minimax-h3-fasth3-t2v-turbo-2stage" delivers twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. Never set 4K for H3. Do not set targetResolution from Default Media Quality Fast/HQ/Pro. If omitted for Seedance, Wan 3, or MiniMax H3, the host uses the selected model default. This preserves/inherits the current video shape instead of forcing landscape. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait", "720p landscape", "4K portrait", or "4K landscape", use exact width/height/aspectRatio instead.',
+            'PixVerse V7 accepts 480, 720 (default), 1080 or 1440 (2K). Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", "1080p", "2160p", or "4K" without exact pixels or an output orientation. This is resolution only, not a Seedance quality tier: Seedance quality is selected by videoModel ("seedance2" vs "seedance2-mini" vs "seedance2-5"). Seedance 2.0 full supports 4K; Seedance Mini and Mini Uncensored support 480p/720p; Seedance 2.5 and Uncensored support 480p/720p/1080p/4K (targetResolution=2160). Seedance 2.6 and 2.6 Uncensored support 720p/1080p/4K (no 480p). Seedance 2.6 Flash and 2.6 Flash Uncensored support 480p/720p/1080p (no 4K). Wan 3 supports exactly 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selector "minimax-h3-fasth3-t2v-turbo-2stage" delivers twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. Never set 4K for H3. Do not set targetResolution from Default Media Quality Fast/HQ/Pro. If omitted for Seedance, Wan 3, or MiniMax H3, the host uses the selected model default. This preserves/inherits the current video shape instead of forcing landscape. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait", "720p landscape", "4K portrait", or "4K landscape", use exact width/height/aspectRatio instead.',
         },
         numberOfVariations: {
           type: "number",
@@ -295,4 +298,4 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
   },
 };
 
-definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE}`;
+definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE} ${PIXVERSE_FUSION_GUIDANCE}`;
