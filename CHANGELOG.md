@@ -1,3 +1,10 @@
+# [4.53.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.52.0...v4.53.0) (2027-01-01)
+
+
+### Features
+
+* **video:** support PixVerse V7 in projects, quotes and prompts ([#47](https://github.com/Sogni-AI/sogni-intelligence-client/issues/47)) ([fb72595](https://github.com/Sogni-AI/sogni-intelligence-client/commit/fb72595a36a1c1f3a5b75e724dcfd57ad7b63a9b))
+
 # [4.52.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.51.3...v4.52.0) (2026-12-30)
 
 
