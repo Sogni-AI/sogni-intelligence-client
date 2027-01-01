@@ -1,3 +1,10 @@
+# [4.54.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.53.0...v4.54.0) (2027-01-01)
+
+
+### Features
+
+* **tools:** offer PixVerse V7 in hosted video tools with its own script format ([#48](https://github.com/Sogni-AI/sogni-intelligence-client/issues/48)) ([ff1d110](https://github.com/Sogni-AI/sogni-intelligence-client/commit/ff1d110b42806b6712bfafa52e3a43af0492fee6))
+
 # [4.53.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.52.0...v4.53.0) (2027-01-01)
 
 
