@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   CHARACTER_REFERENCE_VIDEO_COMPOSITION_SYSTEM_PROMPT,
+  ContractRegistry,
   PROMPT_CONTRACTS,
   SEEDANCE_TOOL_AUDIO_REFERENCE_GUIDANCE,
   buildIdLoRaConversionMessages,
   buildLtxScriptMessages,
   buildWanScriptMessages,
+  compileContractToolSurface,
+  populateContractsPromptContracts,
 } from '../src/contracts/index.js';
 import {
   animatePhotoDefinition,
   extendVideoDefinition,
+  generateImageDefinition,
   generateVideoDefinition,
   soundToVideoDefinition,
   videoToVideoDefinition,
@@ -19,6 +23,8 @@ import {
   SEEDANCE_STORYBOARD_REFERENCE_PROMPT,
   SEEDANCE_WORKFLOW_MODELS,
   buildStoryboardVideoHostedToolSequenceInput,
+  compilePublicSkillToolSurface,
+  createPublicSkillDefaultContractRuntime,
   formatAudioIdPrompt,
   planCliVideoBrain,
   planSeedanceStoryboardFallback,
@@ -147,11 +153,34 @@ test('prompt contracts keep the user\'s dialogue, defer the rating to the sessio
 
   const image = contractText('generate_image');
   assert.match(image, /PG-13\/non-explicit unless a CONTENT POLICY section in the system prompt states that Unrestricted\nmode is active/);
-  assert.match(image, /clearly adult and consensual, avoid minor-coded styling or school-coded settings/);
 
   const video = contractText('generate_video');
   assert.doesNotMatch(video, /15s 9:16|brand\/CTA|title\/CTA|ONLY use double quotes/);
   assert.match(contractText('finalize_response'), /a CTA only when the user asked for one/);
+});
+
+test('image tool guidance leaves school settings open only for filter-off sessions', () => {
+  const registry = new ContractRegistry();
+  populateContractsPromptContracts(registry);
+  const runtime = createPublicSkillDefaultContractRuntime();
+  const tools = [generateImageDefinition];
+  const original = registry.getPromptContract('generate_image')!.baseDescription;
+  const cautious = 'clearly adult and consensual, avoid minor-coded styling or school-coded settings, and keep it';
+  for (const safeContentFilter of [false, true, undefined]) {
+    const sessionState = { safeContentFilter };
+    const hosted = compileContractToolSurface({ tools, registry, sessionState });
+    const skill = compilePublicSkillToolSurface({ tools, runtime, sessionState });
+    for (const surface of [hosted, skill]) {
+      const description = surface.tools[0].function.description!;
+      if (safeContentFilter === false) {
+        assert.ok(description.includes(original.replace(cautious, 'consensual, with nothing sexual involving someone who is clearly a minor, and keep it')));
+        assert.doesNotMatch(description, /clearly adult|minor-coded|school-coded|age ambiguity/i);
+      } else {
+        assert.ok(description.includes(original));
+        assert.ok(description.includes(cautious));
+      }
+    }
+  }
 });
 
 test('IC-1 and IC-2: the LTX 2.3 and Wan 2.2 composers follow the requested pace and content', () => {

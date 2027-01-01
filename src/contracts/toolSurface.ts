@@ -111,6 +111,7 @@ export function compileContractToolSurface(
 
   const compiled = compileToolsForTurn({
     turnPolicy,
+    sessionState: input.sessionState,
     registry: input.registry,
     availableToolDefinitions: definitions,
     telemetry: input.telemetry,

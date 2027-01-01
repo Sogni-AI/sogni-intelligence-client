@@ -1,3 +1,5 @@
+import type { ChatRunRuntimeConfig } from '../chatRun/index.js';
+import { promptTextForSession } from './data/promptContracts.js';
 import type { ContractRegistry } from './registry.js';
 import { emptyTurnPolicy, type Signal, type TurnPolicy } from './turnPolicy.js';
 import type { ContractsTelemetrySink } from './telemetry.js';
@@ -14,7 +16,7 @@ export interface ClassifyTurnInput {
   /** Session-scoped assets, see `src/services/assetManifestStore.ts` shape. */
   assetManifest: { items: ReadonlyArray<{ id: string; kind: string }> };
   /** Compact session-state slice the planner needs. */
-  sessionState: {
+  sessionState: Pick<ChatRunRuntimeConfig, 'safeContentFilter'> & {
     hasPriorGenerationContext?: boolean;
     hasGeneratedImage?: boolean;
     hasGeneratedVideo: boolean;
@@ -148,6 +150,7 @@ export interface ToolDefinitionLike {
 
 export interface CompileToolsForTurnInput {
   turnPolicy: TurnPolicy;
+  sessionState?: Partial<ClassifyTurnInput['sessionState']>;
   registry: ContractRegistry;
   availableToolDefinitions: ReadonlyArray<ToolDefinitionLike>;
   /** Optional telemetry sink for emitting events. */
@@ -168,7 +171,7 @@ export function compileToolsForTurn(input: CompileToolsForTurnInput): CompiledTo
       if (!def) return undefined;
       const contract = input.registry.getPromptContract(name);
       if (!contract) return def;
-      const fragments: string[] = [contract.baseDescription];
+      const fragments: string[] = [promptTextForSession(name, contract.baseDescription, input.sessionState?.safeContentFilter)];
       if (contract.conditionalNotes) {
         for (const [signalKind, fragment] of Object.entries(contract.conditionalNotes)) {
           if (presentSignalKinds.has(signalKind)) fragments.push(fragment);
