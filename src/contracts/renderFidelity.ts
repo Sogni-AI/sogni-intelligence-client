@@ -329,7 +329,9 @@ function escapeRegExp(text: string): string {
 /** Every native label in `text` for one kind, as ordinals, read with the declared grammar only. */
 function labelOrdinalsIn(text: string, template: string): number[] {
   const [before, after] = template.split('{n}').map(escapeRegExp);
-  const pattern = new RegExp(`${before}(\\d+)${after}(?!\\d)`, 'gu');
+  // PixVerse labels end in a space, and the next word may be a number ("@Image1 2027 edition").
+  const end = after?.trim() ? `${after}(?!\\d)` : `(?!\\d)${after}`;
+  const pattern = new RegExp(`${before}(\\d+)${end}`, 'gu');
   // A label glued to a preceding letter or digit is part of another word; an @-handle
   // inside an email address or a longer handle is not a label either.
   const joined = template.startsWith('@') ? /[\w.%+-]/u : /[\p{L}\p{N}]/u;

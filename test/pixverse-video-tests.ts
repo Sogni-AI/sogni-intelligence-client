@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events';
 import { dirname, join } from 'node:path';
 import { SogniClientWrapper } from '../src/client/SogniClientWrapper.js';
 import { resolveFidelityCapabilities } from '../src/contracts/fidelityCapabilities.js';
+import { checkFidelityDraft, freezeFidelityRequest } from '../src/contracts/renderFidelity.js';
 import { validateAndNormalizeHostedToolArguments } from '../src/contracts/hostedToolValidation.js';
 import { resolveGenerationPromptLimits } from '../src/contracts/promptLimits.js';
 import { pixverseContentPolicyPayloadFromError } from '../src/media/pixverse.js';
@@ -190,4 +191,15 @@ test('PixVerse wrapper estimates use 241 frames for ten seconds and round total 
     { referenceVideoCount: 6, referenceVideoDurationSeconds: 18 }, { referenceVideoCount: 2, referenceVideoDurationSeconds: 5 },
   ]) await assert.rejects(wrapper.estimateVideoCost({ ...params, ...invalid }), /PixVerse/);
   assert.equal(requests.length, 3);
+});
+
+test('a PixVerse label still counts when the next word is a number', () => {
+  const frozen = freezeFidelityRequest({
+    model: id, operation: 'video', source: 'The 2027 edition rolls past.',
+    slots: [{ id: 'skate', kind: 'image', role: 'reference' }],
+  });
+  const unbound = (prompt: string) => checkFidelityDraft(frozen, { prompt }).filter(issue => /never bound/.test(issue.message));
+  assert.deepEqual(unbound('@Image1 2027 edition rolls past the storefront.'), []);
+  assert.equal(unbound('The 2027 edition rolls past the storefront.').length, 1);
+  assert.equal(unbound('@Image12 rolls past the storefront.').length, 1);
 });
