@@ -13,7 +13,7 @@ import {
   type ModelPromptGuideRegistry,
 } from './types.js';
 
-export const PIXVERSE_SCRIPT_GUIDANCE = `SCRIPT: Describe what is seen and heard, in time order. Replace vague wording with visible detail (position, distance, direction, order, end state) and keep the scale and intensity the artist asked for. Keep style words, but leave out quality tags such as "masterpiece" or "4K". Describe only what the chosen shot size and angle can show. Put words that must appear on screen in double quotes, and say where they appear. Match the length to the idea: one simple action needs a few sentences, not a shot list.`;
+export const PIXVERSE_SCRIPT_GUIDANCE = `SCRIPT: Describe what is seen and heard, in time order. Replace vague wording with visible detail (position, distance, direction, order, end state) and keep the scale and intensity the artist asked for. When the artist leaves the look open, choose a real place and time of day that suit the subject, and say where the light comes from. Keep style words, but leave out quality tags such as "masterpiece" or "4K". Describe only what the chosen shot size and angle can show. Put words that must appear on screen in double quotes, and say where they appear. Match the length to the idea: one simple action needs a few sentences, not a shot list.`;
 
 export const PIXVERSE_TIMELINE_GUIDANCE = `TIMELINE: One clock runs from 0 to the end of the clip. Use the format that fits.
 Several shots (a story, a conversation, an ad, a scene with changing views). Every shot label is a cut:
@@ -24,8 +24,8 @@ One unbroken shot (when the artist asks for one, or for one simple action or per
 Begin the same way and include the words "one continuous take". Then:
 0–4 s: what happens, and how the camera moves.
 4–9 s: what changes next.
-The ranges follow on from each other and end exactly at the clip length. Give each range one main change, and leave room for speech and pauses. Mark an exact moment to a tenth of a second when it matters ("2.4 s: the base hits the bar with a crisp knock"). As a guide, use one to three shots up to 15 seconds, four to eight for 30 seconds and eight to ten for 60 seconds.
-Use the same name and identifying details for a person in every shot. At each camera turn, say where the camera travels, where it points and where the subject sits in frame. End on the final composition, a hold or a fading sound.
+The ranges follow on from each other and end exactly at the clip length. Give each range one main change, and leave room for speech and pauses. Mark an exact moment to a tenth of a second when it matters ("2.4 s: the base hits the bar with a crisp knock"). Let the idea set the pace and vary the shot lengths: fast cuts need shots of one or two seconds, a quiet moment needs longer. As a guide, use one to three shots up to 15 seconds, four to eight for 30 seconds and eight to ten for 60 seconds, and more when the artist wants fast cuts.
+In every shot, use the same name and identifying details for each person or product, with any lettering on it in double quotes. At each camera turn, say where the camera travels, where it points and where the subject sits in frame. End on the final composition, a hold or a fading sound.
 A request that already has its own times, shots or finished script keeps them. Fix only what this model needs.`;
 
 export const PIXVERSE_SOUND_GUIDANCE = `SOUND: Put each short sound beside the action that makes it, and say when music or ambience starts, fades and ends. Never write that there is no music, speech or captions unless the artist asked for that. For each spoken line, write the speaker, the language, the tone and the exact words in double quotes, next to what the speaker is doing (she says softly in French, "Encore une fois.").`;
