@@ -283,7 +283,8 @@ export function validateAssetReferences(
     const otherFormat = entry.format;
     if (otherFormat === fmt) continue;
     for (const match of text.matchAll(otherFormat.scanRegex)) {
-      const token = match[0];
+      // PixVerse labels end in a space, so "@Image1 " is the "@Image1" another format already found.
+      const token = match[0].trimEnd();
       if (seenTokens.has(token)) continue;
       const parsedByTarget = fmt.parse(token);
       if (parsedByTarget) continue;

@@ -11,6 +11,7 @@ import { pixverseContentPolicyPayloadFromError } from '../src/media/pixverse.js'
 import { textRequiresVendorModelPremiumSpark } from '../src/media/vendorModelPremium.js';
 import { calculateVideoDimensions, calculateVideoFrames, getVideoModelConfig, pixverseCanvas } from '../src/media/videoSettings.js';
 import { VIDEO_MODEL_ALIASES, classifySkillError, formatModelRef, getBuiltinVideoModelConfig, inferDefaultVideoSteps, resolveVideoModelAlias, resolveVideoSteps } from '../src/public-skill-runtime/index.js';
+import { addAsset, createAssetManifest, validateAssetReferences } from '../src/skills/asset_reference_management/index.js';
 import { getModelRefFormatResolution } from '../src/skills/asset_reference_management/modelRefRegistry.js';
 import { definition as generate } from '../src/tools/definitions/generate-video/definition.js';
 import { definition as animate } from '../src/tools/definitions/animate-photo/definition.js';
@@ -53,6 +54,13 @@ test('all PixVerse aliases select one step-free model and the same Fusion gramma
   assert.match(classifySkillError(error).message, /no uncensored PixVerse variant/);
   assert.equal(seedanceTerminalPolicyPayloadFromError(error), null);
   assert.equal(happyhorseTerminalGenerationFailurePayloadFromError(error), null);
+});
+
+test('a label in the wrong format is reported once', () => {
+  const { manifest } = addAsset(createAssetManifest(), { user_label: 'frame', type: 'image' });
+  assert.deepEqual(validateAssetReferences(manifest, 'ltx23', 'Use @Image1 as the keyframe.').dangling,
+    [{ token: '@Image1', reason: 'wrong_model_ref_format', expected_model_id: 'ltx23' }]);
+  assert.deepEqual(validateAssetReferences(manifest, id, 'Use @Image1 as the keyframe.').dangling, []);
 });
 
 test('all 32 PixVerse presets and the 24 fps frame grid are exact', () => {
