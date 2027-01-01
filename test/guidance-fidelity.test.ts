@@ -173,7 +173,7 @@ test('image tool guidance leaves school settings open only for filter-off sessio
     for (const surface of [hosted, skill]) {
       const description = surface.tools[0].function.description!;
       if (safeContentFilter === false) {
-        assert.ok(description.includes(original.replace(cautious, 'consensual, with nothing sexual involving someone who is clearly a minor, and keep it')));
+        assert.ok(description.includes(original.replace(cautious, 'consensual, with only adults presented sexually (children, teens and school settings are fine in everything else), and keep it')));
         assert.doesNotMatch(description, /clearly adult|minor-coded|school-coded|age ambiguity/i);
       } else {
         assert.ok(description.includes(original));
