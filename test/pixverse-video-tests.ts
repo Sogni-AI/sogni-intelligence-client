@@ -5,12 +5,14 @@ import { EventEmitter } from 'node:events';
 import { dirname, join } from 'node:path';
 import { SogniClientWrapper } from '../src/client/SogniClientWrapper.js';
 import { resolveFidelityCapabilities } from '../src/contracts/fidelityCapabilities.js';
+import { checkFidelityDraft, freezeFidelityRequest } from '../src/contracts/renderFidelity.js';
 import { validateAndNormalizeHostedToolArguments } from '../src/contracts/hostedToolValidation.js';
 import { resolveGenerationPromptLimits } from '../src/contracts/promptLimits.js';
 import { pixverseContentPolicyPayloadFromError } from '../src/media/pixverse.js';
 import { textRequiresVendorModelPremiumSpark } from '../src/media/vendorModelPremium.js';
 import { calculateVideoDimensions, calculateVideoFrames, getVideoModelConfig, pixverseCanvas } from '../src/media/videoSettings.js';
 import { VIDEO_MODEL_ALIASES, classifySkillError, formatModelRef, getBuiltinVideoModelConfig, inferDefaultVideoSteps, resolveVideoModelAlias, resolveVideoSteps } from '../src/public-skill-runtime/index.js';
+import { addAsset, createAssetManifest, validateAssetReferences } from '../src/skills/asset_reference_management/index.js';
 import { getModelRefFormatResolution } from '../src/skills/asset_reference_management/modelRefRegistry.js';
 import { definition as generate } from '../src/tools/definitions/generate-video/definition.js';
 import { definition as animate } from '../src/tools/definitions/animate-photo/definition.js';
@@ -53,6 +55,13 @@ test('all PixVerse aliases select one step-free model and the same Fusion gramma
   assert.match(classifySkillError(error).message, /no uncensored PixVerse variant/);
   assert.equal(seedanceTerminalPolicyPayloadFromError(error), null);
   assert.equal(happyhorseTerminalGenerationFailurePayloadFromError(error), null);
+});
+
+test('a label in the wrong format is reported once', () => {
+  const { manifest } = addAsset(createAssetManifest(), { user_label: 'frame', type: 'image' });
+  assert.deepEqual(validateAssetReferences(manifest, 'ltx23', 'Use @Image1 as the keyframe.').dangling,
+    [{ token: '@Image1', reason: 'wrong_model_ref_format', expected_model_id: 'ltx23' }]);
+  assert.deepEqual(validateAssetReferences(manifest, id, 'Use @Image1 as the keyframe.').dangling, []);
 });
 
 test('all 32 PixVerse presets and the 24 fps frame grid are exact', () => {
@@ -182,4 +191,15 @@ test('PixVerse wrapper estimates use 241 frames for ten seconds and round total 
     { referenceVideoCount: 6, referenceVideoDurationSeconds: 18 }, { referenceVideoCount: 2, referenceVideoDurationSeconds: 5 },
   ]) await assert.rejects(wrapper.estimateVideoCost({ ...params, ...invalid }), /PixVerse/);
   assert.equal(requests.length, 3);
+});
+
+test('a PixVerse label still counts when the next word is a number', () => {
+  const frozen = freezeFidelityRequest({
+    model: id, operation: 'video', source: 'The 2027 edition rolls past.',
+    slots: [{ id: 'skate', kind: 'image', role: 'reference' }],
+  });
+  const unbound = (prompt: string) => checkFidelityDraft(frozen, { prompt }).filter(issue => /never bound/.test(issue.message));
+  assert.deepEqual(unbound('@Image1 2027 edition rolls past the storefront.'), []);
+  assert.equal(unbound('The 2027 edition rolls past the storefront.').length, 1);
+  assert.equal(unbound('@Image12 rolls past the storefront.').length, 1);
 });
