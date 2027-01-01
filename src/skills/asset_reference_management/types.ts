@@ -55,6 +55,7 @@ export type KnownAssetModelId =
   | 'happyhorse'
   | 'wan3'
   | 'happywan'
+  | 'pixverse-v7'
   | 'ltx23'
   | 'ltx25'
   | 'gpt-image-2'

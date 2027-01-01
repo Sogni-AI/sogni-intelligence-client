@@ -26,6 +26,7 @@ import type {
 } from './types.js';
 import { WAN_PROMPT_GUIDES } from './wan.js';
 import { WAN3_PROMPT_GUIDES } from './wan3.js';
+import { PIXVERSE_PROMPT_GUIDES } from './pixverse.js';
 import { HAPPYWAN_PROMPT_GUIDES } from './happywan.js';
 
 /**
@@ -51,6 +52,7 @@ export const MODEL_PROMPT_GUIDES: ModelPromptGuideRegistry = Object.freeze({
   'seedance-2.6-flash': seedance26FlashGuides,
   ...SEED_TTS_PROMPT_GUIDES,
   ...SEED_AUDIO_PROMPT_GUIDES,
+  ...PIXVERSE_PROMPT_GUIDES,
 });
 
 /** Wan 3, HappyWan, and MiniMax H3 call first-and-last-frame video "flf2v". */
@@ -101,6 +103,8 @@ function videoGuideFamily(modelId: string): VideoPromptGuideFamily | null {
       return 'wan-2.2';
     case 'wan3':
       return 'wan-3';
+    case 'pixverse':
+      return 'pixverse-v7';
     case 'happywan':
       return 'happywan';
     case 'minimax-h3':

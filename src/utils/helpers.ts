@@ -2,6 +2,7 @@
  * Utility helper functions
  */
 
+import { pixverseArgumentError } from '../media/pixverse.js';
 import type {
   ProjectConfig,
   SogniClientConfig,
@@ -31,6 +32,7 @@ import {
   isVideoUpscaleModelId,
 } from '../media/videoUpscale.js';
 import {
+  resolvePixverseVideoModelId,
   WAN22_MAX_VIDEO_PIXELS,
   WAN22_MAX_VIDEO_SIDE,
   WAN22_MIN_VIDEO_SIDE,
@@ -115,6 +117,10 @@ export function isHappyHorseVideoModel(modelId: string): boolean {
   return isRegisteredHappyHorseVideoModelId(modelId);
 }
 
+export function isPixverseVideoModel(modelId: string): boolean {
+  return resolvePixverseVideoModelId(modelId) !== null;
+}
+
 export function isHappywanVideoModel(modelId: string): boolean {
   return isRegisteredHappywanVideoModelId(modelId);
 }
@@ -178,6 +184,9 @@ export function getVideoDimensionRules(modelId?: string): VideoDimensionRules {
       // tier from the canvas area, so the legacy 1536 clamp turned every 1080p
       // request into 1536x864, which prices and renders as 720p.
       return { minDimension: 480, maxDimension: 1920, dimensionMultiple: 1 };
+    }
+    if (isPixverseVideoModel(modelId)) {
+      return { minDimension: 256, maxDimension: 2940, dimensionMultiple: 1 };
     }
     if (isHappywanVideoModel(modelId)) {
       // HappyWan & HappyWan Prime take exact Alibaba constant-area 480p/720p/1080p
@@ -417,6 +426,7 @@ export function validateProjectConfig(config: ProjectConfig): void {
     const maxDimension = isVideoSelection ? 2560
       : isRelayVsrModelId(config.modelId) ? RELAYVSR_MAX_OUTPUT.longEdge
       : config.modelId === VIDEO_UPSCALE_MODEL_ID ? VIDEO_UPSCALE_MAX_OUTPUT.longEdge
+      : isPixverseVideoModel(config.modelId) ? 2940
       : isHappywanVideoModel(config.modelId) ? 2206 : 2048;
     if (config.width !== undefined) {
       if (typeof config.width !== 'number' || config.width < minDimension || config.width > maxDimension
@@ -659,6 +669,11 @@ export function validateProjectConfig(config: ProjectConfig): void {
       if (audioAssetCount > 0) {
         throw new SogniValidationError('HappyHorse does not support reference audios; audio is generated natively');
       }
+    }
+
+    if (isPixverseVideoModel(config.modelId)) {
+      const issue = pixverseArgumentError({ ...config });
+      if (issue) throw new SogniValidationError(issue);
     }
 
     if (isHappywanVideoModel(config.modelId)) {

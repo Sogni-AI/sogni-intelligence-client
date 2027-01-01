@@ -53,6 +53,7 @@ export type VideoModelId =
   | "happyhorse-1.1-r2v"
   | "wan3.0-video"
   | "wan3.0-spicy-video"
+  | "pixverse-v7"
   | "happywan"
   | "happywan-prime"
   | "happywan-uncensored"
@@ -1212,6 +1213,25 @@ export const VIDEO_MODEL_CONFIGS: Record<VideoModelId, VideoModelConfig> = {
     supportsDocumentReference: false,
     supportsWebpageReference: false,
   },
+  "pixverse-v7": {
+    model: "pixverse-v7",
+    fps: 24,
+    dimensionDivisor: 1,
+    minDimension: 432,
+    maxDimension: 2880,
+    frameBase: 1,
+    frameStep: 24,
+    minFrames: 73,
+    maxFrames: 1441,
+    nativeAudio: true,
+    supportsAudioToggle: true,
+    supportsAdaptiveRatio: false,
+    supportsSmartDuration: false,
+    supportsPromptExtend: false,
+    supportsWatermark: false,
+    supportsDocumentReference: false,
+    supportsWebpageReference: false,
+  },
 };
 
 /**
@@ -1513,6 +1533,16 @@ export const WAN3_REFERENCE_LIMITS = Object.freeze({
   files: 1,
   links: 1,
 });
+
+export const PIXVERSE_VIDEO_MODEL_ID = 'pixverse-v7';
+export const PIXVERSE_MODEL_IDS: readonly string[] = Object.freeze([
+  PIXVERSE_VIDEO_MODEL_ID, 'pixverse', 'pixverse-7', 'pixverse7', 'pixversev7', 'pixverse-video',
+]);
+
+export function resolvePixverseVideoModelId(value: string | null | undefined): typeof PIXVERSE_VIDEO_MODEL_ID | null {
+  return value && PIXVERSE_MODEL_IDS.includes(value.trim().toLowerCase().replace(/[\s_.]+/g, "-"))
+    ? PIXVERSE_VIDEO_MODEL_ID : null;
+}
 
 // ============================================================================
 // HappyWan & HappyWan Prime capability contract (canonical source of truth)
@@ -1944,6 +1974,8 @@ export const DEFAULT_VIDEO_MODEL: VideoModelId = "ltx25";
 
 // legacy alias: Seedance 2.0 Fast was retired 2026-08; Mini replaced it
 function resolveLegacyVideoModelId(modelId: string): VideoModelId {
+  const pixverse = resolvePixverseVideoModelId(modelId);
+  if (pixverse) return pixverse;
   return modelId === "seedance2-fast" ? "seedance2-mini" : (modelId as VideoModelId);
 }
 
@@ -2013,6 +2045,26 @@ export type VideoQualityPreset = keyof typeof VIDEO_QUALITY_PRESETS;
 // Dimension & Frame Calculations
 // ============================================================================
 
+// Exact PixVerse canvases. The short edge alone does not identify a tier.
+export const PIXVERSE_DIMENSIONS = {
+  480: { "21:9": [992, 432], "16:9": [854, 480], "3:2": [768, 512], "4:3": [752, 560], "1:1": [640, 640], "3:4": [560, 752], "2:3": [512, 768], "9:16": [480, 854] },
+  720: { "21:9": [1470, 630], "16:9": [1280, 720], "3:2": [1200, 800], "4:3": [1112, 834], "1:1": [960, 960], "3:4": [834, 1112], "2:3": [800, 1200], "9:16": [720, 1280] },
+  1080: { "21:9": [2240, 960], "16:9": [1920, 1080], "3:2": [1800, 1200], "4:3": [1664, 1248], "1:1": [1440, 1440], "3:4": [1248, 1664], "2:3": [1200, 1800], "9:16": [1080, 1920] },
+  1440: { "21:9": [2940, 1260], "16:9": [2560, 1440], "3:2": [2400, 1600], "4:3": [2240, 1680], "1:1": [1920, 1920], "3:4": [1680, 2240], "2:3": [1600, 2400], "9:16": [1440, 2560] },
+} as const;
+
+export function pixverseCanvas(width: number, height: number, resolution?: number, ratio?: string) {
+  const tiers = resolution === undefined ? Object.values(PIXVERSE_DIMENSIONS)
+    : [PIXVERSE_DIMENSIONS[resolution as keyof typeof PIXVERSE_DIMENSIONS]];
+  for (const tier of tiers) {
+    if (!tier) throw new Error("PixVerse V7 resolution must be 480, 720, 1080 or 1440 (2K).");
+    for (const [key, [w, h]] of Object.entries(tier)) {
+      if ((!ratio || ratio === key) && width === w && height === h) return { width, height, ratio: key };
+    }
+  }
+  throw new Error("PixVerse V7 requires an exact supported width, height, ratio and resolution combination.");
+}
+
 /**
  * The canvas to send for a video request. `targetResolution` is the short-side
  * target, except on the MiniMax H3 two-stage selectors, where it names the
@@ -2048,6 +2100,23 @@ export function calculateVideoDimensions(
     const ratio = parsed.ratioW / parsed.ratioH;
     effectiveW = Math.sqrt(srcArea * ratio);
     effectiveH = srcArea / effectiveW;
+  }
+
+  if (resolvePixverseVideoModelId(modelId)) {
+    if (parsed?.type === "exact") {
+      pixverseCanvas(effectiveW, effectiveH, targetResolution);
+      return { width: effectiveW, height: effectiveH };
+    }
+    const tier = PIXVERSE_DIMENSIONS[(targetResolution ?? 720) as keyof typeof PIXVERSE_DIMENSIONS];
+    if (!tier) throw new Error("PixVerse V7 resolution must be 480, 720, 1080 or 1440 (2K).");
+    if (aspectRatio && !Object.prototype.hasOwnProperty.call(tier, aspectRatio)) throw new Error("Unsupported PixVerse V7 ratio.");
+    const distance = (ratio: string) => {
+      const [w, h] = ratio.split(":").map(Number);
+      return Math.abs(Math.log((effectiveW / effectiveH) / (w / h)));
+    };
+    const key = aspectRatio ?? Object.keys(tier).reduce((a, b) => distance(a) < distance(b) ? a : b);
+    const [width, height] = tier[key as keyof typeof tier];
+    return { width, height };
   }
 
   // HappyWan / HappyWan Prime use Alibaba's constant-area pixel buckets per
@@ -2189,6 +2258,9 @@ export function calculateVideoFrames(
   modelId: VideoModelId = DEFAULT_VIDEO_MODEL,
   qualityTier: VideoQualityTier | undefined = "fast",
 ): number {
+  if (resolvePixverseVideoModelId(modelId) && (!Number.isInteger(duration) || duration < 3 || duration > 60)) {
+    throw new Error("PixVerse V7 requires 3-60 whole seconds.");
+  }
   const config = getVideoModelConfig(modelId, qualityTier);
   // Use the native generation fps for frame counts. For WAN, output `fps` is
   // the interpolated playback rate while `internalFps` (16) is what the model

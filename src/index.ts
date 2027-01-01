@@ -167,6 +167,7 @@ export {
   isSeedance26VideoModel,
   isHappyHorseVideoModel,
   isHappywanVideoModel,
+  isPixverseVideoModel,
   isMiniMaxH3VideoModel,
   isLooseReferenceVideoModel,
   getVideoDimensionRules,

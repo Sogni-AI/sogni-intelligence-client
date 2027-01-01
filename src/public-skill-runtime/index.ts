@@ -23,10 +23,12 @@ import {
   isSeedanceVideoModelId,
   SEEDANCE_VIDEO_MODEL_IDS,
 } from '../utils/seedanceModelIds.js';
+import { PIXVERSE_FORMAT } from '../skills/asset_reference_management/modelRefRegistry.js';
 import { resolveRegisteredVideoModelFamily } from '../utils/videoModelIds.js';
 import { resolveRegisteredImageReferenceModelId } from '../utils/imageReferenceModelIds.js';
 import { isGptImageModel, normalizeGptImageModelAlias } from '../media/gptImage.js';
-import { isMinimaxH3FilterOffModelId, WAN22_MAX_VIDEO_PIXELS } from '../media/videoSettings.js';
+import { PIXVERSE_MODEL_IDS, PIXVERSE_VIDEO_MODEL_ID, resolvePixverseVideoModelId, isMinimaxH3FilterOffModelId, WAN22_MAX_VIDEO_PIXELS } from '../media/videoSettings.js';
+import { pixverseContentPolicyPayloadFromError } from '../media/pixverse.js';
 import { modelConsentRequiredPayloadFromError } from '../media/modelConsentRequired.js';
 import { modelNotYetAvailablePayloadFromError } from '../media/modelNotYetAvailable.js';
 import { MINIMAX_H3_KEYFRAMES_GUIDANCE, SEEDREAM_5_5_UNCENSORED_MODEL_DESCRIPTION } from '../contracts/toolPromptMarkers.js';
@@ -42,7 +44,7 @@ type Ltx25Workflow = LtxWorkflow;
 
 export interface SkillVideoModelConfig {
   workflow: SkillVideoWorkflow;
-  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2';
+  family: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'pixverse' | 'seedance2';
   defaultWidth: number;
   defaultHeight: number;
   minDimension: number;
@@ -67,7 +69,7 @@ export interface SkillVideoModelConfig {
 
 export interface SkillModelDefaults {
   workflow?: SkillVideoWorkflow;
-  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'seedance2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
+  family?: 'ltx25' | 'ltx23' | 'ltx2' | 'wan22' | 'wan3' | 'happywan' | 'pixverse' | 'seedance2' | 'krea2-identity-edit' | 'krea2-edit-v2' | 'moss-image' | 'ming-image-design';
   defaultWidth?: number;
   defaultHeight?: number;
   minDimension?: number;
@@ -649,7 +651,7 @@ function codeEquals(code: string | number | undefined, expected: string | number
  * accepts only broad producer-owned fields (`message`, `error`, `code`,
  * `errorCode`, HTTP status) and otherwise keeps unknown payloads opaque.
  */
-export function classifySkillError(error: unknown): ClassifiedSkillError {
+export function classifySkillError(error: unknown, modelId?: string): ClassifiedSkillError {
   // 4103: the model needs the account's one-time likeness and consent
   // agreement, accepted in the Sogni app. Never retryable.
   const consentPayload = modelConsentRequiredPayloadFromError(error);
@@ -675,6 +677,10 @@ export function classifySkillError(error: unknown): ClassifiedSkillError {
   }
 
   const message = skillErrorMessage(error);
+  if (modelId || /\bpixverse\b/i.test(message)) {
+    const policy = pixverseContentPolicyPayloadFromError(error, modelId);
+    if (policy) return { error_type: 'SAFETY_REJECTED', category: 'content_refused', message: policy.message, retryable: false };
+  }
   const lower = message.toLowerCase();
   const code = skillErrorCode(error);
 
@@ -1150,6 +1156,7 @@ export function getModelRefFormat(modelId: string): ModelRefFormat {
   const trimmed = modelId.trim().toLowerCase().replace(/[_.\s]+/g, '-').replace(/-+/g, '-');
   if (trimmed === 'seedance' || isSeedanceVideoModelId(trimmed)) return SEEDANCE_MODEL_REF_FORMAT;
   const videoFamily = resolveRegisteredVideoModelFamily(trimmed);
+  if (videoFamily === 'pixverse') return PIXVERSE_FORMAT;
   if (videoFamily === 'minimax-h3') return MINIMAX_H3_MODEL_REF_FORMAT;
   if (videoFamily === 'happyhorse-1.1') return HAPPYHORSE_MODEL_REF_FORMAT;
   if (videoFamily === 'wan3' || videoFamily === 'happywan') return WAN3_MODEL_REF_FORMAT;
@@ -2574,6 +2581,20 @@ export const VIDEO_MODEL_REGISTRY = Object.freeze({
     minFrames: 49,
     maxFrames: 1081,
     supportsNativeAudio: true
+  },
+  [PIXVERSE_VIDEO_MODEL_ID]: {
+    workflow: 't2v',
+    family: 'pixverse',
+    defaultWidth: 1280,
+    defaultHeight: 720,
+    minDimension: 432,
+    maxDimension: 2940,
+    dimensionMultiple: 1,
+    fps: 24,
+    frameStep: 24,
+    minFrames: 73,
+    maxFrames: 1441,
+    supportsNativeAudio: true
   }
 } satisfies Record<string, SkillVideoModelConfig>);
 
@@ -2755,7 +2776,8 @@ export const VIDEO_MODEL_ALIASES: Readonly<Record<string, string>> = Object.free
   'happywan-fast-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
   'happywan-turbo-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
   'happywan-1.0-prime-uncensored': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
-  'happywan-prime-spicy': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL
+  'happywan-prime-spicy': HAPPYWAN_PRIME_UNCENSORED_WORKFLOW_MODEL,
+  ...Object.fromEntries(PIXVERSE_MODEL_IDS.map(key => [key, PIXVERSE_VIDEO_MODEL_ID])),
 } satisfies Record<string, string>);
 
 export const QUALITY_TIERS = Object.freeze({
@@ -9830,7 +9852,7 @@ export function buildStoryboardVideoHostedToolSequenceInput(
 
 export function inferDefaultVideoSteps(modelId: string | null | undefined): number | undefined {
   const id = (modelId || '').toLowerCase();
-  if (isSeedanceModel(id) || isHappywanModel(id) || isWan3Model(id)) return undefined;
+  if (isSeedanceModel(id) || isHappywanModel(id) || isWan3Model(id) || resolvePixverseVideoModelId(id)) return undefined;
   if (isLtx2Model(id) && id.includes('distilled')) return 8;
   if (id.includes('lightx2v')) return 4;
   // FastH3 Reference ends in _turbo but is its own 8-step checkpoint.
@@ -9847,6 +9869,7 @@ export function resolveVideoSteps(
   modelDefaults: SkillModelDefaults | null | undefined,
   explicitSteps: number | null | undefined,
 ): number | undefined {
+  if (resolvePixverseVideoModelId(modelId)) return undefined;
   if (typeof explicitSteps === 'number' && Number.isFinite(explicitSteps)) return explicitSteps;
   const defaultSteps = modelDefaults?.steps;
   if (typeof defaultSteps === 'number' && Number.isFinite(defaultSteps)) return defaultSteps;

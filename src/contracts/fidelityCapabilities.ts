@@ -311,6 +311,23 @@ export function resolveFidelityCapabilities(model: string, operation: FidelityOp
   if (operation !== 'video') return image(model, operation);
   switch (resolveRegisteredVideoModelFamily(model)) {
     case 'wan3': return wan3(model);
+    case 'pixverse': return declare({
+      ...NONE,
+      family: 'pixverse',
+      displayName: 'PixVerse V7',
+      operation: 'video',
+      kinds: {
+        image: { roles: ['first_frame', 'reference'], max: 30, label: '@Image{n} ' },
+        video: { roles: ['reference'], max: 5, label: '@Video{n} ' },
+        audio: { roles: ['reference'], max: 5, label: '@Audio{n} ' },
+      },
+      maxTotal: 40,
+      labelledRoles: ['reference'],
+      anchorsExcludeReferences: true,
+      negativeField: false,
+      output: 'native-script',
+      maxPromptCharacters: 20_000,
+    });
     case 'happywan': return happywan(model);
     case 'seedance': return seedance(model);
     case 'minimax-h3': return minimaxH3(model);

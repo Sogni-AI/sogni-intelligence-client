@@ -1,5 +1,5 @@
 import { MING_IMAGE_RECIPE, isMingImageModel, isMingImageSize } from '../media/mingImage.js';
-import { isMinimaxH3FilterOffModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
+import { resolvePixverseVideoModelId, isMinimaxH3FilterOffModelId, minimaxH3AudioGuideMode } from '../media/videoSettings.js';
 import {
   MINIMAX_H3_MAX_KEYFRAMES,
   checkMinimaxH3Keyframes,
@@ -11,6 +11,7 @@ import {
   getMinimaxH3KeyframeSelectors,
   supportsMinimaxH3Keyframes,
 } from '../tools/shared/modelRegistry.js';
+import { pixverseArgumentError } from '../media/pixverse.js';
 import { checkToolArgumentPromptLimits } from './promptLimits.js';
 import {
   VIDEO_UPSCALE_TARGET_RESOLUTIONS,
@@ -687,6 +688,9 @@ export function validateAndNormalizeHostedToolArguments(
     warnings: [],
   };
 
+  const pixverse = typeof args.videoModel === 'string' && resolvePixverseVideoModelId(args.videoModel);
+  if (pixverse) args = { ...args, videoModel: pixverse };
+
   // Check the original arguments before unknown-property cleanup can erase
   // this retired option and turn the request into a different video job.
   if (
@@ -728,6 +732,12 @@ export function validateAndNormalizeHostedToolArguments(
   }
   const cleaned = validateValueAgainstSchema('', input, normalizedSchema, context).value;
   const cleanedRecord = isRecord(cleaned) ? cleaned : args;
+
+  if (pixverse && (toolName === 'generate_video' || toolName === 'animate_photo')) {
+    // Check the original fields too: cleanup drops the ones the schema does not list.
+    const issue = pixverseArgumentError({ ...args, ...cleanedRecord }, toolName);
+    if (issue) context.errors.push(issue);
+  }
 
   if ((toolName === 'generate_image' || toolName === 'edit_image') && isMingImageModel(input.model)) {
     // Inspect the original image references even when the hosted schema strips unknown fields.

@@ -47,6 +47,7 @@ export type PromptLimitFamily =
   | 'minimax-h3'
   | 'wan3'
   | 'happywan'
+  | 'pixverse'
   | 'gpt-image'
   | 'happyhorse'
   | 'seedance'
@@ -161,6 +162,11 @@ const LIMITS: Record<PromptLimitFamily, Omit<GenerationPromptLimits, 'family'>> 
     instruction:
       'LENGTH LIMIT: Wan 3 accepts at most 20,000 characters; keep the prompt under 17,000 characters. Never cut a prompt to fit; rewrite it shorter.',
   },
+  pixverse: {
+    modelName: 'PixVerse V7',
+    prompt: { unit: 'characters', max: 20000 },
+    instruction: 'LENGTH LIMIT: PixVerse V7 accepts at most 20,000 characters. Rewrite longer prompts without cutting off the ending.',
+  },
   happywan: {
     modelName: 'HappyWan',
     prompt: { unit: 'characters', max: 25000 },
@@ -218,6 +224,7 @@ function normalizeModelId(modelId: string): string {
 
 const FAMILY_PATTERNS: ReadonlyArray<readonly [PromptLimitFamily, RegExp]> = [
   ['wan3', /^wan3(?:-0)?(?:-|$)/],
+  ['pixverse', /^pixverse(?:-v7|-7|v?7|-video)?$/],
   ['happywan', /^happy-?wan(?:-|$)/],
   ['wan2.2', /^(?:wan22|wan-2-2|wan-v2-2)(?:-|$)|^wan-s2v$/],
   ['minimax-h3', /^minimax-h3(?:-|$)/],

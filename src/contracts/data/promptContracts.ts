@@ -1,3 +1,4 @@
+import { PIXVERSE_FUSION_GUIDANCE, PIXVERSE_I2V_GUIDANCE, PIXVERSE_VIDEO_GUIDANCE } from '../../media/pixverse.js';
 import type { ContractRegistry } from '../registry.js';
 import type { PromptContract } from '../promptContract.js';
 import { REFERENCE_IDENTITY_GUIDANCE } from '../imageIdentity.js';
@@ -80,6 +81,7 @@ const ANIMATE_PHOTO_CONTRACT: PromptContract = {
     'Use videoModel="wan3.0-video" when the user explicitly requests Wan 3 first-frame or',
     'first-and-last-frame generation. Wan 3 accepts one start frame and at most one end frame,',
     'renders 2-30 seconds at fixed 30 fps, and supports 480P/720P/1080P output with native audio.',
+    PIXVERSE_I2V_GUIDANCE,
     'Use videoModel="happywan", "happywan-prime", "happywan-uncensored" (only when requested), or',
     '"happywan-prime-uncensored" (only when requested) when the user requests HappyWan or HappyWan',
     'Prime first-frame or first-and-last-frame generation (2-45s at 24 fps, 480p/720p/1080p,',
@@ -281,6 +283,9 @@ const GENERATE_VIDEO_CONTRACT: PromptContract = {
     'to loose assets in English prompts as Image 1, Video 1, and Audio 1, numbered independently',
     'by type. Do not bracket or @-prefix these identifiers. Wan 3 renders 2-30 seconds at fixed',
     '30 fps, offers 480P/720P/1080P and 16:9/4:3/1:1/3:4/9:16, and can toggle native audio.',
+    '',
+    PIXVERSE_FUSION_GUIDANCE,
+    PIXVERSE_VIDEO_GUIDANCE,
     '',
     'HAPPYWAN: Use videoModel="happywan" (Standard) or "happywan-prime" (Prime/Fast) for explicit',
     'HappyWan requests, and "happywan-uncensored" (HappyWan Uncensored) or "happywan-prime-uncensored"',

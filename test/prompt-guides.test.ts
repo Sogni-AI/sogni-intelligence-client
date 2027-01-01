@@ -22,6 +22,7 @@ const VIDEO_MODES: Record<string, string[]> = {
   'ltx-2.3': ['t2v', 'i2v', 'flf', 'a2v', 'ia2v', 'v2v'],
   'wan-2.2': ['t2v', 'i2v', 'l2v', 'flf', 's2v', 'animate-move', 'animate-replace'],
   'wan-3': ['t2v', 'i2v', 'flf', 'r2v', 'a2v'],
+  'pixverse-v7': ['t2v', 'i2v', 'r2v', 'a2v'],
   happywan: ['t2v', 'i2v', 'flf', 'r2v', 'a2v', 'v2v', 'extend'],
   'minimax-h3': ['t2v', 'extend', 'i2v', 'l2v', 'flf', 'i2v-keyframes', 'r2v', 'ia2v', 'flfa2v', 'a2v', 'a2v-keyframes'],
 };
@@ -115,6 +116,10 @@ test('getModelPromptGuide resolves model ids and aliases with Sogni\'s resolvers
     ['wan22-animate-move', undefined, 'wan-2.2 animate-move'],
     ['wan3', undefined, 'wan-3 t2v'],
     ['wan3-enhanced', 'r2v', 'wan-3 r2v'],
+    ['pixverse', undefined, 'pixverse-v7 t2v'],
+    ['pixverse7', 'i2v', 'pixverse-v7 i2v'],
+    ['pixverse-v7', 'r2v', 'pixverse-v7 r2v'],
+    ['pixverse-video', 'a2v', 'pixverse-v7 a2v'],
     ['happywan', undefined, 'happywan t2v'],
     ['happywan-prime', 'r2v', 'happywan r2v'],
     ['happywan-uncensored', undefined, 'happywan t2v'],
