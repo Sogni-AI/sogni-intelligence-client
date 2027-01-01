@@ -3,6 +3,7 @@
  * Extracted from the superapp's chatTools.ts ANIMATE_PHOTO_TOOL.
  */
 
+import { PIXVERSE_I2V_GUIDANCE, PIXVERSE_VIDEO_GUIDANCE } from '../../../media/pixverse.js';
 import type { ToolDefinition } from '../types.js';
 import {
   ANIMATE_PHOTO_SKIP_PROMPT_PROCESSING_DESCRIPTION,
@@ -117,31 +118,34 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
             "happywan-prime",
             "happywan-uncensored",
             "happywan-prime-uncensored",
+            "pixverse-v7",
           ],
           description:
             '"ltx25" (default): LTX 2.5 I2V or first/last-frame video with native audio; Fast, HQ, and Pro currently use the release-validated official Distilled INT8 workflow. The Dev checkpoints are not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. ' +
             'Which video model to use. "ltx23": LTX 2.3 rollback with native audio. "wan22": quick simple motion without audio, up to 10s. "minimax-h3-i2v" is standard MiniMax H3 from one first frame; "minimax-h3-i2v-turbo" is the existing 4-step LightX2V Turbo engine; "minimax-h3-fasth3-i2v-turbo" is the separate FastVideo VSA four-step FastH3 engine, about 2x faster and fixed to Euler/simple. "minimax-h3-fasth3-i2v-turbo-2stage" (first frame) and "minimax-h3-fasth3-flf2v-turbo-2stage" (first and last frame) are the two-stage FastH3 engine: FastH3 renders the canvas, then the worker enlarges it 2x and refines it, so the clip is delivered at twice the canvas width and height with the same length and audio. targetResolution picks the delivered class: 1080 renders a 544px short-edge canvas (960x544 is delivered at 1920x1088) for 10 Spark per second, 1440 or omitted renders the 768p canvas for 2K (1344x768 is delivered at 2688x1536) for 16 Spark per second, and 720 renders a 384px canvas (672x384 is delivered at 1344x768) for the regular FastH3 price of 4 Spark per second. The estimate prices every request. They take the same inputs, durations and LoRAs as their FastH3 selectors. Choose them when the user asks for 1080p, 1440p or 2K MiniMax H3 output, for two-stage output, or for the sharpest/best H3 quality; for ordinary 768p FastH3 output keep the regular FastH3 selector at targetResolution 768. The matching FLF2V selectors provide standard, LightX2V Turbo, FastH3 Turbo, and two-stage FastH3 first/last-frame generation; use frameRole="both" and provide the end frame. FastH3 Reference-to-Video is on generate_video. H3 generates native audio at fixed 24fps for 5.17-15.08s and has no negative-prompt input. H3 Base and Turbo prompts use the exact three-field contract and the official mode-specific alignment line. Do not set Seedance here; use generate_video with Seedance references. ' +
-            WAN3_VIDEO_MODEL_GUIDANCE,
+            WAN3_VIDEO_MODEL_GUIDANCE +
+            ` ${PIXVERSE_I2V_GUIDANCE} ${PIXVERSE_VIDEO_GUIDANCE}`,
         },
         negativePrompt: {
           type: "string",
           description:
-            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, happywan-prime, happywan-uncensored, or happywan-prime-uncensored.",
+            "Advanced LTX/WAN only. Use this field only when the user explicitly asks to set a separate negative prompt. MiniMax H3 has no negative-prompt input; put requested exclusions in prompt.\n\nWan 3 and HappyWan have no negativePrompt request field; do not set this for wan3.0-video, happywan, happywan-prime, happywan-uncensored, happywan-prime-uncensored, or pixverse-v7.",
         },
         generateAudio: {
           type: "boolean",
           description:
-            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX and MiniMax H3; ignored by audio-less WAN.\n\nWan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
+            "Whether the returned video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio. Supported by LTX and MiniMax H3; ignored by audio-less WAN.\n\nPixVerse V7, Wan 3 and HappyWan support this toggle; omit it for audio-on by default or set false only for an explicitly silent result.",
         },
         duration: {
+          maximum: 60,
           type: "number",
           description:
-            'Video duration in seconds. Default: 5. Use when the user explicitly requests a specific length (e.g., "make a 10 second video"). Per-model maximum: ltx25 and ltx23 = 20s, wan22 = 10s (clips longer than this are invalid), wan3.0-video = 30s with a 2s minimum, happywan and happywan-prime = 45s with a 2s minimum at fixed 24 fps, minimax-h3 = 15.08s with a 5.17s minimum because H3 renders 124-362 frames on a 17-frame grid at a fixed 24 fps. For totals beyond the per-model cap, batch multiple clips via sourceImageIndices instead of requesting a single oversized clip.',
+            'Video duration in seconds. Default: 5. PixVerse V7 takes 3-60s in whole seconds. Use when the user explicitly requests a specific length (e.g., "make a 10 second video"). Per-model maximum: ltx25 and ltx23 = 20s, wan22 = 10s (clips longer than this are invalid), wan3.0-video = 30s with a 2s minimum, happywan and happywan-prime = 45s with a 2s minimum at fixed 24 fps, minimax-h3 = 15.08s with a 5.17s minimum because H3 renders 124-362 frames on a 17-frame grid at a fixed 24 fps. For totals beyond the per-model cap, batch multiple clips via sourceImageIndices instead of requesting a single oversized clip.',
         },
         ratio: {
           type: "string",
-          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
-          description: 'Wan 3 and HappyWan only. Use "adaptive" to preserve the source frame shape (21:9 is supported by HappyWan).',
+          enum: ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "3:2", "2:3"],
+          description: 'PixVerse V7 accepts eight fixed ratios including 3:2 and 2:3. For Wan 3 and HappyWan only, use "adaptive" to preserve the source frame shape (21:9 is supported by HappyWan).',
         },
         outputFormat: {
           type: "string",
@@ -155,7 +159,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
         targetResolution: {
           type: "number",
           description:
-            'Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", or "1080p" without exact pixels or an output orientation. This preserves the source image aspect ratio. Wan 3 supports 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selectors "minimax-h3-fasth3-i2v-turbo-2stage" and "minimax-h3-fasth3-flf2v-turbo-2stage" deliver twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. The source aspect is kept: a portrait source at 1080 renders 544x960 and is delivered at 1088x1920. Never set 4K for H3. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait" or "720p landscape", use exact-pixel aspectRatio instead.',
+            'PixVerse V7 accepts 480, 720 (default), 1080 or 1440 (2K). Short-side video resolution target in pixels. Use when the user asks for a bare named resolution such as "480p", "720p", or "1080p" without exact pixels or an output orientation. This preserves the source image aspect ratio. Wan 3 supports 480p, 720p, and 1080p. Never set 4K for Wan 3. MiniMax H3 renders inside a 1344x768 pixel budget on a 32px grid, so use 768 for the regular H3 selectors and never 1080p or 4K. The two-stage H3 selectors "minimax-h3-fasth3-i2v-turbo-2stage" and "minimax-h3-fasth3-flf2v-turbo-2stage" deliver twice the canvas, so there targetResolution names the delivered short-edge class: 1080 (544px canvas short edge: 960x544 delivered at 1920x1088), 1440 for 2K (the 1344x768 canvas delivered at 2688x1536), or 720 (384px canvas: 672x384 delivered at 1344x768); omit it for 2K. The source aspect is kept: a portrait source at 1080 renders 544x960 and is delivered at 1088x1920. Never set 4K for H3. Do NOT set width, height, or exact-pixel aspectRatio for bare named resolution requests. If the user says "720p portrait" or "720p landscape", use exact-pixel aspectRatio instead.',
         },
         sourceImageIndex: {
           type: "number",
@@ -193,7 +197,7 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
           type: "string",
           enum: ["start", "end", "both"],
           description:
-            'How to use the source image(s). "start" (default): first frame. "end": last frame. "both": interpolate between first and last frames. For end-frame fan-out, use frameRole="end" with sourceImageIndices. MiniMax H3 i2v supports only "start"; MiniMax H3 flf2v requires "both" plus an end image. For single clips using "both", set sourceImageIndex and endImageIndex; fan-out can use matching sourceImageIndices/endImageIndices.',
+            'PixVerse V7 accepts only "start" with one opening image. How to use the source image(s). "start" (default): first frame. "end": last frame. "both": interpolate between first and last frames. For end-frame fan-out, use frameRole="end" with sourceImageIndices. MiniMax H3 i2v supports only "start"; MiniMax H3 flf2v requires "both" plus an end image. For single clips using "both", set sourceImageIndex and endImageIndex; fan-out can use matching sourceImageIndices/endImageIndices.',
         },
         endImageIndex: {
           type: "number",
@@ -252,4 +256,4 @@ ${VIDEO_PROMPT_LENGTH_LIMITS_GUIDANCE}`,
 definition.function.description +=
   ' Wan 3 first-frame and first+last-frame generation is supported with videoModel="wan3.0-video"; HappyWan first-frame, last-frame-only, and first+last-frame generation is supported with videoModel="happywan", "happywan-prime", "happywan-uncensored" (only when requested), or "happywan-prime-uncensored" (only when requested).';
 
-definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE}`;
+definition.function.description += ` ${MINIMAX_H3_KEYFRAMES_GUIDANCE} ${PIXVERSE_I2V_GUIDANCE}`;
