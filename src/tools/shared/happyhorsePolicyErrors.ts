@@ -186,7 +186,7 @@ export function happyhorseTerminalPolicyErrorFromError(
 }
 
 const NON_HAPPYHORSE_VENDOR_MODEL_PATTERN =
-  /\b(?:happywan|happy[\s-]*wan|wan[\s-]*3(?:\.0)?|seedance|byteplus|bytedance)\b/i;
+  /\b(?:pixverse|happywan|happy[\s-]*wan|wan[\s-]*3(?:\.0)?|seedance|byteplus|bytedance)\b/i;
 const HAPPYHORSE_VENDOR_BRAND_PATTERN = /\b(?:happyhorse|happy[\s-]*horse)\b/i;
 
 export function happyhorseTerminalGenerationFailurePayloadFromError(

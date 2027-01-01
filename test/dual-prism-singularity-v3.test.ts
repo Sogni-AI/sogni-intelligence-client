@@ -301,7 +301,7 @@ test('hostedToolValidation accepts sourceAudioPolicy and keyframes identically o
   }
 });
 
-test('cost estimation applies H3 duration bounds (up to 362 frames at 24fps) to Prism V2 and Singularity V3 via SDK 5.118.0', async () => {
+test('cost estimation applies H3 duration bounds (up to 362 frames at 24fps) to Prism V2 and Singularity V3 via SDK 5.119.0', async () => {
   const require = createRequire(import.meta.url);
   const ProjectsApi = require(join(dirname(require.resolve('@sogni-ai/sogni-client')), 'Projects/index.js')).default;
   const requests: string[] = [];
@@ -345,7 +345,7 @@ test('cost estimation applies H3 duration bounds (up to 362 frames at 24fps) to 
       tokenType: 'spark',
     });
     // R2V referenceVideo without extendOutput does not trigger extend pricing on Prism or Singularity V3;
-    // supplying extendOutput opts into extend pricing (hasVideoInput=1) through SDK 5.118.0.
+    // supplying extendOutput opts into extend pricing (hasVideoInput=1) through SDK 5.119.0.
     await wrapper.estimateVideoCost({
       modelId,
       width: 1344,

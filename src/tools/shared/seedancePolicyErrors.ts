@@ -306,7 +306,7 @@ function shapeSeedanceInvalidParameterMessage(
 }
 
 const NON_SEEDANCE_VENDOR_MODEL_PATTERN =
-  /\b(?:happywan|happy[\s-]*wan|happyhorse|happy[\s-]*horse|wan[\s-]*3(?:\.0)?|seedream|openai|gpt[\s-]*image|seed[\s-]*(?:audio|tts))\b/i;
+  /\b(?:pixverse|happywan|happy[\s-]*wan|happyhorse|happy[\s-]*horse|wan[\s-]*3(?:\.0)?|seedream|openai|gpt[\s-]*image|seed[\s-]*(?:audio|tts))\b/i;
 const SEEDANCE_VENDOR_BRAND_PATTERN = /\b(?:seedance|byteplus|bytedance)\b/i;
 
 export function seedanceTerminalPolicyPayloadFromError(

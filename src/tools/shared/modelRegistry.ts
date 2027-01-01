@@ -142,6 +142,7 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'happywan-prime', displayName: 'HappyWan Prime' },
     { key: 'happywan-uncensored', displayName: 'HappyWan Uncensored' },
     { key: 'happywan-prime-uncensored', displayName: 'HappyWan Prime Uncensored' },
+    { key: 'pixverse-v7', displayName: 'PixVerse V7' },
   ],
   animate_photo: [
     { key: 'ltx25', displayName: 'LTX 2.5 22B' },
@@ -161,6 +162,7 @@ export const MODELS_BY_TOOL: Record<string, ModelOption[]> = {
     { key: 'happywan-prime', displayName: 'HappyWan Prime' },
     { key: 'happywan-uncensored', displayName: 'HappyWan Uncensored' },
     { key: 'happywan-prime-uncensored', displayName: 'HappyWan Prime Uncensored' },
+    { key: 'pixverse-v7', displayName: 'PixVerse V7' },
   ],
   sound_to_video: [
     { key: 'wan-s2v', displayName: 'WAN 2.2 S2V' },

@@ -7,7 +7,7 @@ import { EventEmitter } from 'events';
 import { SogniClient, Project, Job, ChatStream, isVideoSegmentationModel } from '@sogni-ai/sogni-client';
 import { isVideoUpscaleModelId } from '../media/videoUpscale.js';
 import { MING_IMAGE_MODEL_ID } from '../media/mingImage.js';
-import { getWan22VideoSizeRefusal, isMinimaxH3TwoStageModelId } from '../media/videoSettings.js';
+import { resolvePixverseVideoModelId, getWan22VideoSizeRefusal, isMinimaxH3TwoStageModelId } from '../media/videoSettings.js';
 import { MINIMAX_H3_MAX_KEYFRAMES } from '../media/minimaxH3Keyframes.js';
 import type {
   SogniClientConfig,
@@ -93,6 +93,7 @@ import {
   isSeedanceVideoModel,
   isWanVideoModel,
 } from '../utils/helpers.js';
+import { pixverseArgumentError } from '../media/pixverse.js';
 import { isRegisteredWan3VideoModelId } from '../utils/videoModelIds.js';
 import { redactPayload } from '../replay/redact.js';
 
@@ -788,6 +789,21 @@ export class SogniClientWrapper extends EventEmitter {
 
     const tokenType = params.tokenType || 'spark';
     const numberOfMedia = params.numberOfMedia || 1;
+    const pixverse = resolvePixverseVideoModelId(params.modelId);
+    if (pixverse) {
+      const issue = pixverseArgumentError({ ...params });
+      if (issue) throw new SogniValidationError(issue);
+      const seconds = params.referenceVideoDurationSeconds;
+      const inputs = (params.referenceVideoUrls?.length ?? 0) + Number(Boolean(params.referenceVideo));
+      const count = params.referenceVideoCount ?? inputs;
+      if (!Number.isInteger(count) || count < inputs) {
+        throw new SogniValidationError('PixVerse V7 requires an accurate reference video count.');
+      }
+      if ((params.hasVideoInput || count || seconds !== undefined)
+        && (seconds === undefined || !Number.isFinite(seconds) || seconds < 3 * Math.max(count, 1) || seconds > 30)) {
+        throw new SogniValidationError('PixVerse V7 estimates require 3-30 seconds per reference video and at most 30 seconds combined.');
+      }
+    }
     const fps = this.getVideoFps(params.modelId, params.fps);
 
     let duration = params.duration;
@@ -796,7 +812,7 @@ export class SogniClientWrapper extends EventEmitter {
         const durationFps = this.getVideoGenerationFps(params.modelId, fps);
         duration = Math.max(1, Math.round((params.frames - 1) / durationFps));
       } else {
-        duration = this.getVideoDurationBounds(params.modelId).min;
+        duration = pixverse ? 5 : this.getVideoDurationBounds(params.modelId).min;
       }
     }
 
@@ -818,13 +834,15 @@ export class SogniClientWrapper extends EventEmitter {
       ...estimateParams,
       ...(referenceTaskType ? { referenceTaskType } : {}),
       tokenType,
-      model: modelId,
+      model: pixverse ?? modelId,
+      ...(pixverse && params.referenceVideoDurationSeconds !== undefined
+        ? { hasVideoInput: true, referenceVideoDurationSeconds: Math.ceil(params.referenceVideoDurationSeconds) } : {}),
       width: params.width,
       height: params.height,
       duration,
       frames,
       fps,
-      steps: params.steps,
+      ...(!pixverse ? { steps: params.steps } : {}),
       numberOfMedia,
     } as Parameters<SogniClient['projects']['estimateVideoCost']>[0]);
   }
@@ -1185,6 +1203,17 @@ export class SogniClientWrapper extends EventEmitter {
   private async prepareProjectConfig(config: ProjectConfig): Promise<ProjectConfig> {
     if (!isVideoProjectConfig(config)) {
       return config;
+    }
+
+    // Keep the selected bucket and original inputs intact, including portrait and 2K frames.
+    const pixverse = resolvePixverseVideoModelId(config.modelId);
+    if (pixverse) {
+      return {
+        ...config,
+        modelId: pixverse,
+        fps: config.fps ?? 24,
+        ...(config.frames === undefined && config.duration === undefined ? { duration: 5 } : {}),
+      };
     }
 
     if (config.autoResizeVideoAssets === false) {
@@ -1696,7 +1725,7 @@ export class SogniClientWrapper extends EventEmitter {
     if (modelId === 'moss_image_sft_int8_convrot' || modelId === 'moss_image_sft_int8_convrot_steppe_2x') {
       return { steps: 50, guidance: 3.0 };
     }
-    if (isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
+    if (resolvePixverseVideoModelId(modelId) || isSeedanceVideoModel(modelId) || this.isHappyHorseModel(modelId) || this.isHappywanModel(modelId)) {
       return { fps: 24 };
     }
 
@@ -1755,6 +1784,7 @@ export class SogniClientWrapper extends EventEmitter {
   }
 
   private getVideoDurationBounds(modelId: string): { min: number; max: number } {
+    if (resolvePixverseVideoModelId(modelId)) return { min: 3, max: 60 };
     if (this.isHappywanModel(modelId)) {
       return { min: 2, max: 45 };
     }

@@ -90,6 +90,7 @@ export function textRequiresVendorModelPremiumSpark(text: string): boolean {
     lowerText.includes('seedream') ||
     lowerText.includes('happyhorse') ||
     lowerText.includes('happywan') ||
+    lowerText.includes('pixverse') ||
     lowerText.includes('happy wan') ||
     lowerText.includes('wan3') ||
     lowerText.includes('happy horse') ||

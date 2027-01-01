@@ -195,11 +195,18 @@ const FLUX3_KLEIN_FORMAT: ModelRefFormat = {
   scanRegex: /\bthe\s+(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(?:image|video|audio)\b/gi,
 };
 
+export const PIXVERSE_FORMAT: ModelRefFormat = {
+  ...SEEDANCE_FORMAT,
+  format: (index, type) => SEEDANCE_FORMAT.format(index, type) + ' ',
+  scanRegex: /@(?:Image|Video|Audio)\d+ /g,
+};
+
 const MODEL_REF_FORMATS: Record<KnownAssetModelId, ModelRefFormat> = {
   seedance: SEEDANCE_FORMAT,
   happyhorse: HAPPYHORSE_FORMAT,
   wan3: WAN3_FORMAT,
   happywan: WAN3_FORMAT,
+  'pixverse-v7': PIXVERSE_FORMAT,
   'gpt-image-2': GPT_IMAGE_2_FORMAT,
   ltx23: CONTEXT_FORMAT,
   ltx25: CONTEXT_FORMAT,
@@ -265,6 +272,9 @@ export function getModelRefFormatResolution(modelId: string): ModelRefFormatReso
   }
   if (videoFamily === 'wan3') {
     return { format: WAN3_FORMAT, model_id: 'wan3', fell_back: false };
+  }
+  if (videoFamily === 'pixverse') {
+    return { format: PIXVERSE_FORMAT, model_id: 'pixverse-v7', fell_back: false };
   }
   if (videoFamily === 'happywan') {
     return { format: WAN3_FORMAT, model_id: 'happywan', fell_back: false };
