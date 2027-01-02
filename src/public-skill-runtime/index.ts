@@ -15,6 +15,7 @@ import {
   REPAIR_RECIPES,
   PROMPT_CONTRACTS,
 } from '../contracts/data/index.js';
+import { promptTextForSession } from '../contracts/data/promptContracts.js';
 import { normalizeSignalSource } from '../contracts/turnPolicy.js';
 import {
   isSeedance25VideoModelId,
@@ -525,7 +526,7 @@ export function compilePublicSkillToolSurface(input: {
   const contractsByTool = new Map<string, string[]>();
   for (const contract of promptContracts) {
     const fragments = contractsByTool.get(contract.toolName) ?? [];
-    fragments.push(contract.fragment.trim());
+    fragments.push(promptTextForSession(contract.toolName, contract.fragment.trim(), input.sessionState?.safeContentFilter));
     contractsByTool.set(contract.toolName, fragments);
   }
   const visible = new Set(turnPolicy.visibleTools);
