@@ -538,7 +538,7 @@ const FILTER_ON_SOCIAL_IMAGE_GUIDANCE =
 // Both compilers share the same static contract across sessions.
 export function promptTextForSession(toolName: string, text: string, safeContentFilter: unknown): string {
   return toolName === 'generate_image' && safeContentFilter === false
-    ? text.replace(FILTER_ON_SOCIAL_IMAGE_GUIDANCE, 'consensual, with only adults presented sexually (children, teens and school settings are fine in everything else), and keep it')
+    ? text.replace(FILTER_ON_SOCIAL_IMAGE_GUIDANCE, 'adult and consensual, and keep it')
     : text;
 }
 
