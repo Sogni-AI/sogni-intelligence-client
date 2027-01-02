@@ -20,7 +20,8 @@ export function pixverseContentPolicyPayloadFromError(error: unknown, modelId?: 
 }
 
 /**
- * Shared by the hosted validator, project submission and estimates. It refuses only what Sogni's
+ * Shared by project submission and estimates, never by the hosted tool check: Chat and the API accept
+ * and ignore some of these fields, and animate_photo takes several photos. It refuses only what Sogni's
  * servers refuse. They ignore a negative prompt, LoRAs and sampler settings, round a frame count to
  * whole seconds and map any size to the nearest tier, so those requests must keep working.
  */

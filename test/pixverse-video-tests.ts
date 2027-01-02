@@ -98,7 +98,7 @@ function offeringPixverse<T extends typeof generate | typeof animate>(tool: T): 
   return copy;
 }
 
-test('PixVerse tools reject unsupported arguments even with unknown-field cleanup', () => {
+test('the hosted tool check leaves PixVerse rules to Chat and the API', () => {
   assert.deepEqual(Object.keys(MODELS_BY_TOOL).filter(name => MODELS_BY_TOOL[name]?.some(m => m.key === id)).sort(),
     ['animate_photo', 'generate_video']);
   for (const tool of [offeringPixverse(generate), offeringPixverse(animate)]) {
@@ -107,18 +107,15 @@ test('PixVerse tools reject unsupported arguments even with unknown-field cleanu
     const good = validate({ duration: 60, ratio: '2:3' });
     assert.ok(good.ok, good.errors.join('; '));
     assert.equal(good.cleaned.videoModel, id);
-    assert.equal(validate({ referenceAudioIndices: [-1] }).ok, tool.function.name === 'generate_video');
-    assert.equal(validate({ sourceImageIndex: 0 }).ok, tool.function.name === 'animate_photo');
     // The caller's schema decides for other models, so nothing they accept today is refused.
     assert.ok(validate({ videoModel: 'wan3.0-video', ratio: '3:2' }).ok);
     assert.ok(validate({ negativePrompt: 'blur', expandPrompt: true }).ok);
-    for (const invalid of [
-      { duration: 2 }, { duration: 59.5 }, { fps: 16 }, { seed: 2147483648 },
-      { frameRole: 'both' }, { endImageIndex: 0 },
-      { referenceTaskType: 'edit' }, { seedanceTaskType: 'extend' }, { outputFormat: 'mov' }, { returnLastFrame: true },
-      { ratio: 'adaptive' }, { targetResolution: 2160 }, { prompt: 'a'.repeat(20001) },
-      { sourceImageIndex: 0, referenceAudioIndices: [-1] }, { referenceVideoIndices: Array(6).fill(-1) },
-    ]) assert.equal(validate(invalid).ok, false, Object.keys(invalid)[0]);
+    // Chat and the API decide these themselves, and animate_photo makes one clip per photo.
+    for (const accepted of [
+      { ratio: 'adaptive' }, { outputFormat: 'mov' }, { returnLastFrame: true }, { duration: 5.5 }, { targetResolution: 768 },
+      tool.function.name === 'animate_photo' ? { sourceImageIndices: [0, 1] } : { referenceTaskType: 'reference' },
+    ]) assert.ok(validate(accepted).ok, JSON.stringify(accepted));
+    assert.equal(validate({ duration: 61 }).ok, false);
   }
 });
 
