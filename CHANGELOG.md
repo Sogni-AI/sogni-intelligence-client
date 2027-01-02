@@ -1,3 +1,10 @@
+## [4.54.1](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.54.0...v4.54.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **tools:** accept every PixVerse request the shared check took before ([#50](https://github.com/Sogni-AI/sogni-intelligence-client/issues/50)) ([09e696d](https://github.com/Sogni-AI/sogni-intelligence-client/commit/09e696df60a2b834f52652ac31fb240f338d8b89))
+
 # [4.54.0](https://github.com/Sogni-AI/sogni-intelligence-client/compare/v4.53.0...v4.54.0) (2027-01-01)
 
 
