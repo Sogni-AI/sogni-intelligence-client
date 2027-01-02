@@ -11,7 +11,6 @@ import {
   getMinimaxH3KeyframeSelectors,
   supportsMinimaxH3Keyframes,
 } from '../tools/shared/modelRegistry.js';
-import { pixverseArgumentError } from '../media/pixverse.js';
 import { checkToolArgumentPromptLimits } from './promptLimits.js';
 import {
   VIDEO_UPSCALE_TARGET_RESOLUTIONS,
@@ -732,12 +731,6 @@ export function validateAndNormalizeHostedToolArguments(
   }
   const cleaned = validateValueAgainstSchema('', input, normalizedSchema, context).value;
   const cleanedRecord = isRecord(cleaned) ? cleaned : args;
-
-  if (pixverse && (toolName === 'generate_video' || toolName === 'animate_photo')) {
-    // Check the original fields too: cleanup drops the ones the schema does not list.
-    const issue = pixverseArgumentError({ ...args, ...cleanedRecord }, toolName);
-    if (issue) context.errors.push(issue);
-  }
 
   if ((toolName === 'generate_image' || toolName === 'edit_image') && isMingImageModel(input.model)) {
     // Inspect the original image references even when the hosted schema strips unknown fields.
